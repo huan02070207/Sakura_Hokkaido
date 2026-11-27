@@ -221,6 +221,115 @@
     </div>
   </div>
 
+  <!-- 景點停留時間與集合提醒鬧鐘設定彈窗 -->
+  <div id="spot-timer-modal" class="fixed inset-0 z-50 bg-navy/60 hidden items-end sm:items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 border hairline">
+      <div class="flex items-start justify-between gap-2 pb-3 border-b hairline">
+        <div class="min-w-0">
+          <div class="text-[10px] font-semibold tracking-[0.2em] text-ice uppercase">STAY DURATION & GATHERING ALARM</div>
+          <h3 id="timer-modal-spot-title" class="font-serif text-base font-bold text-navy mt-0.5 truncate">設定景點停留與集合提醒</h3>
+        </div>
+        <button onclick="closeSpotTimerModal()" class="w-8 h-8 rounded-full bg-snow border hairline text-mist-text text-sm flex items-center justify-center shrink-0">✕</button>
+      </div>
+
+      <div class="pt-3.5 space-y-3.5">
+        <!-- 快速選擇停留分鐘數（自動依現在時間推算集合時間） -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-bold text-navy">1. 快速設定停留時間（依目前時間自動推算）</label>
+            <span id="timer-now-clock" class="text-[10px] font-semibold text-ice-dark">現在 --:--</span>
+          </div>
+          <div class="grid grid-cols-5 gap-1.5 mb-2">
+            <button type="button" onclick="applyQuickStayMinutes(20)" class="py-2 rounded-xl border hairline bg-snow text-xs font-bold text-navy active:bg-ice-pale">20分</button>
+            <button type="button" onclick="applyQuickStayMinutes(30)" class="py-2 rounded-xl border hairline bg-snow text-xs font-bold text-navy active:bg-ice-pale">30分</button>
+            <button type="button" onclick="applyQuickStayMinutes(45)" class="py-2 rounded-xl border hairline bg-snow text-xs font-bold text-navy active:bg-ice-pale">45分</button>
+            <button type="button" onclick="applyQuickStayMinutes(60)" class="py-2 rounded-xl border hairline bg-snow text-xs font-bold text-navy active:bg-ice-pale">60分</button>
+            <button type="button" onclick="applyQuickStayMinutes(90)" class="py-2 rounded-xl border hairline bg-snow text-xs font-bold text-navy active:bg-ice-pale">90分</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-mist-text shrink-0">自訂停留分鐘：</span>
+            <input id="timer-stay-mins" type="number" min="5" max="480" placeholder="45" oninput="recalcGatherFromStay(this.value)" class="w-24 rounded-xl border hairline bg-snow px-3 py-1.5 text-sm font-bold text-navy text-center" />
+            <span class="text-xs text-mist-text">分鐘</span>
+          </div>
+        </div>
+
+        <!-- 直接指定導遊宣布集合時間 HH:MM -->
+        <div class="rounded-2xl bg-ice-pale/50 border border-ice-light p-3">
+          <label class="block text-xs font-bold text-ice-dark mb-1">2. 導遊宣布集合時間（HH:MM）</label>
+          <input id="timer-gather-time" type="time" class="w-full rounded-xl border border-ice-light bg-white px-3 py-2 text-base font-bold text-navy" />
+        </div>
+
+        <!-- 提前提醒時間選擇：15分鐘 或 10分鐘 -->
+        <div>
+          <label class="block text-xs font-bold text-navy mb-1.5">3. 鬧鐘提前提醒時機</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="lead-opt-15" onclick="selectTimerLeadMinutes(15)" class="py-2.5 px-3 rounded-xl border text-xs font-bold">
+              ⏰ 集合前 15 分鐘提醒
+            </button>
+            <button type="button" id="lead-opt-10" onclick="selectTimerLeadMinutes(10)" class="py-2.5 px-3 rounded-xl border text-xs font-bold">
+              ⏰ 集合前 10 分鐘提醒
+            </button>
+          </div>
+        </div>
+
+        <!-- 鬧鐘啟用狀態與測試鈴聲 -->
+        <div class="flex items-center justify-between gap-2 pt-2 border-t hairline">
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input id="timer-alarm-enabled" type="checkbox" class="w-4 h-4 accent-sky-600" checked />
+            <span class="text-xs font-bold text-navy">開啟集合倒數鬧鐘提醒</span>
+          </label>
+          <button type="button" onclick="playGatheringAlarmChime(true)" class="px-3 py-1.5 rounded-xl bg-snow border hairline text-xs font-semibold text-navy">
+            🔔 測試鈴聲
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" onclick="clearCurrentSpotTimer()" class="py-2.5 rounded-xl border hairline bg-snow text-xs font-semibold text-rose-600">
+            清除此點時間
+          </button>
+          <button type="button" onclick="saveSpotTimerConfig()" class="py-2.5 rounded-xl bg-navy text-white text-xs font-bold">
+            儲存時間與鬧鐘
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 集合時間到達提醒鬧鐘全螢幕高亮彈窗 -->
+  <div id="alarm-alert-modal" class="fixed inset-0 z-50 bg-navy/80 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 border-2 border-ice shadow-card text-center">
+      <div class="w-14 h-14 rounded-2xl bg-ice-pale text-ice-dark mx-auto flex items-center justify-center text-2xl mb-3">
+        ⏰
+      </div>
+      <div class="text-[10px] font-bold tracking-[0.2em] text-ice uppercase">GATHERING REMINDER · 集合提醒</div>
+      <h3 id="alarm-alert-title" class="font-serif text-lg font-bold text-navy mt-1">距離集合還有 15 分鐘！</h3>
+      <p id="alarm-alert-desc" class="text-xs text-mist-text leading-relaxed mt-1.5 mb-4">請準備前往集合地點與領隊會合。</p>
+      <button onclick="dismissAlarmAlertModal()" class="w-full py-3 rounded-2xl bg-navy text-white text-xs font-bold">
+        我知道了（關閉鬧鐘）
+      </button>
+    </div>
+  </div>
+
+  <!-- 購物日文「給店員看」全螢幕大字卡彈窗 -->
+  <div id="phrase-zoom-modal" class="fixed inset-0 z-50 bg-navy/90 hidden items-center justify-center p-4" onclick="closePhraseZoomModal()">
+    <div class="bg-white w-full max-w-md rounded-3xl p-6 border-2 border-ice shadow-card text-center" onclick="event.stopPropagation()">
+      <div class="text-[10px] font-bold tracking-[0.22em] text-ice uppercase mb-2">SHOW TO STORE STAFF · 店員提示大字卡</div>
+      <div id="phrase-zoom-jp" class="font-serif text-2xl sm:text-3xl font-bold text-navy leading-snug py-4 px-3 rounded-2xl bg-snow border hairline my-2">
+        これをください
+      </div>
+      <div id="phrase-zoom-romaji" class="text-xs font-semibold text-ice-dark mt-2">Kore o kudasai</div>
+      <div id="phrase-zoom-zh" class="text-sm font-bold text-mist-text mt-1 mb-5">我要這個</div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="replayZoomedPhrase()" class="py-3 rounded-2xl bg-ice text-white text-xs font-bold">
+          🔊 再播放一次
+        </button>
+        <button onclick="closePhraseZoomModal()" class="py-3 rounded-2xl bg-navy text-white text-xs font-bold">
+          關閉大字卡
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     /* ==========================================================================
        1. PWA 動態產生洞爺湖素描深藍 Icon & Service Worker 離線快取註冊
@@ -332,7 +441,7 @@
       // 註冊離線 Service Worker（支援斷網秒開）
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         const swCode = `
-          const CACHE_NAME = 'yuki-journal-v2026-12';
+          const CACHE_NAME = 'yuki-journal-v12';
           self.addEventListener('install', e => {
             self.skipWaiting();
             e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./']).catch(() => {})));
@@ -896,29 +1005,227 @@
           { icon: 'crab', title: '豪華海鮮螃蟹百匯', sub: '現煮釜飯與北海道海味' },
           { icon: 'street', title: '步行至登別溫泉街', sub: '極樂通與閻魔王機關鐘' },
           { icon: 'tatami', title: '寬敞和洋式客房', sub: '附設專屬浴衣與羽織' },
-          { icon: 'shop', title: '湯之街名產賣店', sub: '登別鬼怪周邊與溫泉饅頭' }
+          { icon: 'shop', title: '地獄谷周邊伴手禮店', sub: '登別限定鬼怪甜點名產' }
         ],
-        tips: '硫磺泉會使純銀飾品氧化變黑，進大浴場前請務必摘下所有金屬飾品。'
+        tips: '登別溫泉泉質含有天然硫磺成分，進入浴場前請務必將銀飾戒指、項鍊與耳環取下收納。'
       }
     ];
 
     const DEFAULT_PIKMIN_SPOTS = [
-      { id: 'pm1', day: 'D1', spot: '新千歲機場國內線大廳', decor: '機場飛機飾品（紅/藍/黃/紫/白/羽/岩）', collected: false, note: '' },
-      { id: 'pm2', day: 'D1', spot: '札幌狸小路商店街（2～4丁目）', decor: '拉麵店・甜點店・服飾店飾品', collected: false, note: '' },
-      { id: 'pm3', day: 'D1', spot: '札幌中島公園＆萬怡酒店周邊', decor: '公園四葉草・水邊路邊飾品', collected: false, note: '' },
-      { id: 'pm4', day: 'D2', spot: '登別尼克斯海洋公園城堡前', decor: '主題樂園／水邊限定明信片', collected: false, note: '' },
-      { id: 'pm5', day: 'D2', spot: '函館金森紅磚倉庫群港邊', decor: '水邊・港口・漢堡店（幸運小丑）飾品', collected: false, note: '' },
-      { id: 'pm6', day: 'D2', spot: '五稜郭塔展望台（星之夢點燈）', decor: '美術館／歷史地標絕美雪景明信片', collected: false, note: '' },
-      { id: 'pm7', day: 'D3', spot: '函館元氣朝市廣場', decor: '壽司店・水邊海鮮市場明信片', collected: false, note: '' },
-      { id: 'pm8', day: 'D3', spot: 'JR 函館站 / 大沼公園站（北斗號）', decor: '火車站紙箱火車飾品（鐵道迷必收）', collected: false, note: '' },
-      { id: 'pm9', day: 'D3', spot: '洞爺湖溫泉街 TOYA 光之隧道', decor: '水邊・湖畔彩燈限定明信片', collected: false, note: '' },
-      { id: 'pm10', day: 'D4', spot: '小樽運河淺草橋＆蒸氣時鐘', decor: '水邊・甜點店（LeTAO）飾品', collected: false, note: '' },
-      { id: 'pm11', day: 'D4', spot: '登別溫泉極樂通商店街', decor: '溫泉街地標・便利商店飾品', collected: false, note: '' },
-      { id: 'pm12', day: 'D5', spot: '三井 Outlet Park 札幌北廣島', decor: '服飾店・咖啡廳飾品花苗', collected: false, note: '' }
+      { id: 'pk_d1_1', day: 'D1', spot: '新千歲機場國內線大廳', decor: '機場／飛機花苗', collected: false, note: '' },
+      { id: 'pk_d1_2', day: 'D1', spot: '札幌狸小路商店街（2～4丁目）', decor: '商店街／服飾店花苗', collected: false, note: '' },
+      { id: 'pk_d1_3', day: 'D1', spot: '中島公園站周邊', decor: '公園／地鐵站花苗', collected: false, note: '' },
+      { id: 'pk_d2_1', day: 'D2', spot: '登別尼克斯海洋公園城堡前', decor: '動物園／水邊花苗', collected: false, note: '' },
+      { id: 'pk_d2_2', day: 'D2', spot: '金森紅磚倉庫群港邊', decor: '水邊／甜點咖啡花苗', collected: false, note: '' },
+      { id: 'pk_d2_3', day: 'D2', spot: '五稜郭塔展望台', decor: '美術館／公園花苗', collected: false, note: '' },
+      { id: 'pk_d3_1', day: 'D3', spot: '函館朝市廣場', decor: '餐廳／海邊壽司花苗', collected: false, note: '' },
+      { id: 'pk_d3_2', day: 'D3', spot: 'JR 函館站 / 大沼公園站', decor: '車站／森林公園花苗', collected: false, note: '' },
+      { id: 'pk_d3_3', day: 'D3', spot: '洞爺湖溫泉街 TOYA 光之隧道', decor: '水邊／飯店度假花苗', collected: false, note: '' },
+      { id: 'pk_d4_1', day: 'D4', spot: '小樽運河淺草橋', decor: '水邊／歷史地標明信片', collected: false, note: '' },
+      { id: 'pk_d4_2', day: 'D4', spot: '小樽音樂盒堂蒸氣時鐘', decor: '甜點店／美術館花苗', collected: false, note: '' },
+      { id: 'pk_d5_1', day: 'D5', spot: '三井 Outlet Park 札幌北廣島', decor: '服飾店／購物中心花苗', collected: false, note: '' }
     ];
 
-    const EXPENSE_CATEGORIES = ['餐飲美食', '藥妝伴手禮', '服飾精品', '交通票券', '景點體驗', '超商零食', '行前/保險/網卡', '其他雜支'];
-    const PAYMENT_METHODS = ['日幣現金', '信用卡', 'Apple Pay / Suica', '台幣現金'];
+    const EXPENSE_CATEGORIES = [
+      '餐飲美食',
+      '藥妝保養',
+      '伴手禮甜點',
+      '服飾精品',
+      '交通票券',
+      '景點門票',
+      '行前/保險/網卡',
+      '其他雜支'
+    ];
+
+    const PAYMENT_METHODS = [
+      '日幣現金',
+      '信用卡（海外回饋）',
+      'Suica / ICOCA 交通卡',
+      'PayPay / 電子支付',
+      '台幣現金'
+    ];
+
+    /* 北海道西南部互動小地圖圖釘資料（含真實經緯度供兩點距離計算） */
+    const HOKKAIDO_MAP_PINS = [
+      {
+        id: 'airport_cts',
+        type: 'airport',
+        typeLabel: '機場',
+        region: '道央',
+        day: 'D1 & D5',
+        name: '新千歲機場（CTS）',
+        sub: '長榮 BR116 抵達 / BR115 返台門戶',
+        x: 246,
+        y: 112,
+        lat: 42.7752,
+        lon: 141.6923,
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=New+Chitose+Airport'
+      },
+      {
+        id: 'spot_outlet',
+        type: 'spot',
+        typeLabel: '景點',
+        region: '道央',
+        day: 'D5 行程',
+        name: '三井 Outlet Park 札幌北廣島',
+        sub: '北海道最大全室內 Outlet・回國前最後補貨',
+        x: 234,
+        y: 98,
+        lat: 42.9698,
+        lon: 141.4716,
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=Mitsui+Outlet+Park+Sapporo+Kitahiroshima'
+      },
+      {
+        id: 'hotel_d1',
+        type: 'hotel',
+        typeLabel: '住宿',
+        region: '道央',
+        day: 'D1 住宿',
+        name: '札幌萬怡酒店',
+        sub: '12/02 入住・中島公園旁萬豪品牌酒店',
+        x: 222,
+        y: 84,
+        lat: 43.0478,
+        lon: 141.3562,
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=Courtyard+by+Marriott+Sapporo'
+      },
+      {
+        id: 'hotel_d2',
+        type: 'hotel',
+        typeLabel: '住宿',
+        region: '道南',
+        day: 'D2 住宿',
+        name: '湯之川 啄木亭溫泉飯店',
+        sub: '12/03 入住・頂樓空中大浴場「雲海」',
+        x: 135,
+        y: 256,
+        lat: 41.7785,
+        lon: 140.7889,
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=Yunokawa+Onsen+Takubokutei+Hakodate'
+      },
+      {
+        id: 'hotel_d3',
+        type: 'hotel',
+        typeLabel: '住宿',
+        region: '道央',
+        day: 'D3 住宿',
+        name: '洞爺湖 乃之風溫泉渡假村',
+        sub: '12/04 入住・全室面湖景觀與無邊際風呂',
+        x: 158,
+        y: 147,
+        lat: 42.5644,
+        lon: 140.8222,
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=The+Lake+View+Toya+Nonokaze+Resort'
+      },
+      {
+        id: 'hotel_d4',
+        type: 'hotel',
+        typeLabel: '住宿',
+        region: '道央',
+        day: 'D4 住宿',
+        name: '登別馬可波羅飯店',
+        sub: '12/05 入住・日本最大級露天溫泉風呂',
+        x: 194,
+        y: 162,
+        lat: 42.4945,
+        lon: 141.1422,
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=Hotel+Mahoroba+Noboribetsu'
+      },
+      {
+        id: 'spot_sapporo',
+        type: 'spot',
+        typeLabel: '景點',
+        region: '道央',
+        day: 'D1 & D4',
+        name: '札幌市區・狸小路＆薄野',
+        sub: '北國三大螃蟹・拉麵橫丁・拱廊商店街',
+        x: 205,
+        y: 74,
+        lat: 43.0575,
+        lon: 141.3536,
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=Tanukikoji+Shopping+Street+Sapporo'
+      },
+      {
+        id: 'spot_otaru',
+        type: 'spot',
+        typeLabel: '景點',
+        region: '道央',
+        day: 'D4 行程',
+        name: '小樽運河・堺町通・LeTAO',
+        sub: '煤氣燈雪景運河・音樂盒堂・雙層起司蛋糕',
+        x: 178,
+        y: 66,
+        lat: 43.1981,
+        lon: 141.0017,
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=Otaru+Canal'
+      },
+      {
+        id: 'spot_noboribetsu',
+        type: 'spot',
+        typeLabel: '景點',
+        region: '道央',
+        day: 'D2 & D4',
+        name: '登別尼克斯公園＆溫泉極樂通',
+        sub: '國王企鵝雪地遊行・閻魔王機關鐘',
+        x: 186,
+        y: 145,
+        lat: 42.4631,
+        lon: 141.1765,
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=Noboribetsu+Onsen+Street'
+      },
+      {
+        id: 'spot_toya',
+        type: 'spot',
+        typeLabel: '景點',
+        region: '道央',
+        day: 'D3 行程',
+        name: '洞爺湖畔・40萬顆光之隧道',
+        sub: '羊蹄山雪景・溫泉街冬季彩燈節',
+        x: 138,
+        y: 158,
+        lat: 42.5638,
+        lon: 140.8211,
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=Toyako+Onsen+Illumination+Tunnel'
+      },
+      {
+        id: 'spot_goryokaku',
+        type: 'spot',
+        typeLabel: '景點',
+        region: '道南',
+        day: 'D2 行程',
+        name: '五稜郭公園＆五稜星之夢彩燈',
+        sub: '登五稜郭塔俯瞰雪夜發光五芒星護城河',
+        x: 112,
+        y: 238,
+        lat: 41.7969,
+        lon: 140.7540,
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=Goryokaku+Tower+Hakodate'
+      },
+      {
+        id: 'spot_hakodate_bay',
+        type: 'spot',
+        typeLabel: '景點',
+        region: '道南',
+        day: 'D2 & D3',
+        name: '函館金森紅磚倉庫＆元氣朝市',
+        sub: '幸運小丑漢堡・JR北斗號・海鮮帝王蟹朝市',
+        x: 105,
+        y: 264,
+        lat: 41.7661,
+        lon: 140.7166,
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=Kanemori+Red+Brick+Warehouse+Hakodate'
+      }
+    ];
+
+    /* 購物日文即時發聲六大句庫 */
+    const SHOPPING_JP_PHRASES = [
+      { id: 'jp1', jp: 'これをください', romaji: 'Kore o kudasai', zh: '我要這個' },
+      { id: 'jp2', jp: '試着できますか？', romaji: 'Shichaku dekimasu ka?', zh: '我可以試穿一下嗎？' },
+      { id: 'jp3', jp: '他の色／サイズはありますか？', romaji: 'Hoka no iro / saizu wa arimasu ka?', zh: '還有其他顏色/尺寸可選嗎？' },
+      { id: 'jp4', jp: '新品ありますか？', romaji: 'Shinpin arimasu ka?', zh: '你們有新的嗎？' },
+      { id: 'jp5', jp: 'おいくらですか？', romaji: 'Oikura desu ka?', zh: '價格多少' },
+      { id: 'jp6', jp: '免税はできますか？', romaji: 'Menzei wa dekimasu ka?', zh: '是否可以免稅？' }
+    ];
 
     /* ==========================================================================
        3. 狀態管理與本地自動儲存 (localStorage)
@@ -927,6 +1234,7 @@
       EXPENSES: 'hwj_NNH120205BR6_expenses_v2',
       CHECKLIST: 'hwj_NNH120205BR6_checklist_v2',
       PIKMIN: 'hwj_NNH120205BR6_pikmin_v2',
+      SPOT_TIMERS: 'hwj_NNH120205BR6_spot_timers_v1',
       RATE: 'hk_rate_v3',
       RATE_TIME: 'hk_rate_time_v3',
       RATE_MODE: 'hk_rate_mode_v3',
@@ -939,6 +1247,19 @@
       guideSubTab: 'hotels',
       homePreviewDay: Number(localStorage.getItem(STORAGE_KEYS.HOME_DAY)) || 1,
       itineraryDay: 1,
+
+      // 北海道互動小地圖狀態（支援縮小／展開、單點檢視、兩點測距高亮）
+      mapMinimized: false,
+      selectedMapPinId: 'spot_otaru',
+      mapComparePinIds: [],
+
+      // 景點停留時間與集合提醒鬧鐘
+      spotTimers: {},
+      editingTimerKey: null,
+      modalLeadMinutes: 15,
+
+      // 購物日文發聲狀態
+      activePhraseId: 'jp1',
 
       defaultRate: Number(localStorage.getItem(STORAGE_KEYS.RATE)) || 0.215,
       rateUpdatedAt: localStorage.getItem(STORAGE_KEYS.RATE_TIME) || '',
@@ -1020,6 +1341,13 @@
         state.pikminSpots = JSON.parse(JSON.stringify(DEFAULT_PIKMIN_SPOTS));
       }
 
+      try {
+        const savedTimers = localStorage.getItem(STORAGE_KEYS.SPOT_TIMERS);
+        state.spotTimers = savedTimers ? JSON.parse(savedTimers) : {};
+      } catch (e) {
+        state.spotTimers = {};
+      }
+
       state.calcTwd = String(Math.round(Number(state.calcJpy) * state.defaultRate));
     }
 
@@ -1035,346 +1363,125 @@
       localStorage.setItem(STORAGE_KEYS.PIKMIN, JSON.stringify(state.pikminSpots));
     }
 
-    /* ==========================================================================
-       單一步驟 10 秒自動寫入還原引擎（逾時自動鎖定，不可再還原）
-       ========================================================================== */
-    let packUndoInterval = null;
-    let expenseUndoInterval = null;
-    let floatingUndoDomain = null;
-
-    function clearPackUndoState(shouldRender = false) {
-      clearInterval(packUndoInterval);
-      packUndoInterval = null;
-      state.packLastUndo = null;
-      state.packUndoRemaining = 0;
-      if (floatingUndoDomain === 'checklist') {
-        dismissUndoBanner(false);
-      }
-      if (shouldRender && state.activeTab === 'checklist') {
-        renderApp();
-      }
+    function saveSpotTimers() {
+      localStorage.setItem(STORAGE_KEYS.SPOT_TIMERS, JSON.stringify(state.spotTimers));
     }
 
-    function setPackSingleUndo(label, snapshotBeforeChange) {
-      clearInterval(packUndoInterval);
-      state.packLastUndo = {
-        label,
-        snapshot: snapshotBeforeChange
+    /* ==========================================================================
+       3.5 核心工具函式、聯絡專線鎖定、10秒單步還原、集合鬧鐘與即時天氣匯率
+       ========================================================================== */
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function navigateTo(tab, subTab) {
+      state.activeTab = tab;
+      if (subTab) state.guideSubTab = subTab;
+      renderApp();
+      window.scrollTo(0, 0);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const txt = document.getElementById('toast-text');
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 2400);
+    }
+
+    let confirmCallback = null;
+    function openConfirmModal(title, msg, onConfirm) {
+      document.getElementById('confirm-modal-title').textContent = title;
+      document.getElementById('confirm-modal-msg').textContent = msg;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      const okBtn = document.getElementById('confirm-modal-ok');
+      okBtn.onclick = () => {
+        const cb = confirmCallback;
+        closeConfirmModal();
+        if (cb) cb();
       };
-      state.packUndoRemaining = 10;
-      showUndoBanner('checklist', label, 10);
-
-      packUndoInterval = setInterval(() => {
-        state.packUndoRemaining -= 1;
-        if (state.packUndoRemaining <= 0) {
-          clearPackUndoState(true);
-        } else {
-          updateUndoCountdownText('checklist', state.packUndoRemaining);
-        }
-      }, 1000);
     }
 
-    function undoLastPackAction() {
-      if (!state.packLastUndo || state.packUndoRemaining <= 0) {
-        showToast('已超過 10 秒自動寫入時限，無法再還原');
-        clearPackUndoState(true);
-        return;
-      }
-      const entry = state.packLastUndo;
-      state.checklist = entry.snapshot;
-      saveChecklist();
-      clearPackUndoState(false);
-      renderApp();
-      showToast(`已還原上一步：${entry.label}`);
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
     }
 
-    function clearExpenseUndoState(shouldRender = false) {
-      clearInterval(expenseUndoInterval);
-      expenseUndoInterval = null;
-      state.expenseLastUndo = null;
-      state.expenseUndoRemaining = 0;
-      if (floatingUndoDomain === 'ledger') {
-        dismissUndoBanner(false);
-      }
-      if (shouldRender && state.activeTab === 'ledger') {
-        renderApp();
-      }
-    }
-
-    function setExpenseSingleUndo(label, snapshotBeforeChange) {
-      clearInterval(expenseUndoInterval);
-      state.expenseLastUndo = {
-        label,
-        snapshot: snapshotBeforeChange
-      };
-      state.expenseUndoRemaining = 10;
-      showUndoBanner('ledger', label, 10);
-
-      expenseUndoInterval = setInterval(() => {
-        state.expenseUndoRemaining -= 1;
-        if (state.expenseUndoRemaining <= 0) {
-          clearExpenseUndoState(true);
-        } else {
-          updateUndoCountdownText('ledger', state.expenseUndoRemaining);
-        }
-      }, 1000);
-    }
-
-    function undoLastExpenseAction() {
-      if (!state.expenseLastUndo || state.expenseUndoRemaining <= 0) {
-        showToast('已超過 10 秒自動寫入時限，無法再還原');
-        clearExpenseUndoState(true);
-        return;
-      }
-      const entry = state.expenseLastUndo;
-      state.expenses = entry.snapshot;
-      state.editingExpenseId = null;
-      state.showLedgerForm = false;
-      saveExpenses();
-      clearExpenseUndoState(false);
-      renderApp();
-      showToast(`已還原上一步：${entry.label}`);
-    }
-
-    function updateUndoCountdownText(domain, sec) {
-      if (floatingUndoDomain === domain) {
-        const btn = document.getElementById('undo-banner-btn');
-        if (btn) btn.textContent = `↩ 還原 (${sec}s)`;
-      }
-      if (domain === 'checklist' && state.activeTab === 'checklist') {
-        const inlineBtn = document.getElementById('pack-inline-undo-btn');
-        const inlineSec = document.getElementById('pack-inline-undo-sec');
-        if (inlineBtn) inlineBtn.textContent = `↩ 還原上一步 (${sec}s)`;
-        if (inlineSec) inlineSec.textContent = `${sec} 秒後自動寫入鎖定`;
-      }
-      if (domain === 'ledger' && state.activeTab === 'ledger') {
-        const inlineBtn = document.getElementById('exp-inline-undo-btn');
-        const inlineSec = document.getElementById('exp-inline-undo-sec');
-        if (inlineBtn) inlineBtn.textContent = `↩ 還原 (${sec}s)`;
-        if (inlineSec) inlineSec.textContent = `${sec}s 後鎖定`;
-      }
-    }
-
-    function showUndoBanner(domain, label, sec = 10) {
-      floatingUndoDomain = domain;
-      const banner = document.getElementById('undo-banner');
-      const txt = document.getElementById('undo-banner-text');
-      const btn = document.getElementById('undo-banner-btn');
-      if (!banner || !txt) return;
-      txt.textContent = label;
-      if (btn) btn.textContent = `↩ 還原 (${sec}s)`;
-      banner.classList.remove('hidden');
-    }
-
-    function dismissUndoBanner(commitAndExpire = false) {
-      const domain = floatingUndoDomain;
-      const banner = document.getElementById('undo-banner');
-      if (banner) banner.classList.add('hidden');
-      floatingUndoDomain = null;
-      if (commitAndExpire) {
-        if (domain === 'checklist') clearPackUndoState(true);
-        if (domain === 'ledger') clearExpenseUndoState(true);
-      }
-    }
-
-    function triggerFloatingUndo() {
-      if (floatingUndoDomain === 'checklist') undoLastPackAction();
-      else if (floatingUndoDomain === 'ledger') undoLastExpenseAction();
-    }
-
-    /* ==========================================================================
-       4. 線上/離線雙模匯率同步 & 北海道當地即時天氣同步（背景非阻塞）
-       ========================================================================== */
-    async function syncLiveExchangeRate(forceManual = false) {
-      if (!navigator.onLine) {
-        state.rateSourceMode = 'offline';
-        localStorage.setItem(STORAGE_KEYS.RATE_MODE, 'offline');
-        if (forceManual) showToast('目前無網路，使用本機儲存匯率');
-        renderApp();
-        return;
-      }
-      if (state.rateSourceMode === 'manual' && !forceManual) return;
-
-      state.isFetchingRate = true;
-      if (forceManual) renderApp();
-
-      try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 5000);
-        const res = await fetch('https://open.er-api.com/v6/latest/JPY', { signal: controller.signal });
-        clearTimeout(timer);
-        if (!res.ok) throw new Error('rate fetch failed');
-        const data = await res.json();
-        const twdRate = data && data.rates && data.rates.TWD;
-        if (twdRate && !isNaN(twdRate)) {
-          const rounded = Number(twdRate.toFixed(4));
-          state.defaultRate = rounded;
-          const now = new Date();
-          const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-          state.rateUpdatedAt = hhmm;
-          state.rateSourceMode = 'online';
-          localStorage.setItem(STORAGE_KEYS.RATE, String(rounded));
-          localStorage.setItem(STORAGE_KEYS.RATE_TIME, hhmm);
-          localStorage.setItem(STORAGE_KEYS.RATE_MODE, 'online');
-          state.calcTwd = String(Math.round((Number(state.calcJpy) || 0) * rounded));
-          if (forceManual) showToast(`已同步最新匯率：${rounded}`);
-        }
-      } catch (e) {
-        state.rateSourceMode = 'offline';
-        localStorage.setItem(STORAGE_KEYS.RATE_MODE, 'offline');
-        if (forceManual) showToast('同步逾時，已退回上次儲存匯率');
-      } finally {
-        state.isFetchingRate = false;
-        renderApp();
-      }
-    }
-
-    function weatherCodeToText(code) {
-      if (code === 0) return '晴朗無雲';
-      if (code === 1 || code === 2) return '晴時多雲';
-      if (code === 3) return '陰天多雲';
-      if (code === 45 || code === 48) return '冬季霧氣';
-      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return '濕冷雨雪';
-      if ((code >= 71 && code <= 77) || code === 85 || code === 86) return '北國降雪';
-      return '冬季微寒';
-    }
-
-    async function syncHokkaidoLiveWeather() {
-      if (!navigator.onLine) {
-        state.weatherStatus = 'offline';
-        return;
-      }
-      try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 5000);
-        // 札幌、函館、洞爺湖、登別 四地座標（Open-Meteo 免費免金鑰即時氣象）
-        const url = 'https://api.open-meteo.com/v1/forecast?latitude=43.06,41.77,42.56,42.49&longitude=141.35,140.73,140.82,141.15&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FTokyo&forecast_days=1';
-        const res = await fetch(url, { signal: controller.signal });
-        clearTimeout(timer);
-        if (!res.ok) throw new Error('weather fetch failed');
-        const list = await res.json();
-        if (Array.isArray(list) && list.length >= 4) {
-          const keys = ['sapporo', 'hakodate', 'toyako', 'noboribetsu'];
-          const names = ['札幌', '函館', '洞爺湖', '登別'];
-          const mapped = {};
-          keys.forEach((k, idx) => {
-            const item = list[idx];
-            const cur = item.current || {};
-            const daily = item.daily || {};
-            const tNow = Math.round(cur.temperature_2m ?? 0);
-            const tMin = Math.round((daily.temperature_2m_min && daily.temperature_2m_min[0]) ?? (tNow - 2));
-            const tMax = Math.round((daily.temperature_2m_max && daily.temperature_2m_max[0]) ?? (tNow + 2));
-            mapped[k] = {
-              city: names[idx],
-              now: tNow,
-              min: tMin,
-              max: tMax,
-              desc: weatherCodeToText(cur.weather_code),
-              badge: `北海道${names[idx]}即時 ${tNow}°C（${tMin}°~${tMax}°C・${weatherCodeToText(cur.weather_code)}）`
-            };
-          });
-          state.weatherLive = mapped;
-          state.weatherStatus = 'online';
-          const now = new Date();
-          state.weatherUpdatedAt = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-          renderApp();
-        }
-      } catch (e) {
-        state.weatherStatus = 'offline';
-      }
-    }
-
-    function getDayWeatherLabel(dayObj) {
-      if (state.weatherLive && state.weatherLive[dayObj.weatherKey]) {
-        return state.weatherLive[dayObj.weatherKey].badge;
-      }
-      return `${dayObj.fallbackWeather}（12月氣候參考）`;
-    }
-
-    window.addEventListener('online', () => {
-      syncLiveExchangeRate(false);
-      syncHokkaidoLiveWeather();
-    });
-    window.addEventListener('offline', () => {
-      state.rateSourceMode = 'offline';
-      state.weatherStatus = 'offline';
-      renderApp();
-    });
-
-    /* ==========================================================================
-       5. 時間鎖定防誤觸專線（2026/12/02 00:00 自動開啟）
-       ========================================================================== */
     function isContactsUnlocked() {
-      return Date.now() >= TOUR_INFO.unlockTimestamp || state.testUnlockContacts;
+      return state.testUnlockContacts || Date.now() >= TOUR_INFO.unlockTimestamp;
     }
 
     function updateHeaderLockUI() {
-      const icon = document.getElementById('header-lock-icon');
-      const btn = document.getElementById('header-contact-btn');
-      if (!icon || !btn) return;
-      if (isContactsUnlocked()) {
-        icon.textContent = '📞';
-        btn.classList.remove('bg-snow', 'text-navy');
-        btn.classList.add('bg-ice-pale', 'text-ice-dark', 'border-ice-light');
+      const iconEl = document.getElementById('header-lock-icon');
+      const btnEl = document.getElementById('header-contact-btn');
+      if (!iconEl || !btnEl) return;
+      const unlocked = isContactsUnlocked();
+      iconEl.textContent = unlocked ? '🔓' : '🔒';
+      if (unlocked) {
+        btnEl.className = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-ice-light bg-ice-pale/70 text-[11px] font-bold text-ice-dark';
       } else {
-        icon.textContent = '🔒';
-        btn.classList.remove('bg-ice-pale', 'text-ice-dark', 'border-ice-light');
-        btn.classList.add('bg-snow', 'text-navy');
+        btnEl.className = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border hairline bg-snow text-[11px] font-semibold text-navy';
       }
     }
 
     function openContactModal() {
-      const modal = document.getElementById('contact-modal');
-      const body = document.getElementById('contact-modal-body');
       const unlocked = isContactsUnlocked();
+      const body = document.getElementById('contact-modal-body');
+      if (!body) return;
 
       body.innerHTML = `
-        <div class="rounded-2xl p-3.5 border ${unlocked ? 'bg-ice-pale/60 border-ice-light' : 'bg-snow hairline'}">
-          <div class="flex items-center justify-between gap-2 mb-1">
-            <span class="text-xs font-bold ${unlocked ? 'text-ice-dark' : 'text-navy'}">
-              ${unlocked ? '✅ 已開啟一鍵撥號功能' : '🔒 未開放撥號（2026/12/02 00:00 自動啟用）'}
-            </span>
-            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border hairline text-mist-text">團號 ${TOUR_INFO.tourCode}</span>
-          </div>
-          <p class="text-[11px] text-mist-text leading-relaxed">
-            ${unlocked
-              ? '點擊下方電話號碼後會再次跳出確認視窗，防止誤觸撥出國際漫遊電話。'
-              : '為避免出發前誤觸撥出國際漫遊電話，目前僅顯示號碼供核對。抵達 12 月 2 日出發日將自動解鎖。'}
-          </p>
-          <div class="mt-2.5 pt-2 border-t hairline flex items-center justify-between">
-            <span class="text-[11px] font-medium text-mist-text">出發前測試解鎖開關</span>
-            <button onclick="toggleTestUnlockContacts()" class="px-3 py-1 rounded-full text-[11px] font-bold border ${state.testUnlockContacts ? 'bg-navy text-white border-navy' : 'bg-white text-navy hairline'}">
-              ${state.testUnlockContacts ? '測試解鎖：開啟中' : '點此測試解鎖'}
-            </button>
-          </div>
-        </div>
-
-        <div class="rounded-2xl bg-snow border hairline p-3 text-[11px] space-y-1 text-navy-soft">
-          <div><strong class="text-navy">集合時間：</strong>${TOUR_INFO.gatherTime}</div>
-          <div><strong class="text-navy">集合地點：</strong>${TOUR_INFO.gatherPlace}</div>
-          <div><strong class="text-navy">行李牌：</strong>${TOUR_INFO.luggageTag}</div>
+        <div class="rounded-2xl p-3 border ${unlocked ? 'bg-ice-pale/60 border-ice-light text-ice-dark' : 'bg-snow hairline text-navy-soft'} text-xs leading-relaxed">
+          ${unlocked
+            ? '🔓 <strong>已開放一鍵撥號模式</strong>：點擊下方電話按鈕即可直接撥出領隊與當地緊急救助專線。'
+            : '🔒 <strong>出發前防誤觸保護鎖定中</strong>：為避免出發前誤撥國際漫遊電話，專線將於 <strong>2026/12/02 00:00</strong> 自動解鎖；出發前若有急事請優先透過旅行社或 LINE 群組聯繫。'}
         </div>
 
         <div class="space-y-2">
           ${TOUR_INFO.contacts.map(c => `
-            <div class="rounded-2xl border hairline p-3 flex items-center justify-between gap-2.5">
-              <div class="min-w-0">
-                <div class="text-xs font-bold text-navy truncate">${c.label}</div>
-                <div class="text-[11px] text-mist-text mt-0.5">${c.number}・${c.desc}</div>
+            <div class="rounded-2xl bg-snow border hairline p-3 flex items-center justify-between gap-2.5">
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold text-navy">${escapeHtml(c.label)}</div>
+                <div class="text-[11px] text-mist-text mt-0.5">${escapeHtml(c.desc)}</div>
+                <div class="text-xs font-bold text-ice-dark mt-1">${unlocked ? escapeHtml(c.number) : '●●●●-●●●-●●●（出發日自動顯示）'}</div>
               </div>
               ${unlocked ? `
-                <button onclick="confirmDialPhone('${c.label}', '${c.number}', '${c.tel}')" class="shrink-0 px-3 py-1.5 rounded-xl bg-navy text-white text-xs font-bold">
-                  撥打
-                </button>
+                <a href="${c.tel}" class="shrink-0 px-3 py-2 rounded-xl bg-navy text-white text-xs font-bold">
+                  📞 撥打
+                </a>
               ` : `
-                <span class="shrink-0 px-2.5 py-1 rounded-xl bg-snow border hairline text-[10px] font-semibold text-mist-text">
-                  12/02 開啟
+                <span class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white border hairline text-[10px] font-semibold text-mist-text">
+                  已鎖定
                 </span>
               `}
             </div>
           `).join('')}
         </div>
+
+        <div class="pt-2 border-t hairline flex items-center justify-between text-[11px] text-mist-text">
+          <span>團號：${TOUR_INFO.tourCode}</span>
+          <button onclick="toggleTestUnlockContacts()" class="underline font-semibold text-navy">
+            ${state.testUnlockContacts ? '恢復出發日自動鎖定' : '測試解鎖檢視'}
+          </button>
+        </div>
       `;
+
+      const modal = document.getElementById('contact-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
@@ -1392,86 +1499,718 @@
       openContactModal();
     }
 
-    function confirmDialPhone(label, number, telHref) {
-      openConfirmModal(
-        '確認撥打電話？',
-        `即將撥打「${label}」（${number}）。若您目前身處日本或台灣，請留意電信漫遊費率。`,
-        () => {
-          window.location.href = telHref;
-        }
-      );
-    }
-
-    /* ==========================================================================
-       6. 通用 UI 工具函式
-       ========================================================================== */
-    function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    let toastTimer = null;
-    function showToast(msg) {
-      const box = document.getElementById('toast-box');
-      const txt = document.getElementById('toast-text');
-      if (!box || !txt) return;
-      txt.textContent = msg;
-      box.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => box.classList.add('hidden'), 2400);
-    }
-
-    let confirmCallback = null;
-    function openConfirmModal(title, msg, onConfirm) {
-      document.getElementById('confirm-modal-title').textContent = title;
-      document.getElementById('confirm-modal-msg').textContent = msg;
-      confirmCallback = onConfirm;
-      const modal = document.getElementById('confirm-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeConfirmModal() {
-      const modal = document.getElementById('confirm-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      confirmCallback = null;
-    }
-
-    document.getElementById('confirm-modal-ok').addEventListener('click', () => {
-      const cb = confirmCallback;
-      closeConfirmModal();
-      if (typeof cb === 'function') cb();
-    });
-
-    function navigateTo(tab, subTab = null) {
-      state.activeTab = tab;
-      if (subTab) state.guideSubTab = subTab;
-      renderApp();
-      window.scrollTo(0, 0);
-    }
-
-    /* ==========================================================================
-       7. 視圖一：首頁儀表板 (Home)
-       ========================================================================== */
     function getCountdownInfo() {
       const now = new Date();
       const start = new Date('2026-12-02T00:00:00+08:00');
       const end = new Date('2026-12-06T23:59:59+08:00');
       if (now < start) {
-        const diffDays = Math.ceil((start - now) / (1000 * 60 * 60 * 24));
-        return { label: '距離出發還有', value: `${diffDays}`, unit: '天' };
+        const diffDays = Math.ceil((start.getTime() - now.getTime()) / 86400000);
+        return { label: '距離出發還有', value: String(diffDays), unit: '天' };
       }
       if (now <= end) {
-        const dayNum = Math.floor((now - start) / (1000 * 60 * 60 * 24)) + 1;
-        return { label: '北海道旅途中', value: `DAY 0${dayNum}`, unit: '' };
+        const dayNum = Math.min(5, Math.max(1, Math.floor((now.getTime() - start.getTime()) / 86400000) + 1));
+        return { label: '雪國旅途中', value: `D${dayNum}`, unit: '/ 5' };
       }
-      return { label: '雪國回憶典藏', value: '圓滿完成', unit: '' };
+      return { label: '美好回憶', value: '5', unit: '日圓滿' };
+    }
+
+    function getDayWeatherLabel(dayObj) {
+      if (state.weatherLive && dayObj.weatherKey && state.weatherLive[dayObj.weatherKey]) {
+        const w = state.weatherLive[dayObj.weatherKey];
+        return `當地即時 ${w.now}°C（${w.min}°C ~ ${w.max}°C・${w.desc}）`;
+      }
+      return `${dayObj.fallbackWeather}（12月氣候參考）`;
+    }
+
+    function mapWmoWeatherDesc(code) {
+      if (code === 0) return '晴朗無雲';
+      if (code <= 3) return '多雲時晴';
+      if (code === 45 || code === 48) return '霧氣微寒';
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return '濕冷有雨';
+      if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) return '飄雪紛飛';
+      return '北國冬寒';
+    }
+
+    async function syncHokkaidoLiveWeather() {
+      const cities = [
+        { key: 'sapporo', lat: 43.0621, lon: 141.3544 },
+        { key: 'hakodate', lat: 41.7687, lon: 140.7288 },
+        { key: 'toyako', lat: 42.5639, lon: 140.8225 },
+        { key: 'noboribetsu', lat: 42.4556, lon: 141.1444 }
+      ];
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${cities.map(c => c.lat).join(',')}&longitude=${cities.map(c => c.lon).join(',')}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FTokyo&forecast_days=1`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('weather fetch failed');
+        const data = await res.json();
+        const list = Array.isArray(data) ? data : [data];
+        const liveMap = {};
+        cities.forEach((c, idx) => {
+          const item = list[idx];
+          if (item && item.current && item.daily) {
+            liveMap[c.key] = {
+              now: Math.round(item.current.temperature_2m),
+              max: Math.round(item.daily.temperature_2m_max[0]),
+              min: Math.round(item.daily.temperature_2m_min[0]),
+              desc: mapWmoWeatherDesc(item.current.weather_code)
+            };
+          }
+        });
+        state.weatherLive = liveMap;
+        state.weatherStatus = 'online';
+        renderApp();
+      } catch (e) {
+        state.weatherStatus = 'offline';
+      }
+    }
+
+    async function syncLiveExchangeRate(manualClick = false) {
+      if (state.isFetchingRate) return;
+      state.isFetchingRate = true;
+      if (manualClick) renderApp();
+      try {
+        const res = await fetch('https://open.er-api.com/v6/latest/JPY');
+        if (!res.ok) throw new Error('rate fetch failed');
+        const data = await res.json();
+        if (data && data.rates && data.rates.TWD) {
+          const r = Number(data.rates.TWD.toFixed(4));
+          const now = new Date();
+          const stamp = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+          state.defaultRate = r;
+          state.rateUpdatedAt = stamp;
+          state.rateSourceMode = 'online';
+          state.calcTwd = String(Math.round((Number(state.calcJpy) || 0) * r));
+          localStorage.setItem(STORAGE_KEYS.RATE, String(r));
+          localStorage.setItem(STORAGE_KEYS.RATE_TIME, stamp);
+          localStorage.setItem(STORAGE_KEYS.RATE_MODE, 'online');
+          if (manualClick) showToast(`已同步最新匯率：${r}`);
+        }
+      } catch (e) {
+        if (manualClick) showToast('目前無網路，已使用離線儲存匯率');
+      } finally {
+        state.isFetchingRate = false;
+        renderApp();
+      }
+    }
+
+    /* 10秒單步自動寫入還原計時器（清單 & 記帳共用） */
+    let activeUndoDomain = null;
+    let undoCountdownInterval = null;
+
+    function clearUndoTimers() {
+      if (undoCountdownInterval) {
+        clearInterval(undoCountdownInterval);
+        undoCountdownInterval = null;
+      }
+    }
+
+    function updateUndoBannerUI() {
+      const banner = document.getElementById('undo-banner');
+      const textEl = document.getElementById('undo-banner-text');
+      const btnEl = document.getElementById('undo-banner-btn');
+      if (!banner || !textEl || !btnEl) return;
+
+      if (activeUndoDomain === 'pack' && state.packLastUndo && state.packUndoRemaining > 0) {
+        textEl.textContent = state.packLastUndo.label;
+        btnEl.textContent = `↩ 還原 (${state.packUndoRemaining}s)`;
+        banner.classList.remove('hidden');
+        const inlineBtn = document.getElementById('pack-inline-undo-btn');
+        const inlineSec = document.getElementById('pack-inline-undo-sec');
+        if (inlineBtn) inlineBtn.textContent = `↩ 還原上一步 (${state.packUndoRemaining}s)`;
+        if (inlineSec) inlineSec.textContent = `${state.packUndoRemaining} 秒後自動寫入鎖定`;
+      } else if (activeUndoDomain === 'expense' && state.expenseLastUndo && state.expenseUndoRemaining > 0) {
+        textEl.textContent = state.expenseLastUndo.label;
+        btnEl.textContent = `↩ 還原 (${state.expenseUndoRemaining}s)`;
+        banner.classList.remove('hidden');
+        const inlineBtn = document.getElementById('exp-inline-undo-btn');
+        const inlineSec = document.getElementById('exp-inline-undo-sec');
+        if (inlineBtn) inlineBtn.textContent = `↩ 還原 (${state.expenseUndoRemaining}s)`;
+        if (inlineSec) inlineSec.textContent = `${state.expenseUndoRemaining}s 後鎖定`;
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function startUndoCountdown(domain) {
+      clearUndoTimers();
+      activeUndoDomain = domain;
+      updateUndoBannerUI();
+      undoCountdownInterval = setInterval(() => {
+        if (domain === 'pack') {
+          state.packUndoRemaining -= 1;
+          if (state.packUndoRemaining <= 0) {
+            state.packLastUndo = null;
+            state.packUndoRemaining = 0;
+            activeUndoDomain = null;
+            clearUndoTimers();
+            updateUndoBannerUI();
+            if (state.activeTab === 'checklist') renderApp();
+            return;
+          }
+        } else if (domain === 'expense') {
+          state.expenseUndoRemaining -= 1;
+          if (state.expenseUndoRemaining <= 0) {
+            state.expenseLastUndo = null;
+            state.expenseUndoRemaining = 0;
+            activeUndoDomain = null;
+            clearUndoTimers();
+            updateUndoBannerUI();
+            if (state.activeTab === 'ledger') renderApp();
+            return;
+          }
+        }
+        updateUndoBannerUI();
+      }, 1000);
+    }
+
+    function setPackSingleUndo(label, snapshot) {
+      state.expenseLastUndo = null;
+      state.expenseUndoRemaining = 0;
+      state.packLastUndo = { label, snapshot };
+      state.packUndoRemaining = 10;
+      startUndoCountdown('pack');
+    }
+
+    function setExpenseSingleUndo(label, snapshot) {
+      state.packLastUndo = null;
+      state.packUndoRemaining = 0;
+      state.expenseLastUndo = { label, snapshot };
+      state.expenseUndoRemaining = 10;
+      startUndoCountdown('expense');
+    }
+
+    function undoLastPackAction() {
+      if (!state.packLastUndo || state.packUndoRemaining <= 0) return;
+      state.checklist = state.packLastUndo.snapshot;
+      saveChecklist();
+      state.packLastUndo = null;
+      state.packUndoRemaining = 0;
+      activeUndoDomain = null;
+      clearUndoTimers();
+      updateUndoBannerUI();
+      renderApp();
+      showToast('已還原上一步清單變更');
+    }
+
+    function undoLastExpenseAction() {
+      if (!state.expenseLastUndo || state.expenseUndoRemaining <= 0) return;
+      state.expenses = state.expenseLastUndo.snapshot;
+      saveExpenses();
+      state.expenseLastUndo = null;
+      state.expenseUndoRemaining = 0;
+      activeUndoDomain = null;
+      clearUndoTimers();
+      updateUndoBannerUI();
+      renderApp();
+      showToast('已還原上一步消費紀錄');
+    }
+
+    function triggerFloatingUndo() {
+      if (activeUndoDomain === 'pack') undoLastPackAction();
+      else if (activeUndoDomain === 'expense') undoLastExpenseAction();
+    }
+
+    function dismissUndoBanner(commitNow) {
+      if (commitNow) {
+        state.packLastUndo = null;
+        state.packUndoRemaining = 0;
+        state.expenseLastUndo = null;
+        state.expenseUndoRemaining = 0;
+        activeUndoDomain = null;
+        clearUndoTimers();
+      }
+      updateUndoBannerUI();
+      if (state.activeTab === 'checklist' || state.activeTab === 'ledger') renderApp();
+    }
+
+    /* 景點集合提醒鬧鐘音效與背景檢查 */
+    function playGatheringAlarmChime(isTest = false) {
+      try {
+        if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 350]);
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) {
+          if (isTest) showToast('🔔 已觸發震動提醒');
+          return;
+        }
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + i * 0.16 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.16);
+          osc.stop(ctx.currentTime + i * 0.16 + 0.48);
+        });
+        if (isTest) showToast('🔔 已播放集合提醒和弦鈴聲');
+      } catch (e) {
+        if (isTest) showToast('🔔 鈴聲測試完成');
+      }
+    }
+
+    function checkAllSpotAlarms() {
+      const now = new Date();
+      const todayKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+
+      Object.keys(state.spotTimers).forEach(key => {
+        const cfg = state.spotTimers[key];
+        if (!cfg || !cfg.active || !cfg.gatherTime) return;
+        const parts = cfg.gatherTime.split(':');
+        if (parts.length !== 2) return;
+        const gatherMins = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+        const lead = Number(cfg.leadMinutes) || 15;
+        const triggerMins = gatherMins - lead;
+        const stamp = `${todayKey}_${cfg.gatherTime}_${lead}`;
+
+        if (nowMins >= triggerMins && nowMins <= gatherMins && cfg.lastTriggeredStamp !== stamp) {
+          cfg.lastTriggeredStamp = stamp;
+          saveSpotTimers();
+          const remain = Math.max(0, gatherMins - nowMins);
+          document.getElementById('alarm-alert-title').textContent =
+            remain > 0 ? `距離集合還有 ${remain} 分鐘！` : `集合時間（${cfg.gatherTime}）已到！`;
+          document.getElementById('alarm-alert-desc').textContent =
+            `【${cfg.spotName}】集合時間為 ${cfg.gatherTime}，請準備前往集合地點與領隊會合。`;
+          const modal = document.getElementById('alarm-alert-modal');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+          playGatheringAlarmChime(false);
+        }
+      });
+    }
+
+    function dismissAlarmAlertModal() {
+      const modal = document.getElementById('alarm-alert-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    setInterval(checkAllSpotAlarms, 15000);
+
+    /* ==========================================================================
+       互動式北海道西南小地圖組件（日本相對位置縮圖 + 道央/道南分區 + 兩點距離連線 + 可縮小收合）
+       ========================================================================== */
+    function calcPinsDistanceKm(pinA, pinB) {
+      if (!pinA || !pinB) return 0;
+      const toRad = deg => (deg * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(pinB.lat - pinA.lat);
+      const dLon = toRad(pinB.lon - pinA.lon);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(pinA.lat)) * Math.cos(toRad(pinB.lat)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      const straightKm = R * c;
+      // 搭配北海道山海地形公路曲折係數約 1.25 倍估算實際路程公里數
+      return Math.max(1, Math.round(straightKm * 1.25));
+    }
+
+    function renderHokkaidoInteractiveMap() {
+      const comparePins = state.mapComparePinIds
+        .map(id => HOKKAIDO_MAP_PINS.find(p => p.id === id))
+        .filter(Boolean);
+      const isPairMode = comparePins.length === 2;
+      const pinA = comparePins[0] || null;
+      const pinB = comparePins[1] || null;
+      const pairDistKm = isPairMode ? calcPinsDistanceKm(pinA, pinB) : 0;
+      const estDriveMins = isPairMode ? Math.max(10, Math.round((pairDistKm / 68) * 60)) : 0;
+      const estDriveText = estDriveMins >= 60
+        ? `約 ${Math.floor(estDriveMins / 60)} 小時 ${estDriveMins % 60} 分`
+        : `約 ${estDriveMins} 分鐘`;
+
+      const activePin = comparePins[comparePins.length - 1]
+        || HOKKAIDO_MAP_PINS.find(p => p.id === state.selectedMapPinId)
+        || HOKKAIDO_MAP_PINS[0];
+
+      const pinBadgeColor = {
+        airport: 'bg-indigo-100 text-indigo-700 border-indigo-200',
+        hotel: 'bg-rose-100 text-rose-700 border-rose-200',
+        spot: 'bg-sky-100 text-sky-700 border-sky-200'
+      };
+
+      // 兩點連線中點標籤座標
+      const midX = isPairMode ? Math.round((pinA.x + pinB.x) / 2) : 0;
+      const midY = isPairMode ? Math.round((pinA.y + pinB.y) / 2) - 12 : 0;
+      const safeMidX = Math.min(282, Math.max(58, midX));
+      const safeMidY = Math.min(278, Math.max(24, midY));
+
+      return `
+        <section class="bg-white rounded-3xl p-4 shadow-card border hairline mb-4">
+          <div class="flex items-center justify-between gap-2 ${state.mapMinimized ? '' : 'mb-2.5'}">
+            <div class="min-w-0">
+              <div class="text-[10px] font-semibold tracking-[0.18em] text-ice uppercase">HOKKAIDO ROUTE PIN MAP</div>
+              <h2 class="font-serif text-base font-bold text-navy truncate">北海道五日路線與區域圖釘地圖</h2>
+              ${state.mapMinimized ? `
+                <div class="text-[11px] text-mist-text mt-0.5">道央 × 道南五日環線 · ${HOKKAIDO_MAP_PINS.length} 個路線圖釘（已收合）</div>
+              ` : ''}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${!state.mapMinimized && comparePins.length > 0 ? `
+                <button
+                  onclick="clearHokkaidoMapCompare()"
+                  class="px-2.5 py-1.5 rounded-full bg-rose-50 border border-rose-200 text-[11px] font-bold text-rose-600"
+                >
+                  清除連線
+                </button>
+              ` : ''}
+              <button
+                onclick="toggleHokkaidoMapMinimized()"
+                class="px-3 py-1.5 rounded-full bg-snow border hairline text-[11px] font-bold text-navy inline-flex items-center gap-1"
+              >
+                <span>${state.mapMinimized ? '展開 ▼' : '縮小 ▲'}</span>
+              </button>
+            </div>
+          </div>
+
+          ${state.mapMinimized ? '' : `
+            <!-- 操作提示列 -->
+            <div class="mb-2 px-3 py-1.5 rounded-xl bg-snow border hairline flex items-center justify-between gap-2 text-[11px]">
+              <span class="text-mist-text">
+                ${isPairMode
+                  ? `已連線 <strong class="text-navy">A</strong> 與 <strong class="text-navy">B</strong> 兩點（再點其他圖釘可切換）`
+                  : comparePins.length === 1
+                    ? `已選起點 <strong class="text-ice-dark">${escapeHtml(pinA.name.split('（')[0])}</strong>，請再點任一圖釘看距離`
+                    : `連續點選地圖上<strong>任意兩個圖釘</strong>，可連線顯示相差幾公里`}
+              </span>
+            </div>
+
+            <!-- 清爽街道地圖風格向量地圖（100% 離線零延遲渲染） -->
+            <div class="relative rounded-2xl overflow-hidden border hairline bg-[#BAE6FD]">
+              <svg class="w-full h-auto block" viewBox="0 0 340 305" xmlns="http://www.w3.org/2000/svg">
+                <!-- 海洋背景 -->
+                <rect width="340" height="305" fill="#BEE3F8"/>
+                <text x="45" y="158" font-size="9" fill="#0369A1" opacity="0.65" font-weight="600">日本海</text>
+                <text x="242" y="218" font-size="9" fill="#0369A1" opacity="0.65" font-weight="600">太平洋</text>
+                <text x="152" y="286" font-size="8.5" fill="#0369A1" opacity="0.7" font-weight="600">津輕海峽</text>
+
+                <!-- 北海道西南部陸地輪廓（道央 + 道南渡島半島） -->
+                <path
+                  d="M148,22 L212,18 L286,28 L325,52 L318,132 L265,152 L218,166 L195,180 L176,162 L146,162 L116,178 L112,216 L138,242 L142,265 L114,274 L92,292 L76,272 L86,232 L72,196 L88,162 L106,125 L122,86 L154,68 L142,46 Z"
+                  fill="#DCFCE7"
+                  stroke="#86EFAC"
+                  stroke-width="1.5"
+                  stroke-linejoin="round"
+                />
+
+                <!-- 道央分區範圍（石狩・後志・膽振） -->
+                <path
+                  d="M148,24 L286,30 L316,128 L218,165 L182,175 L132,162 L114,124 L154,68 Z"
+                  fill="#0284C7"
+                  fill-opacity="0.11"
+                  stroke="#0284C7"
+                  stroke-width="1.4"
+                  stroke-dasharray="4 3"
+                />
+                <rect x="230" y="34" width="82" height="22" rx="6" fill="#0F172A" fill-opacity="0.88"/>
+                <text x="271" y="48" text-anchor="middle" font-size="9.5" fill="#FFFFFF" font-weight="700">道央地區 (D1,3,4,5)</text>
+
+                <!-- 道南分區範圍（渡島半島・函館） -->
+                <path
+                  d="M112,178 L138,242 L142,265 L114,274 L92,292 L76,272 L86,232 L74,196 Z"
+                  fill="#E11D48"
+                  fill-opacity="0.11"
+                  stroke="#E11D48"
+                  stroke-width="1.4"
+                  stroke-dasharray="4 3"
+                />
+                <rect x="148" y="232" width="78" height="22" rx="6" fill="#BE123C" fill-opacity="0.9"/>
+                <text x="187" y="246" text-anchor="middle" font-size="9.5" fill="#FFFFFF" font-weight="700">道南地區 (D2 函館)</text>
+
+                <!-- 支笏湖與洞爺湖水體 -->
+                <ellipse cx="216" cy="118" rx="10" ry="7" fill="#7DD3FC"/>
+                <circle cx="145" cy="148" r="8.5" fill="#7DD3FC"/>
+
+                <!-- 五日環狀移動路線虛線 -->
+                <path
+                  d="M246,112 L222,84 L205,74 L186,145 L112,238 L105,264 L135,256 L138,158 L158,147 L194,162 L178,66 L234,98 L246,112"
+                  fill="none"
+                  stroke="#64748B"
+                  stroke-width="1.5"
+                  stroke-dasharray="3.5 3"
+                  opacity="0.7"
+                />
+
+                <!-- 左上角：日本北海道全島相對位置小縮圖 -->
+                <g transform="translate(8, 8)">
+                  <rect width="84" height="68" rx="10" fill="#FFFFFF" fill-opacity="0.94" stroke="#CBD5E1" stroke-width="1"/>
+                  <text x="42" y="12" text-anchor="middle" font-size="7.5" fill="#0F172A" font-weight="700">日本・北海道全圖</text>
+                  <path
+                    d="M36,18 L46,24 L66,26 L70,32 L62,38 L66,44 L52,46 L44,54 L36,48 L26,48 L22,58 L16,56 L19,44 L26,38 L32,30 Z"
+                    fill="#DCFCE7"
+                    stroke="#16A34A"
+                    stroke-width="1"
+                  />
+                  <rect x="13" y="38" width="24" height="22" rx="4" fill="#E11D48" fill-opacity="0.18" stroke="#E11D48" stroke-width="1.2"/>
+                  <text x="58" y="61" text-anchor="middle" font-size="6.8" fill="#E11D48" font-weight="700">本次範圍</text>
+                </g>
+
+                <!-- 兩點選取模式：整張地圖變暗遮罩（點擊空白處可解除變暗） -->
+                ${isPairMode ? `
+                  <rect
+                    onclick="clearHokkaidoMapCompare()"
+                    width="340"
+                    height="305"
+                    fill="#090F1D"
+                    fill-opacity="0.58"
+                    style="cursor: pointer;"
+                  />
+                ` : ''}
+
+                <!-- 渲染未在兩點連線中的普通圖釘（兩點模式下自動淡化退居背景） -->
+                ${HOKKAIDO_MAP_PINS.filter(pin => !state.mapComparePinIds.includes(pin.id)).map(pin => {
+                  const isSingleSelected = !isPairMode && activePin && activePin.id === pin.id;
+                  const fillHex = pin.type === 'hotel' ? '#E11D48' : pin.type === 'airport' ? '#4F46E5' : '#0284C7';
+                  const scale = isSingleSelected ? 1.2 : 0.96;
+                  const opacity = isPairMode ? '0.32' : '1';
+                  return `
+                    <g
+                      onclick="selectHokkaidoMapPin('${pin.id}')"
+                      style="cursor: pointer;"
+                      opacity="${opacity}"
+                      transform="translate(${pin.x}, ${pin.y}) scale(${scale})"
+                    >
+                      ${isSingleSelected ? `<circle cx="0" cy="-12" r="14" fill="${fillHex}" opacity="0.22"/>` : ''}
+                      <path
+                        d="M0,0 C-7,-9 -11,-14 -11,-20 A11,11 0 1,1 11,-20 C11,-14 7,-9 0,0 Z"
+                        fill="${fillHex}"
+                        stroke="#FFFFFF"
+                        stroke-width="1.8"
+                      />
+                      ${pin.type === 'hotel' ? `
+                        <rect x="-5" y="-22" width="10" height="4.5" rx="1" fill="#FFFFFF"/>
+                        <circle cx="-3" cy="-23.5" r="1.4" fill="#FFFFFF"/>
+                      ` : pin.type === 'airport' ? `
+                        <path d="M0,-26 L1.8,-21 L6,-19.5 L1.8,-18 L2.5,-14.5 L0,-16 L-2.5,-14.5 L-1.8,-18 L-6,-19.5 L-1.8,-21 Z" fill="#FFFFFF"/>
+                      ` : `
+                        <polygon points="0,-25.5 1.6,-21.8 5.6,-21.4 2.6,-18.8 3.5,-14.8 0,-16.9 -3.5,-14.8 -2.6,-18.8 -5.6,-21.4 -1.6,-21.8" fill="#FFFFFF"/>
+                      `}
+                    </g>
+                  `;
+                }).join('')}
+
+                <!-- 兩點連線模式：明顯雙層發光虛線連接 -->
+                ${isPairMode ? `
+                  <line
+                    x1="${pinA.x}"
+                    y1="${pinA.y}"
+                    x2="${pinB.x}"
+                    y2="${pinB.y}"
+                    stroke="#FFFFFF"
+                    stroke-width="5.5"
+                    stroke-dasharray="7 6"
+                    stroke-linecap="round"
+                    opacity="0.95"
+                  />
+                  <line
+                    x1="${pinA.x}"
+                    y1="${pinA.y}"
+                    x2="${pinB.x}"
+                    y2="${pinB.y}"
+                    stroke="#FACC15"
+                    stroke-width="3"
+                    stroke-dasharray="7 6"
+                    stroke-linecap="round"
+                  />
+                ` : ''}
+
+                <!-- 渲染被選中的 A / B 放大圖釘（置於最上層不被遮罩變暗） -->
+                ${comparePins.map((pin, idx) => {
+                  const tagChar = idx === 0 ? 'A' : 'B';
+                  const fillHex = pin.type === 'hotel' ? '#E11D48' : pin.type === 'airport' ? '#4F46E5' : '#0284C7';
+                  const shortTitle = pin.name.split('（')[0].split('・')[0];
+                  return `
+                    <g
+                      onclick="selectHokkaidoMapPin('${pin.id}')"
+                      style="cursor: pointer;"
+                      transform="translate(${pin.x}, ${pin.y}) scale(1.45)"
+                    >
+                      <circle cx="0" cy="-13" r="15" fill="#FACC15" opacity="0.32"/>
+                      <circle cx="0" cy="0" r="3" fill="#FACC15" stroke="#0F172A" stroke-width="1"/>
+                      <path
+                        d="M0,0 C-7,-9 -11,-14 -11,-20 A11,11 0 1,1 11,-20 C11,-14 7,-9 0,0 Z"
+                        fill="${fillHex}"
+                        stroke="#FACC15"
+                        stroke-width="2.2"
+                      />
+                      <text x="0" y="-16" text-anchor="middle" font-size="10.5" fill="#FFFFFF" font-weight="800">${tagChar}</text>
+                      <g transform="translate(0, 11)">
+                        <rect x="-32" y="-7" width="64" height="12" rx="4" fill="#0F172A" stroke="#FACC15" stroke-width="0.9"/>
+                        <text x="0" y="1.5" text-anchor="middle" font-size="6.8" fill="#FFFFFF" font-weight="700">${escapeHtml(shortTitle)}</text>
+                      </g>
+                    </g>
+                  `;
+                }).join('')}
+
+                <!-- 兩點中點浮動公里數徽章 -->
+                ${isPairMode ? `
+                  <g transform="translate(${safeMidX}, ${safeMidY})">
+                    <rect x="-46" y="-13" width="92" height="24" rx="12" fill="#0F172A" stroke="#FACC15" stroke-width="1.8"/>
+                    <text x="0" y="2.5" text-anchor="middle" font-size="10.5" fill="#FACC15" font-weight="800">約 ${pairDistKm} 公里</text>
+                  </g>
+                ` : ''}
+
+                <!-- 右下角比例尺 -->
+                <g transform="translate(254, 282)" opacity="${isPairMode ? '0.45' : '1'}">
+                  <line x1="0" y1="6" x2="64" y2="6" stroke="#334155" stroke-width="1.2"/>
+                  <line x1="0" y1="2" x2="0" y2="10" stroke="#334155" stroke-width="1.2"/>
+                  <line x1="64" y1="2" x2="64" y2="10" stroke="#334155" stroke-width="1.2"/>
+                  <text x="32" y="2" text-anchor="middle" font-size="8" fill="#334155" font-weight="600">約 50 公里</text>
+                </g>
+              </svg>
+
+              <!-- 圖釘圖例列 -->
+              <div class="bg-white/95 border-t hairline px-3 py-1.5 flex items-center justify-between text-[10px] text-mist-text">
+                <div class="flex items-center gap-3">
+                  <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-indigo-600 inline-block"></i>機場</span>
+                  <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></i>住宿 (4晚)</span>
+                  <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-sky-600 inline-block"></i>遊玩景點</span>
+                </div>
+                <span class="text-navy font-semibold">${isPairMode ? '點暗處解除連線' : '點任兩釘算距離'}</span>
+              </div>
+            </div>
+
+            <!-- 兩點連線距離比較詳情卡 OR 單點詳情與導航卡 -->
+            ${isPairMode ? `
+              <div class="mt-2.5 rounded-2xl bg-navy text-white p-3.5 border border-slate-700">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-md bg-amber-400 text-navy text-[10px] font-extrabold">兩點路程測距</span>
+                    <span class="text-xs font-bold text-amber-300">相距約 ${pairDistKm} 公里（車程${estDriveText}）</span>
+                  </div>
+                  <button onclick="clearHokkaidoMapCompare()" class="text-[11px] text-slate-300 underline shrink-0">解除</button>
+                </div>
+                <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-xs bg-white/10 rounded-xl p-2.5 mb-2.5">
+                  <div class="min-w-0">
+                    <div class="text-[10px] text-amber-300 font-bold">起點 A · ${pinA.day}</div>
+                    <div class="font-bold text-white truncate">${escapeHtml(pinA.name)}</div>
+                  </div>
+                  <span class="text-amber-300 font-bold">┄┄▶</span>
+                  <div class="min-w-0 text-right">
+                    <div class="text-[10px] text-amber-300 font-bold">終點 B · ${pinB.day}</div>
+                    <div class="font-bold text-white truncate">${escapeHtml(pinB.name)}</div>
+                  </div>
+                </div>
+                <a
+                  href="https://www.google.com/maps/dir/?api=1&origin=${pinA.lat},${pinA.lon}&destination=${pinB.lat},${pinB.lon}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="block w-full py-2 rounded-xl bg-ice text-white text-center text-xs font-bold"
+                >
+                  🗺️ 開啟 Google Maps 兩點路線導航 ↗
+                </a>
+              </div>
+            ` : activePin ? `
+              <div class="mt-2.5 rounded-2xl bg-snow border hairline p-3 flex items-center justify-between gap-2.5">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                    <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${pinBadgeColor[activePin.type]}">
+                      ${activePin.typeLabel}
+                    </span>
+                    <span class="px-2 py-0.5 rounded-md bg-navy text-white text-[10px] font-bold">
+                      ${activePin.region}
+                    </span>
+                    <span class="text-[10px] font-semibold text-mist-text">${activePin.day}</span>
+                  </div>
+                  <div class="text-xs font-bold text-navy truncate">${escapeHtml(activePin.name)}</div>
+                  <div class="text-[11px] text-mist-text truncate mt-0.5">${escapeHtml(activePin.sub)}</div>
+                </div>
+                <a
+                  href="${activePin.mapUrl}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="shrink-0 px-3 py-2 rounded-xl bg-navy text-white text-[11px] font-bold"
+                >
+                  📍 地圖導航
+                </a>
+              </div>
+            ` : ''}
+          `}
+        </section>
+      `;
+    }
+
+    function toggleHokkaidoMapMinimized() {
+      state.mapMinimized = !state.mapMinimized;
+      renderApp();
+    }
+
+    function selectHokkaidoMapPin(pinId) {
+      state.selectedMapPinId = pinId;
+      const cur = state.mapComparePinIds;
+
+      // 若再次點擊已選取的圖釘則取消該點選取
+      if (cur.includes(pinId)) {
+        state.mapComparePinIds = cur.filter(id => id !== pinId);
+      } else if (cur.length < 2) {
+        state.mapComparePinIds = [...cur, pinId];
+      } else {
+        // 已選滿兩點時，保留最新一點並與新點擊的點組成新連線
+        state.mapComparePinIds = [cur[1], pinId];
+      }
+      renderApp();
+    }
+
+    function clearHokkaidoMapCompare() {
+      state.mapComparePinIds = [];
+      renderApp();
+    }
+
+    /* ==========================================================================
+       血拼免稅常用日文發聲卡片（6 句必備・置於總覽分頁顯眼處）
+       ========================================================================== */
+    function renderShoppingPhrasesCard() {
+      const curPhrase = SHOPPING_JP_PHRASES.find(p => p.id === state.activePhraseId) || SHOPPING_JP_PHRASES[0];
+      return `
+        <section class="bg-white rounded-3xl p-4 shadow-card border hairline mb-4">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <div class="text-[10px] font-semibold tracking-[0.18em] text-ice uppercase">SHOPPING JAPANESE VOICE · 點擊發聲</div>
+            <button onclick="openPhraseZoomModal('${curPhrase.id}')" class="text-[11px] font-bold text-ice-dark underline">
+              放大給店員看 ↗
+            </button>
+          </div>
+          <h2 class="font-serif text-base font-bold text-navy mb-2.5">血拼免稅常用日文發聲（6 句必備）</h2>
+
+          <!-- 當前點擊句「給店員看」大字展示卡 -->
+          <div class="rounded-2xl bg-navy text-white p-3.5 mb-3 flex items-center justify-between gap-2.5">
+            <div onclick="openPhraseZoomModal('${curPhrase.id}')" class="min-w-0 flex-1 cursor-pointer">
+              <div class="text-[10px] text-ice-mid font-semibold tracking-wider mb-0.5">SHOW TO CLERK · 點擊可全螢幕大字顯示</div>
+              <div class="font-serif text-base font-bold text-white leading-snug">${escapeHtml(curPhrase.jp)}</div>
+              <div class="text-[11px] text-slate-300 mt-0.5">${escapeHtml(curPhrase.zh)}（${escapeHtml(curPhrase.romaji)}）</div>
+            </div>
+            <button onclick="speakJapanesePhrase('${curPhrase.id}')" aria-label="播放日語發音" class="shrink-0 w-11 h-11 rounded-2xl bg-ice text-white flex items-center justify-center text-base font-bold">
+              🔊
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${SHOPPING_JP_PHRASES.map(item => {
+              const isSelected = state.activePhraseId === item.id;
+              return `
+                <button
+                  onclick="speakJapanesePhrase('${item.id}')"
+                  class="rounded-2xl p-3 border text-left flex items-center justify-between gap-2.5 active:scale-[0.99] ${isSelected
+                    ? 'bg-ice-pale/70 border-ice'
+                    : 'bg-snow hairline'}"
+                >
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs font-bold text-navy leading-snug">${escapeHtml(item.jp)}</div>
+                    <div class="text-[11px] text-mist-text mt-0.5">${escapeHtml(item.zh)}</div>
+                  </div>
+                  <span class="w-8 h-8 rounded-xl ${isSelected ? 'bg-navy text-white' : 'bg-white border hairline text-ice-dark'} flex items-center justify-center text-xs shrink-0">
+                    🔊
+                  </span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
     }
 
     function renderHomeView() {
@@ -1695,6 +2434,12 @@
             <button onclick="navigateTo('ledger')" class="font-semibold text-ice py-1">去記一筆 →</button>
           </div>
         </section>
+
+        <!-- 血拼免稅常用日文發聲（6 句必備） -->
+        ${renderShoppingPhrasesCard()}
+
+        <!-- 北海道五日互動圖釘小地圖（可縮小／展開 + 兩點連線測距） -->
+        ${renderHokkaidoInteractiveMap()}
 
         <!-- 北海道冬景寫真三格畫廊 -->
         <section class="mb-4">
@@ -2116,7 +2861,10 @@
           </div>
 
           <div class="p-4 divide-y hairline">
-            ${d.spots.map((spot, idx) => `
+            ${d.spots.map((spot, idx) => {
+              const timerKey = `d${d.day}_s${idx}`;
+              const tCfg = state.spotTimers[timerKey];
+              return `
               <div class="${idx === 0 ? 'pb-4' : 'py-4'} last:pb-1">
                 ${spot.image ? `
                   <div class="relative h-36 rounded-2xl overflow-hidden bg-navy mb-3 border hairline">
@@ -2150,12 +2898,53 @@
                   </a>
                 </div>
                 <p class="text-xs text-mist-text leading-relaxed mb-2.5">${spot.desc}</p>
-                <div class="rounded-xl bg-snow border hairline px-3 py-2 text-[11px] text-navy-soft flex items-start gap-2">
-                  <span class="text-ice font-bold shrink-0">📷 推薦機位</span>
-                  <span>${spot.photoSpot}</span>
+
+                <!-- 建議拍照（放大相機圖示視覺） -->
+                <div class="rounded-2xl bg-snow border hairline p-2.5 text-[11px] text-navy-soft flex items-center gap-3 mb-2.5">
+                  <div class="w-11 h-11 rounded-xl bg-ice-pale border border-ice-light text-ice-dark flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                      <circle cx="12" cy="13" r="4"/>
+                    </svg>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-[11px] font-bold text-ice-dark tracking-wide mb-0.5">建議拍照</div>
+                    <div class="leading-relaxed text-navy-soft">${spot.photoSpot}</div>
+                  </div>
+                </div>
+
+                <!-- 停留時間標記 & 集合提醒鬧鐘列 -->
+                <div class="rounded-2xl border ${tCfg && tCfg.active ? 'bg-ice-pale/55 border-ice-light' : 'bg-white hairline'} px-3 py-2 flex items-center justify-between gap-2">
+                  <div class="min-w-0 flex-1">
+                    ${tCfg && (tCfg.gatherTime || tCfg.stayMinutes) ? `
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-[11px] font-bold text-navy">
+                          ${tCfg.active ? '⏰' : '🕒'} ${tCfg.stayMinutes ? `停留 ${tCfg.stayMinutes} 分` : ''}${tCfg.gatherTime ? ` · 集合 ${tCfg.gatherTime}` : ''}
+                        </span>
+                        ${tCfg.active ? `
+                          <span class="px-2 py-0.5 rounded-full bg-navy text-white text-[9px] font-bold">
+                            前 ${tCfg.leadMinutes || 15} 分提醒中
+                          </span>
+                        ` : `
+                          <span class="px-2 py-0.5 rounded-full bg-snow border hairline text-[9px] text-mist-text">
+                            鬧鐘未開啟
+                          </span>
+                        `}
+                      </div>
+                    ` : `
+                      <div class="text-[11px] text-mist-text">尚未標記導遊宣布的停留／集合時間</div>
+                    `}
+                  </div>
+                  <button
+                    onclick="openSpotTimerModal('${timerKey}', ${escapeHtml(JSON.stringify(spot.name))})"
+                    class="shrink-0 px-2.5 py-1.5 rounded-xl bg-navy text-white text-[10px] font-bold"
+                  >
+                    ${tCfg && tCfg.gatherTime ? '編輯時間' : '⏱ 設停留/鬧鐘'}
+                  </button>
                 </div>
               </div>
-            `).join('')}
+            `;
+            }).join('')}
           </div>
         </article>
 
@@ -2270,6 +3059,104 @@
       state.itineraryDay = day;
       renderApp();
       window.scrollTo(0, 0);
+    }
+
+    /* 景點停留時間與集合提醒鬧鐘操作函式 */
+    function openSpotTimerModal(timerKey, spotName) {
+      state.editingTimerKey = timerKey;
+      const existing = state.spotTimers[timerKey] || {
+        spotName,
+        stayMinutes: 45,
+        gatherTime: '',
+        leadMinutes: 15,
+        active: true
+      };
+      existing.spotName = spotName;
+      state.spotTimers[timerKey] = existing;
+      state.modalLeadMinutes = existing.leadMinutes || 15;
+
+      const now = new Date();
+      const nowStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      document.getElementById('timer-modal-spot-title').textContent = spotName;
+      document.getElementById('timer-now-clock').textContent = `現在 ${nowStr}`;
+      document.getElementById('timer-stay-mins').value = existing.stayMinutes || '';
+      document.getElementById('timer-gather-time').value = existing.gatherTime || '';
+      document.getElementById('timer-alarm-enabled').checked = existing.active !== false;
+      updateLeadOptionButtons();
+
+      const modal = document.getElementById('spot-timer-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSpotTimerModal() {
+      const modal = document.getElementById('spot-timer-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.editingTimerKey = null;
+    }
+
+    function updateLeadOptionButtons() {
+      const btn15 = document.getElementById('lead-opt-15');
+      const btn10 = document.getElementById('lead-opt-10');
+      if (!btn15 || !btn10) return;
+      if (state.modalLeadMinutes === 15) {
+        btn15.className = 'py-2.5 px-3 rounded-xl border border-navy bg-navy text-white text-xs font-bold';
+        btn10.className = 'py-2.5 px-3 rounded-xl border hairline bg-snow text-mist-text text-xs font-bold';
+      } else {
+        btn15.className = 'py-2.5 px-3 rounded-xl border hairline bg-snow text-mist-text text-xs font-bold';
+        btn10.className = 'py-2.5 px-3 rounded-xl border border-navy bg-navy text-white text-xs font-bold';
+      }
+    }
+
+    function selectTimerLeadMinutes(mins) {
+      state.modalLeadMinutes = mins;
+      updateLeadOptionButtons();
+    }
+
+    function applyQuickStayMinutes(mins) {
+      document.getElementById('timer-stay-mins').value = mins;
+      recalcGatherFromStay(mins);
+    }
+
+    function recalcGatherFromStay(minsVal) {
+      const mins = parseInt(minsVal, 10);
+      if (isNaN(mins) || mins <= 0) return;
+      const target = new Date(Date.now() + mins * 60000);
+      const hh = String(target.getHours()).padStart(2, '0');
+      const mm = String(target.getMinutes()).padStart(2, '0');
+      document.getElementById('timer-gather-time').value = `${hh}:${mm}`;
+    }
+
+    function saveSpotTimerConfig() {
+      if (!state.editingTimerKey) return;
+      const stayMinutes = parseInt(document.getElementById('timer-stay-mins').value, 10) || 0;
+      const gatherTime = document.getElementById('timer-gather-time').value;
+      const active = document.getElementById('timer-alarm-enabled').checked;
+      const prev = state.spotTimers[state.editingTimerKey] || {};
+
+      state.spotTimers[state.editingTimerKey] = {
+        spotName: prev.spotName || '景點集合',
+        stayMinutes,
+        gatherTime,
+        leadMinutes: state.modalLeadMinutes,
+        active: Boolean(active && gatherTime),
+        lastTriggeredStamp: ''
+      };
+      saveSpotTimers();
+      closeSpotTimerModal();
+      renderApp();
+      checkAllSpotAlarms();
+      showToast(gatherTime ? `已設定集合 ${gatherTime}（前 ${state.modalLeadMinutes} 分提醒）` : '已儲存停留時間');
+    }
+
+    function clearCurrentSpotTimer() {
+      if (!state.editingTimerKey) return;
+      delete state.spotTimers[state.editingTimerKey];
+      saveSpotTimers();
+      closeSpotTimerModal();
+      renderApp();
+      showToast('已清除該景點時間標記');
     }
 
     /* ==========================================================================
@@ -2909,13 +3796,13 @@
                 </div>
 
                 <div class="rounded-xl bg-ice-pale/50 border border-ice-light px-3 py-2 text-[11px] text-navy-soft mb-3">
-                  <strong class="text-ice-dark">入住提醒：</strong>${h.tips}
+                  <span class="font-bold text-ice-dark">住宿貼心提示：</span>${h.tips}
                 </div>
 
-                <div class="flex items-center justify-between gap-2 pt-2 border-t hairline text-xs">
-                  <span class="text-[11px] text-mist-text truncate">TEL: ${h.tel}</span>
-                  <a href="${h.mapUrl}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3 py-1.5 rounded-xl bg-navy text-white text-[11px] font-bold">
-                    Google Maps ↗
+                <div class="flex items-center justify-between gap-2 pt-2 border-t hairline">
+                  <span class="text-[11px] text-mist-text truncate">電話：${h.tel}</span>
+                  <a href="${h.mapUrl}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3 py-1.5 rounded-xl bg-navy text-white text-xs font-bold">
+                    📍 地圖導航 ↗
                   </a>
                 </div>
               </div>
@@ -3260,6 +4147,57 @@
     function toggleGuideSection(id) {
       state.openGuideSections[id] = !state.openGuideSections[id];
       renderApp();
+    }
+
+    function speakJapanesePhrase(phraseId) {
+      const phrase = SHOPPING_JP_PHRASES.find(p => p.id === phraseId);
+      if (!phrase) return;
+      state.activePhraseId = phraseId;
+      renderApp();
+
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(phrase.jp);
+          utter.lang = 'ja-JP';
+          utter.rate = 0.92;
+          utter.pitch = 1.0;
+          const voices = window.speechSynthesis.getVoices();
+          const jaVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('ja'));
+          if (jaVoice) utter.voice = jaVoice;
+          window.speechSynthesis.speak(utter);
+          showToast(`🔊 播放：${phrase.jp}`);
+        } else {
+          showToast(`已切換大字卡：${phrase.jp}`);
+        }
+      } catch (e) {
+        showToast(`已切換大字卡：${phrase.jp}`);
+      }
+    }
+
+    function openPhraseZoomModal(phraseId) {
+      const phrase = SHOPPING_JP_PHRASES.find(p => p.id === phraseId) || SHOPPING_JP_PHRASES[0];
+      state.activePhraseId = phrase.id;
+      const modal = document.getElementById('phrase-zoom-modal');
+      if (!modal) return;
+      document.getElementById('phrase-zoom-jp').textContent = phrase.jp;
+      document.getElementById('phrase-zoom-romaji').textContent = phrase.romaji;
+      document.getElementById('phrase-zoom-zh').textContent = phrase.zh;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      speakJapanesePhrase(phrase.id);
+    }
+
+    function replayZoomedPhrase() {
+      speakJapanesePhrase(state.activePhraseId);
+    }
+
+    function closePhraseZoomModal() {
+      const modal = document.getElementById('phrase-zoom-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
     }
 
     /* ==========================================================================
