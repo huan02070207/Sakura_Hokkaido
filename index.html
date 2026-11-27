@@ -1726,7 +1726,7 @@
     /* 景點集合提醒鬧鐘音效與背景檢查 */
     function playGatheringAlarmChime(isTest = false) {
       try {
-        if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 350]);
+        if (navigator.vibrate) navigator.vibrate([320, 160, 320, 160, 320, 160, 320, 160, 380]);
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) {
           if (isTest) showToast('🔔 已觸發震動提醒');
