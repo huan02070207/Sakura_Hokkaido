@@ -226,8 +226,8 @@
     <div class="bg-white w-full max-w-md rounded-3xl p-5 border hairline">
       <div class="flex items-start justify-between gap-2 pb-3 border-b hairline">
         <div class="min-w-0">
-          <div class="text-[10px] font-semibold tracking-[0.2em] text-ice uppercase">STAY DURATION & GATHERING ALARM</div>
-          <h3 id="timer-modal-spot-title" class="font-serif text-base font-bold text-navy mt-0.5 truncate">設定景點停留與集合提醒</h3>
+          <div class="text-[10px] font-semibold tracking-[0.2em] text-ice uppercase">STAY DURATION & CALENDAR REMINDER</div>
+          <h3 id="timer-modal-spot-title" class="font-serif text-base font-bold text-navy mt-0.5 truncate">設定景點停留與集合時間</h3>
         </div>
         <button onclick="closeSpotTimerModal()" class="w-8 h-8 rounded-full bg-snow border hairline text-mist-text text-sm flex items-center justify-center shrink-0">✕</button>
       </div>
@@ -261,26 +261,25 @@
 
         <!-- 提前提醒時間選擇：15分鐘 或 10分鐘 -->
         <div>
-          <label class="block text-xs font-bold text-navy mb-1.5">3. 鬧鐘提前提醒時機</label>
+          <label class="block text-xs font-bold text-navy mb-1.5">3. 手機行事曆提前通知時機</label>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" id="lead-opt-15" onclick="selectTimerLeadMinutes(15)" class="py-2.5 px-3 rounded-xl border text-xs font-bold">
-              ⏰ 集合前 15 分鐘提醒
+              📅 集合前 15 分鐘通知
             </button>
             <button type="button" id="lead-opt-10" onclick="selectTimerLeadMinutes(10)" class="py-2.5 px-3 rounded-xl border text-xs font-bold">
-              ⏰ 集合前 10 分鐘提醒
+              📅 集合前 10 分鐘通知
             </button>
           </div>
         </div>
 
-        <!-- 鬧鐘啟用狀態與測試鈴聲 -->
-        <div class="flex items-center justify-between gap-2 pt-2 border-t hairline">
-          <label class="inline-flex items-center gap-2 cursor-pointer">
-            <input id="timer-alarm-enabled" type="checkbox" class="w-4 h-4 accent-sky-600" checked />
-            <span class="text-xs font-bold text-navy">開啟集合倒數鬧鐘提醒</span>
-          </label>
-          <button type="button" onclick="playGatheringAlarmChime(true)" class="px-3 py-1.5 rounded-xl bg-snow border hairline text-xs font-semibold text-navy">
-            🔔 測試鈴聲
+        <!-- 一鍵匯出 .ics 手機行事曆事件檔 -->
+        <div class="rounded-2xl bg-snow border hairline p-3">
+          <button type="button" onclick="exportCurrentSpotIcs()" class="w-full py-2.5 px-3 rounded-xl bg-ice text-white text-xs font-bold flex items-center justify-center gap-1.5">
+            <span>📅 一鍵加入手機行事曆提醒（關網頁也會準時響）</span>
           </button>
+          <p class="text-[10px] text-mist-text text-center mt-1.5 leading-relaxed">
+            自動產生標準行事曆事件檔（.ics）並設定系統原生通知，即使關閉網頁或鎖定螢幕依然準時提醒。
+          </p>
         </div>
 
         <div class="grid grid-cols-2 gap-2 pt-1">
@@ -288,25 +287,10 @@
             清除此點時間
           </button>
           <button type="button" onclick="saveSpotTimerConfig()" class="py-2.5 rounded-xl bg-navy text-white text-xs font-bold">
-            儲存時間與鬧鐘
+            僅儲存時間標記
           </button>
         </div>
       </div>
-    </div>
-  </div>
-
-  <!-- 集合時間到達提醒鬧鐘全螢幕高亮彈窗 -->
-  <div id="alarm-alert-modal" class="fixed inset-0 z-50 bg-navy/80 hidden items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-3xl p-5 border-2 border-ice shadow-card text-center">
-      <div class="w-14 h-14 rounded-2xl bg-ice-pale text-ice-dark mx-auto flex items-center justify-center text-2xl mb-3">
-        ⏰
-      </div>
-      <div class="text-[10px] font-bold tracking-[0.2em] text-ice uppercase">GATHERING REMINDER · 集合提醒</div>
-      <h3 id="alarm-alert-title" class="font-serif text-lg font-bold text-navy mt-1">距離集合還有 15 分鐘！</h3>
-      <p id="alarm-alert-desc" class="text-xs text-mist-text leading-relaxed mt-1.5 mb-4">請準備前往集合地點與領隊會合。</p>
-      <button onclick="dismissAlarmAlertModal()" class="w-full py-3 rounded-2xl bg-navy text-white text-xs font-bold">
-        我知道了（關閉鬧鐘）
-      </button>
     </div>
   </div>
 
@@ -441,7 +425,7 @@
       // 註冊離線 Service Worker（支援斷網秒開）
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         const swCode = `
-          const CACHE_NAME = 'yuki-journal-v12';
+          const CACHE_NAME = 'yuki-journal-v15';
           self.addEventListener('install', e => {
             self.skipWaiting();
             e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./']).catch(() => {})));
@@ -1723,74 +1707,115 @@
       if (state.activeTab === 'checklist' || state.activeTab === 'ledger') renderApp();
     }
 
-    /* 景點集合提醒鬧鐘音效與背景檢查 */
-    function playGatheringAlarmChime(isTest = false) {
-      try {
-        if (navigator.vibrate) navigator.vibrate([320, 160, 320, 160, 320, 160, 320, 160, 380]);
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) {
-          if (isTest) showToast('🔔 已觸發震動提醒');
-          return;
-        }
-        const ctx = new AudioCtx();
-        const notes = [523.25, 659.25, 783.99, 1046.5];
-        notes.forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.value = freq;
-          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.16);
-          gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + i * 0.16 + 0.04);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.45);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + i * 0.16);
-          osc.stop(ctx.currentTime + i * 0.16 + 0.48);
-        });
-        if (isTest) showToast('🔔 已播放集合提醒和弦鈴聲');
-      } catch (e) {
-        if (isTest) showToast('🔔 鈴聲測試完成');
+    /* 景點集合時間一鍵匯出 .ics 行事曆事件檔（支援 iOS / Android 原生系統通知） */
+    function formatIcsUtcStamp(dateObj) {
+      const y = dateObj.getUTCFullYear();
+      const m = String(dateObj.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getUTCDate()).padStart(2, '0');
+      const hh = String(dateObj.getUTCHours()).padStart(2, '0');
+      const mm = String(dateObj.getUTCMinutes()).padStart(2, '0');
+      const ss = String(dateObj.getUTCSeconds()).padStart(2, '0');
+      return `${y}${m}${d}T${hh}${mm}${ss}Z`;
+    }
+
+    function escapeIcsText(str) {
+      return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/;/g, '\\;')
+        .replace(/,/g, '\\,')
+        .replace(/\r?\n/g, '\\n');
+    }
+
+    function downloadSpotCalendarIcs(timerKey) {
+      const cfg = state.spotTimers[timerKey];
+      if (!cfg || !cfg.gatherTime) {
+        showToast('請先設定導遊宣布的集合時間（HH:MM）');
+        return;
       }
-    }
 
-    function checkAllSpotAlarms() {
+      // 解析所屬行程日期（若在旅程外測試則自動套用今日日期，確保當下測試也能立刻驗證通知）
+      const dayMatch = /^d(\d+)_/.exec(timerKey);
+      const dayNum = dayMatch ? parseInt(dayMatch[1], 10) : state.itineraryDay;
+      const dayObj = ITINERARY_DAYS.find(d => d.day === dayNum) || ITINERARY_DAYS[0];
+
       const now = new Date();
-      const todayKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
-      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const todayYmd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const tourStart = '2026-12-02';
+      const tourEnd = '2026-12-06';
+      const targetDateStr = (todayYmd >= tourStart && todayYmd <= tourEnd && dayObj)
+        ? dayObj.date.replace(/\//g, '-')
+        : (now < new Date('2026-12-02T00:00:00+09:00') ? todayYmd : dayObj.date.replace(/\//g, '-'));
 
-      Object.keys(state.spotTimers).forEach(key => {
-        const cfg = state.spotTimers[key];
-        if (!cfg || !cfg.active || !cfg.gatherTime) return;
-        const parts = cfg.gatherTime.split(':');
-        if (parts.length !== 2) return;
-        const gatherMins = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
-        const lead = Number(cfg.leadMinutes) || 15;
-        const triggerMins = gatherMins - lead;
-        const stamp = `${todayKey}_${cfg.gatherTime}_${lead}`;
+      const [hhStr, mmStr] = cfg.gatherTime.split(':');
+      // 以日本當地時間（JST +09:00）建立集合時刻，避免手機跨時區造成時間誤差
+      const startDate = new Date(`${targetDateStr}T${hhStr.padStart(2, '0')}:${mmStr.padStart(2, '0')}:00+09:00`);
+      if (isNaN(startDate.getTime())) {
+        showToast('集合時間格式不正確，請重新選擇');
+        return;
+      }
+      const endDate = new Date(startDate.getTime() + 15 * 60000);
+      const leadMins = Number(cfg.leadMinutes) || 15;
+      const stayNote = cfg.stayMinutes ? `（停留時間約 ${cfg.stayMinutes} 分鐘）` : '';
 
-        if (nowMins >= triggerMins && nowMins <= gatherMins && cfg.lastTriggeredStamp !== stamp) {
-          cfg.lastTriggeredStamp = stamp;
-          saveSpotTimers();
-          const remain = Math.max(0, gatherMins - nowMins);
-          document.getElementById('alarm-alert-title').textContent =
-            remain > 0 ? `距離集合還有 ${remain} 分鐘！` : `集合時間（${cfg.gatherTime}）已到！`;
-          document.getElementById('alarm-alert-desc').textContent =
-            `【${cfg.spotName}】集合時間為 ${cfg.gatherTime}，請準備前往集合地點與領隊會合。`;
-          const modal = document.getElementById('alarm-alert-modal');
-          modal.classList.remove('hidden');
-          modal.classList.add('flex');
-          playGatheringAlarmChime(false);
-        }
-      });
+      const icsLines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//YUKI JOURNAL//Hokkaido Tour 2026//ZH-HANT',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
+        'BEGIN:VEVENT',
+        `UID:yuki-${timerKey}-${Date.now()}@hokkaido2026`,
+        `DTSTAMP:${formatIcsUtcStamp(new Date())}`,
+        `DTSTART:${formatIcsUtcStamp(startDate)}`,
+        `DTEND:${formatIcsUtcStamp(endDate)}`,
+        `SUMMARY:${escapeIcsText(`⏰ 集合提醒｜${cfg.spotName}`)}`,
+        `LOCATION:${escapeIcsText(cfg.spotName)}`,
+        `DESCRIPTION:${escapeIcsText(`【YUKI JOURNAL 北海道團】集合時間 ${cfg.gatherTime}${stayNote}，已設定集合前 ${leadMins} 分鐘系統通知。`)}`,
+        'STATUS:CONFIRMED',
+        'BEGIN:VALARM',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${escapeIcsText(`距離【${cfg.spotName}】集合還有 ${leadMins} 分鐘！`)}`,
+        `TRIGGER:-PT${leadMins}M`,
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ];
+
+      const icsBlob = new Blob([icsLines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+      const blobUrl = URL.createObjectURL(icsBlob);
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = `集合提醒_${cfg.spotName.slice(0, 12)}_${hhStr}${mmStr}.ics`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+
+      showToast(`📅 已產生行事曆檔（集合前 ${leadMins} 分鐘系統提醒）`);
     }
 
-    function dismissAlarmAlertModal() {
-      const modal = document.getElementById('alarm-alert-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+    function exportCurrentSpotIcs() {
+      if (!state.editingTimerKey) return;
+      const stayMinutes = parseInt(document.getElementById('timer-stay-mins').value, 10) || 0;
+      const gatherTime = document.getElementById('timer-gather-time').value;
+      if (!gatherTime) {
+        showToast('請先點選停留分鐘數或輸入集合時間');
+        return;
+      }
+      const prev = state.spotTimers[state.editingTimerKey] || {};
+      const targetKey = state.editingTimerKey;
+      state.spotTimers[targetKey] = {
+        spotName: prev.spotName || '景點集合',
+        stayMinutes,
+        gatherTime,
+        leadMinutes: state.modalLeadMinutes,
+        calendarExported: true
+      };
+      saveSpotTimers();
+      closeSpotTimerModal();
+      renderApp();
+      downloadSpotCalendarIcs(targetKey);
     }
-
-    setInterval(checkAllSpotAlarms, 15000);
 
     /* ==========================================================================
        互動式北海道西南小地圖組件（日本相對位置縮圖 + 道央/道南分區 + 兩點距離連線 + 可縮小收合）
@@ -2909,38 +2934,42 @@
                   </div>
                   <div class="min-w-0 flex-1">
                     <div class="text-[11px] font-bold text-ice-dark tracking-wide mb-0.5">建議拍照</div>
-                    <div class="leading-relaxed text-navy-soft">${spot.photoSpot}</div>
+                    <div class="leading-relaxed">${spot.photoSpot}</div>
                   </div>
                 </div>
 
-                <!-- 停留時間標記 & 集合提醒鬧鐘列 -->
-                <div class="rounded-2xl border ${tCfg && tCfg.active ? 'bg-ice-pale/55 border-ice-light' : 'bg-white hairline'} px-3 py-2 flex items-center justify-between gap-2">
+                <!-- 停留時間標記 & 行事曆一鍵匯出列 -->
+                <div class="rounded-2xl border ${tCfg && tCfg.gatherTime ? 'bg-ice-pale/55 border-ice-light' : 'bg-white hairline'} px-3 py-2 flex items-center justify-between gap-2">
                   <div class="min-w-0 flex-1">
                     ${tCfg && (tCfg.gatherTime || tCfg.stayMinutes) ? `
                       <div class="flex items-center gap-1.5 flex-wrap">
                         <span class="text-[11px] font-bold text-navy">
-                          ${tCfg.active ? '⏰' : '🕒'} ${tCfg.stayMinutes ? `停留 ${tCfg.stayMinutes} 分` : ''}${tCfg.gatherTime ? ` · 集合 ${tCfg.gatherTime}` : ''}
+                          🕒 ${tCfg.stayMinutes ? `停留 ${tCfg.stayMinutes} 分` : ''}${tCfg.gatherTime ? ` · 集合 ${tCfg.gatherTime}` : ''}
                         </span>
-                        ${tCfg.active ? `
-                          <span class="px-2 py-0.5 rounded-full bg-navy text-white text-[9px] font-bold">
-                            前 ${tCfg.leadMinutes || 15} 分提醒中
-                          </span>
-                        ` : `
-                          <span class="px-2 py-0.5 rounded-full bg-snow border hairline text-[9px] text-mist-text">
-                            鬧鐘未開啟
-                          </span>
-                        `}
+                        <span class="px-2 py-0.5 rounded-full bg-ice-pale border border-ice-light text-ice-dark text-[9px] font-bold">
+                          前 ${tCfg.leadMinutes || 15} 分通知
+                        </span>
                       </div>
                     ` : `
                       <div class="text-[11px] text-mist-text">尚未標記導遊宣布的停留／集合時間</div>
                     `}
                   </div>
-                  <button
-                    onclick="openSpotTimerModal('${timerKey}', ${escapeHtml(JSON.stringify(spot.name))})"
-                    class="shrink-0 px-2.5 py-1.5 rounded-xl bg-navy text-white text-[10px] font-bold"
-                  >
-                    ${tCfg && tCfg.gatherTime ? '編輯時間' : '⏱ 設停留/鬧鐘'}
-                  </button>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${tCfg && tCfg.gatherTime ? `
+                      <button
+                        onclick="downloadSpotCalendarIcs('${timerKey}')"
+                        class="px-2.5 py-1.5 rounded-xl bg-ice text-white text-[10px] font-bold"
+                      >
+                        📅 匯入行事曆
+                      </button>
+                    ` : ''}
+                    <button
+                      onclick="openSpotTimerModal('${timerKey}', ${escapeHtml(JSON.stringify(spot.name))})"
+                      class="px-2.5 py-1.5 rounded-xl bg-navy text-white text-[10px] font-bold"
+                    >
+                      ${tCfg && tCfg.gatherTime ? '編輯' : '⏱ 設集合時間'}
+                    </button>
+                  </div>
                 </div>
               </div>
             `;
@@ -3061,15 +3090,14 @@
       window.scrollTo(0, 0);
     }
 
-    /* 景點停留時間與集合提醒鬧鐘操作函式 */
+    /* 景點停留時間與行事曆匯出操作函式 */
     function openSpotTimerModal(timerKey, spotName) {
       state.editingTimerKey = timerKey;
       const existing = state.spotTimers[timerKey] || {
         spotName,
         stayMinutes: 45,
         gatherTime: '',
-        leadMinutes: 15,
-        active: true
+        leadMinutes: 15
       };
       existing.spotName = spotName;
       state.spotTimers[timerKey] = existing;
@@ -3081,7 +3109,6 @@
       document.getElementById('timer-now-clock').textContent = `現在 ${nowStr}`;
       document.getElementById('timer-stay-mins').value = existing.stayMinutes || '';
       document.getElementById('timer-gather-time').value = existing.gatherTime || '';
-      document.getElementById('timer-alarm-enabled').checked = existing.active !== false;
       updateLeadOptionButtons();
 
       const modal = document.getElementById('spot-timer-modal');
@@ -3132,22 +3159,18 @@
       if (!state.editingTimerKey) return;
       const stayMinutes = parseInt(document.getElementById('timer-stay-mins').value, 10) || 0;
       const gatherTime = document.getElementById('timer-gather-time').value;
-      const active = document.getElementById('timer-alarm-enabled').checked;
       const prev = state.spotTimers[state.editingTimerKey] || {};
 
       state.spotTimers[state.editingTimerKey] = {
         spotName: prev.spotName || '景點集合',
         stayMinutes,
         gatherTime,
-        leadMinutes: state.modalLeadMinutes,
-        active: Boolean(active && gatherTime),
-        lastTriggeredStamp: ''
+        leadMinutes: state.modalLeadMinutes
       };
       saveSpotTimers();
       closeSpotTimerModal();
       renderApp();
-      checkAllSpotAlarms();
-      showToast(gatherTime ? `已設定集合 ${gatherTime}（前 ${state.modalLeadMinutes} 分提醒）` : '已儲存停留時間');
+      showToast(gatherTime ? `已儲存集合時間 ${gatherTime}` : '已儲存停留時間');
     }
 
     function clearCurrentSpotTimer() {
