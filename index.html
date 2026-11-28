@@ -254,31 +254,40 @@
         </div>
 
         <!-- 直接指定導遊宣布集合時間 HH:MM -->
-        <div class="rounded-2xl bg-ice-pale/50 border border-ice-light p-3">
-          <label class="block text-xs font-bold text-ice-dark mb-1">2. 導遊宣布集合時間（HH:MM）</label>
-          <input id="timer-gather-time" type="time" class="w-full rounded-xl border border-ice-light bg-white px-3 py-2 text-base font-bold text-navy" />
-        </div>
-
-        <!-- 提前提醒時間選擇：15分鐘 或 10分鐘 -->
-        <div>
-          <label class="block text-xs font-bold text-navy mb-1.5">3. 手機行事曆提前通知時機</label>
+        <div class="rounded-2xl bg-ice-pale/50 border border-ice-light p-3 space-y-2.5">
+          <div>
+            <label class="block text-xs font-bold text-ice-dark mb-1.5">2. 提醒事項名稱（點選常用選項或自訂標題）</label>
+            <div class="flex flex-wrap gap-1.5 mb-2">
+              <button type="button" onclick="applyPresetReminderTitle('集合放行李')" class="px-2.5 py-1 rounded-lg bg-white border border-ice-light text-[11px] font-bold text-navy active:bg-ice-pale">🧳 集合放行李</button>
+              <button type="button" onclick="applyPresetReminderTitle('飯店早餐')" class="px-2.5 py-1 rounded-lg bg-white border border-ice-light text-[11px] font-bold text-navy active:bg-ice-pale">🍳 飯店早餐</button>
+              <button type="button" onclick="applyPresetReminderTitle('飯店午餐')" class="px-2.5 py-1 rounded-lg bg-white border border-ice-light text-[11px] font-bold text-navy active:bg-ice-pale">🍱 飯店午餐</button>
+              <button type="button" onclick="applyPresetReminderTitle('飯店晚餐')" class="px-2.5 py-1 rounded-lg bg-white border border-ice-light text-[11px] font-bold text-navy active:bg-ice-pale">🦀 飯店晚餐</button>
+              <button type="button" onclick="applyPresetReminderTitle('集合發車')" class="px-2.5 py-1 rounded-lg bg-white border border-ice-light text-[11px] font-bold text-navy active:bg-ice-pale">🚌 集合發車</button>
+            </div>
+            <input id="timer-custom-title" type="text" placeholder="點上方選項快速填入，或直接輸入自訂標題" class="w-full rounded-xl border border-ice-light bg-white px-3 py-2 text-sm font-bold text-navy" />
+          </div>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="lead-opt-15" onclick="selectTimerLeadMinutes(15)" class="py-2.5 px-3 rounded-xl border text-xs font-bold">
-              📅 集合前 15 分鐘通知
-            </button>
-            <button type="button" id="lead-opt-10" onclick="selectTimerLeadMinutes(10)" class="py-2.5 px-3 rounded-xl border text-xs font-bold">
-              📅 集合前 10 分鐘通知
-            </button>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-bold text-ice-dark">集合日期</label>
+                <button type="button" onclick="setTimerDateTomorrow()" class="text-[10px] font-bold text-ice underline">設為明天</button>
+              </div>
+              <input id="timer-gather-date" type="date" class="w-full rounded-xl border border-ice-light bg-white px-2.5 py-2 text-sm font-bold text-navy" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-ice-dark mb-1">集合時間（HH:MM）</label>
+              <input id="timer-gather-time" type="time" class="w-full rounded-xl border border-ice-light bg-white px-2.5 py-2 text-sm font-bold text-navy" />
+            </div>
           </div>
         </div>
 
         <!-- 一鍵匯出 .ics 手機行事曆事件檔 -->
         <div class="rounded-2xl bg-snow border hairline p-3">
           <button type="button" onclick="exportCurrentSpotIcs()" class="w-full py-2.5 px-3 rounded-xl bg-ice text-white text-xs font-bold flex items-center justify-center gap-1.5">
-            <span>📅 一鍵加入手機行事曆提醒（關網頁也會準時響）</span>
+            <span>📅 一鍵加入手機行事曆（依手機預設提前通知）</span>
           </button>
           <p class="text-[10px] text-mist-text text-center mt-1.5 leading-relaxed">
-            自動產生標準行事曆事件檔（.ics）並設定系統原生通知，即使關閉網頁或鎖定螢幕依然準時提醒。
+            iOS 與 Google 日曆匯入外部事件時，會依手機預設（通常為 30 分鐘前）發出提醒，您也可在加入日曆的畫面手動微調通知時間。
           </p>
         </div>
 
@@ -1240,7 +1249,6 @@
       // 景點停留時間與集合提醒鬧鐘
       spotTimers: {},
       editingTimerKey: null,
-      modalLeadMinutes: 15,
 
       // 購物日文發聲狀態
       activePhraseId: 'jp1',
@@ -1738,23 +1746,18 @@
       const dayNum = dayMatch ? parseInt(dayMatch[1], 10) : state.itineraryDay;
       const dayObj = ITINERARY_DAYS.find(d => d.day === dayNum) || ITINERARY_DAYS[0];
 
-      const now = new Date();
-      const todayYmd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-      const tourStart = '2026-12-02';
-      const tourEnd = '2026-12-06';
-      const targetDateStr = (todayYmd >= tourStart && todayYmd <= tourEnd && dayObj)
-        ? dayObj.date.replace(/\//g, '-')
-        : (now < new Date('2026-12-02T00:00:00+09:00') ? todayYmd : dayObj.date.replace(/\//g, '-'));
+      const defaultTourDate = dayObj.date.replace(/\//g, '-');
+      const targetDateStr = cfg.gatherDate || defaultTourDate;
+      const eventTitle = (cfg.customTitle && cfg.customTitle.trim()) ? cfg.customTitle.trim() : cfg.spotName;
 
       const [hhStr, mmStr] = cfg.gatherTime.split(':');
       // 以日本當地時間（JST +09:00）建立集合時刻，避免手機跨時區造成時間誤差
       const startDate = new Date(`${targetDateStr}T${hhStr.padStart(2, '0')}:${mmStr.padStart(2, '0')}:00+09:00`);
       if (isNaN(startDate.getTime())) {
-        showToast('集合時間格式不正確，請重新選擇');
+        showToast('集合日期或時間格式不正確，請重新選擇');
         return;
       }
       const endDate = new Date(startDate.getTime() + 15 * 60000);
-      const leadMins = Number(cfg.leadMinutes) || 15;
       const stayNote = cfg.stayMinutes ? `（停留時間約 ${cfg.stayMinutes} 分鐘）` : '';
 
       const icsLines = [
@@ -1768,15 +1771,10 @@
         `DTSTAMP:${formatIcsUtcStamp(new Date())}`,
         `DTSTART:${formatIcsUtcStamp(startDate)}`,
         `DTEND:${formatIcsUtcStamp(endDate)}`,
-        `SUMMARY:${escapeIcsText(`⏰ 集合提醒｜${cfg.spotName}`)}`,
+        `SUMMARY:${escapeIcsText(`⏰ ${cfg.gatherTime} 集合｜${eventTitle}`)}`,
         `LOCATION:${escapeIcsText(cfg.spotName)}`,
-        `DESCRIPTION:${escapeIcsText(`【YUKI JOURNAL 北海道團】集合時間 ${cfg.gatherTime}${stayNote}，已設定集合前 ${leadMins} 分鐘系統通知。`)}`,
+        `DESCRIPTION:${escapeIcsText(`【YUKI JOURNAL 北海道團】${targetDateStr} ${cfg.gatherTime} 準時集合｜${eventTitle}${stayNote}`)}`,
         'STATUS:CONFIRMED',
-        'BEGIN:VALARM',
-        'ACTION:DISPLAY',
-        `DESCRIPTION:${escapeIcsText(`距離【${cfg.spotName}】集合還有 ${leadMins} 分鐘！`)}`,
-        `TRIGGER:-PT${leadMins}M`,
-        'END:VALARM',
         'END:VEVENT',
         'END:VCALENDAR'
       ];
@@ -1785,19 +1783,21 @@
       const blobUrl = URL.createObjectURL(icsBlob);
       const link = document.createElement('a');
       link.href = blobUrl;
-      link.download = `集合提醒_${cfg.spotName.slice(0, 12)}_${hhStr}${mmStr}.ics`;
+      link.download = `集合提醒_${targetDateStr.slice(5)}_${eventTitle.slice(0, 12)}_${hhStr}${mmStr}.ics`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
       setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
 
-      showToast(`📅 已產生行事曆檔（集合前 ${leadMins} 分鐘系統提醒）`);
+      showToast(`📅 已產生 ${targetDateStr.slice(5)} ${cfg.gatherTime} 行事曆檔`);
     }
 
     function exportCurrentSpotIcs() {
       if (!state.editingTimerKey) return;
       const stayMinutes = parseInt(document.getElementById('timer-stay-mins').value, 10) || 0;
+      const gatherDate = document.getElementById('timer-gather-date').value;
       const gatherTime = document.getElementById('timer-gather-time').value;
+      const customTitle = document.getElementById('timer-custom-title').value.trim();
       if (!gatherTime) {
         showToast('請先點選停留分鐘數或輸入集合時間');
         return;
@@ -1806,9 +1806,10 @@
       const targetKey = state.editingTimerKey;
       state.spotTimers[targetKey] = {
         spotName: prev.spotName || '景點集合',
+        customTitle: customTitle || prev.spotName || '景點集合',
         stayMinutes,
+        gatherDate,
         gatherTime,
-        leadMinutes: state.modalLeadMinutes,
         calendarExported: true
       };
       saveSpotTimers();
@@ -2944,12 +2945,12 @@
                     ${tCfg && (tCfg.gatherTime || tCfg.stayMinutes) ? `
                       <div class="flex items-center gap-1.5 flex-wrap">
                         <span class="text-[11px] font-bold text-navy">
-                          🕒 ${tCfg.stayMinutes ? `停留 ${tCfg.stayMinutes} 分` : ''}${tCfg.gatherTime ? ` · 集合 ${tCfg.gatherTime}` : ''}
-                        </span>
-                        <span class="px-2 py-0.5 rounded-full bg-ice-pale border border-ice-light text-ice-dark text-[9px] font-bold">
-                          前 ${tCfg.leadMinutes || 15} 分通知
+                          🕒 ${tCfg.gatherDate ? `${tCfg.gatherDate.slice(5)} ` : ''}${tCfg.gatherTime ? `${tCfg.gatherTime} 集合` : ''}${tCfg.stayMinutes ? `（停留 ${tCfg.stayMinutes} 分）` : ''}
                         </span>
                       </div>
+                      ${tCfg.customTitle && tCfg.customTitle !== spot.name ? `
+                        <div class="text-[10px] font-semibold text-ice-dark truncate mt-0.5">備註事項：${escapeHtml(tCfg.customTitle)}</div>
+                      ` : ''}
                     ` : `
                       <div class="text-[11px] text-mist-text">尚未標記導遊宣布的停留／集合時間</div>
                     `}
@@ -3091,29 +3092,53 @@
     }
 
     /* 景點停留時間與行事曆匯出操作函式 */
+    function getDefaultDateForTimerKey(timerKey) {
+      const dayMatch = /^d(\d+)_/.exec(timerKey);
+      const dayNum = dayMatch ? parseInt(dayMatch[1], 10) : state.itineraryDay;
+      const dayObj = ITINERARY_DAYS.find(d => d.day === dayNum) || ITINERARY_DAYS[0];
+      return dayObj.date.replace(/\//g, '-');
+    }
+
     function openSpotTimerModal(timerKey, spotName) {
       state.editingTimerKey = timerKey;
+      const defaultDate = getDefaultDateForTimerKey(timerKey);
       const existing = state.spotTimers[timerKey] || {
         spotName,
+        customTitle: spotName,
         stayMinutes: 45,
-        gatherTime: '',
-        leadMinutes: 15
+        gatherDate: defaultDate,
+        gatherTime: ''
       };
       existing.spotName = spotName;
       state.spotTimers[timerKey] = existing;
-      state.modalLeadMinutes = existing.leadMinutes || 15;
 
       const now = new Date();
       const nowStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
       document.getElementById('timer-modal-spot-title').textContent = spotName;
       document.getElementById('timer-now-clock').textContent = `現在 ${nowStr}`;
+      document.getElementById('timer-custom-title').value = existing.customTitle || spotName;
       document.getElementById('timer-stay-mins').value = existing.stayMinutes || '';
+      document.getElementById('timer-gather-date').value = existing.gatherDate || defaultDate;
       document.getElementById('timer-gather-time').value = existing.gatherTime || '';
-      updateLeadOptionButtons();
 
       const modal = document.getElementById('spot-timer-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+    }
+
+    function applyPresetReminderTitle(title) {
+      const inputEl = document.getElementById('timer-custom-title');
+      if (inputEl) {
+        inputEl.value = title;
+      }
+    }
+
+    function setTimerDateTomorrow() {
+      const tomorrow = new Date(Date.now() + 86400000);
+      const ymd = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`;
+      const dateEl = document.getElementById('timer-gather-date');
+      if (dateEl) dateEl.value = ymd;
+      showToast(`已切換日期為明天（${ymd.slice(5)}）`);
     }
 
     function closeSpotTimerModal() {
@@ -3121,24 +3146,6 @@
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       state.editingTimerKey = null;
-    }
-
-    function updateLeadOptionButtons() {
-      const btn15 = document.getElementById('lead-opt-15');
-      const btn10 = document.getElementById('lead-opt-10');
-      if (!btn15 || !btn10) return;
-      if (state.modalLeadMinutes === 15) {
-        btn15.className = 'py-2.5 px-3 rounded-xl border border-navy bg-navy text-white text-xs font-bold';
-        btn10.className = 'py-2.5 px-3 rounded-xl border hairline bg-snow text-mist-text text-xs font-bold';
-      } else {
-        btn15.className = 'py-2.5 px-3 rounded-xl border hairline bg-snow text-mist-text text-xs font-bold';
-        btn10.className = 'py-2.5 px-3 rounded-xl border border-navy bg-navy text-white text-xs font-bold';
-      }
-    }
-
-    function selectTimerLeadMinutes(mins) {
-      state.modalLeadMinutes = mins;
-      updateLeadOptionButtons();
     }
 
     function applyQuickStayMinutes(mins) {
@@ -3158,19 +3165,22 @@
     function saveSpotTimerConfig() {
       if (!state.editingTimerKey) return;
       const stayMinutes = parseInt(document.getElementById('timer-stay-mins').value, 10) || 0;
+      const gatherDate = document.getElementById('timer-gather-date').value;
       const gatherTime = document.getElementById('timer-gather-time').value;
+      const customTitle = document.getElementById('timer-custom-title').value.trim();
       const prev = state.spotTimers[state.editingTimerKey] || {};
 
       state.spotTimers[state.editingTimerKey] = {
         spotName: prev.spotName || '景點集合',
+        customTitle: customTitle || prev.spotName || '景點集合',
         stayMinutes,
-        gatherTime,
-        leadMinutes: state.modalLeadMinutes
+        gatherDate,
+        gatherTime
       };
       saveSpotTimers();
       closeSpotTimerModal();
       renderApp();
-      showToast(gatherTime ? `已儲存集合時間 ${gatherTime}` : '已儲存停留時間');
+      showToast(gatherTime ? `已儲存 ${gatherDate ? gatherDate.slice(5) + ' ' : ''}${gatherTime} 集合時間` : '已儲存停留時間');
     }
 
     function clearCurrentSpotTimer() {
