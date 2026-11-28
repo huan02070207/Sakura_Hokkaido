@@ -512,6 +512,11 @@
     </div>
   </div>
 
+  <!-- 30秒新手使用導覽彈窗（5步驟快速認識全站神功能） -->
+  <div id="quick-guide-modal" class="fixed inset-0 z-50 bg-navy/85 hidden items-end sm:items-center justify-center p-3" onclick="closeQuickGuideModal()">
+    <div id="quick-guide-card" class="bg-white w-full max-w-md rounded-3xl p-5 border hairline shadow-card max-h-[90vh] overflow-y-auto ios-modal-scroll" onclick="event.stopPropagation()"></div>
+  </div>
+
   <script>
     /* ==========================================================================
        1. PWA 動態產生洞爺湖素描深藍 Icon & Service Worker 離線快取註冊
@@ -1492,7 +1497,8 @@
       pikminJustHopped: false,
       openGuideSections: { sec_customs: true },
       activePhraseId: 'jp1',
-      testUnlockContacts: localStorage.getItem(STORAGE_KEYS.TEST_UNLOCK) === 'true'
+      testUnlockContacts: localStorage.getItem(STORAGE_KEYS.TEST_UNLOCK) === 'true',
+      quickGuideStep: 0
     };
 
     /* 基礎輔助與本地資料初始化 */
@@ -1567,6 +1573,7 @@
     }
 
     function navigateTo(tab, subTab = null) {
+      lockBodyScroll(false);
       state.activeTab = tab;
       if (subTab) {
         if (tab === 'checklist') state.checklistSubTab = subTab;
@@ -1706,11 +1713,14 @@
     }
 
     function checkGatheringAlarmsTick() {
+      const keys = Object.keys(state.spotTimers);
+      if (keys.length === 0) return;
+
       const now = new Date();
       const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       const nowHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 
-      Object.keys(state.spotTimers).forEach(key => {
+      keys.forEach(key => {
         const cfg = state.spotTimers[key];
         if (!cfg || !cfg.alarmEnabled || !cfg.gatherTime) return;
         const triggerTime = cfg.alarmTriggerTime || computeTargetAlarmTimeStr(cfg.gatherTime, cfg.leadMinutes || 0);
@@ -2650,9 +2660,18 @@
                 <h1 class="font-serif text-xl font-bold leading-snug text-white">
                   元氣北海道・小樽浪漫物語<br/>鐵道風情五日雪國紀行
                 </h1>
-                <div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-ice/25 border border-ice-mid/30 text-[10px] text-ice-light">
-                  <span>❄️</span>
-                  <span>${sapporoWeather}</span>
+                <div class="mt-2 flex items-center gap-1.5 flex-wrap">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-ice/25 border border-ice-mid/30 text-[10px] text-ice-light">
+                    <span>❄️</span>
+                    <span>${sapporoWeather}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onclick="openQuickGuideModal(0)"
+                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white text-navy text-[10px] font-bold shadow-card active:scale-95"
+                  >
+                    <span>📖 30秒新手導覽</span>
+                  </button>
                 </div>
               </div>
 
@@ -3524,10 +3543,10 @@
     function handleProxyPhotoUpload(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const img = new Image();
-        img.onload = () => {
+      const objUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        try {
           const maxDim = 480;
           let w = img.naturalWidth;
           let h = img.naturalHeight;
@@ -3550,10 +3569,15 @@
             renderApp();
             showToast('已壓縮並載入商品參考照');
           }
-        };
-        img.src = ev.target.result;
+        } finally {
+          URL.revokeObjectURL(objUrl);
+        }
       };
-      reader.readAsDataURL(file);
+      img.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        showToast('圖片讀取失敗，請重試');
+      };
+      img.src = objUrl;
     }
 
     function clearProxyDraftPhoto() {
@@ -5206,26 +5230,55 @@
     function handlePostcardPhotoUpload(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const img = new Image();
-        img.onload = () => {
-          postcardState.userImg = img;
-          postcardState.zoom = 1;
-          postcardState.offsetX = 0;
-          postcardState.offsetY = 0;
-          const slider = document.getElementById('postcard-zoom-slider');
-          const zoomVal = document.getElementById('postcard-zoom-val');
-          const hintEl = document.getElementById('postcard-empty-hint');
-          if (slider) slider.value = '1';
-          if (zoomVal) zoomVal.textContent = '1.0x';
-          if (hintEl) hintEl.classList.add('hidden');
-          renderPostcardCanvas();
-          showToast('已載入照片，可用手指拖曳微調構圖');
-        };
-        img.src = ev.target.result;
+      const objUrl = URL.createObjectURL(file);
+      const rawImg = new Image();
+      rawImg.onload = () => {
+        try {
+          // 針對 iPhone / Android 高畫素原圖進行安全降採樣（上限 1600px），防止手機瀏覽器記憶體爆滿閃退
+          const maxSafeSide = 1600;
+          let targetW = rawImg.naturalWidth;
+          let targetH = rawImg.naturalHeight;
+          if (targetW > maxSafeSide || targetH > maxSafeSide) {
+            if (targetW >= targetH) {
+              targetH = Math.round((targetH * maxSafeSide) / targetW);
+              targetW = maxSafeSide;
+            } else {
+              targetW = Math.round((targetW * maxSafeSide) / targetH);
+              targetH = maxSafeSide;
+            }
+          }
+          const normCanvas = document.createElement('canvas');
+          normCanvas.width = targetW;
+          normCanvas.height = targetH;
+          const nCtx = normCanvas.getContext('2d');
+          if (nCtx) {
+            nCtx.drawImage(rawImg, 0, 0, targetW, targetH);
+          }
+          const safeImg = new Image();
+          safeImg.onload = () => {
+            postcardState.userImg = safeImg;
+            postcardState.zoom = 1;
+            postcardState.offsetX = 0;
+            postcardState.offsetY = 0;
+            const slider = document.getElementById('postcard-zoom-slider');
+            const zoomVal = document.getElementById('postcard-zoom-val');
+            const hintEl = document.getElementById('postcard-empty-hint');
+            if (slider) slider.value = '1';
+            if (zoomVal) zoomVal.textContent = '1.0x';
+            if (hintEl) hintEl.classList.add('hidden');
+            renderPostcardCanvas();
+            showToast('已載入照片，可用手指拖曳微調構圖');
+          };
+          safeImg.src = normCanvas.toDataURL('image/jpeg', 0.9);
+        } finally {
+          URL.revokeObjectURL(objUrl);
+        }
       };
-      reader.readAsDataURL(file);
+      rawImg.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        showToast('照片讀取失敗，請選擇其他圖片');
+      };
+      rawImg.src = objUrl;
     }
 
     function updatePostcardZoom(val) {
@@ -5445,6 +5498,168 @@
       else if (state.activeTab === 'itinerary') mainEl.innerHTML = renderItineraryView();
       else if (state.activeTab === 'ledger') mainEl.innerHTML = renderLedgerView();
       else if (state.activeTab === 'guide') mainEl.innerHTML = renderGuideView();
+    }
+
+    /* ==========================================================================
+       13. 30秒新手使用導覽互動視窗（5步驟圖文卡片 + 一鍵跳轉體驗）
+       ========================================================================== */
+    const QUICK_GUIDE_STEPS = [
+      {
+        step: 'STEP 01 / 05',
+        icon: '📱',
+        title: '加到手機桌面・斷網也能秒開',
+        desc: '在 iPhone Safari 點底部「分享 → 加入主畫面」（Android Chrome 點右上角「安裝應用程式」），就能變成專屬雪國 App；所有行程、飯店電話與記帳皆支援 100% 離線使用。',
+        highlights: [
+          '右上角「🔒 緊急與領隊專線」將於出發日 12/02 00:00 自動解鎖一鍵撥號，防止出發前誤觸。',
+          '首頁顯示即時北海道氣溫與日圓自動匯率換算，免連網也能輸入金額試算台幣。'
+        ],
+        actionLabel: '看緊急聯絡專線 →',
+        actionCode: 'closeQuickGuideModal(); openContactModal();'
+      },
+      {
+        step: 'STEP 02 / 05',
+        icon: '🗣️',
+        title: '血拼免稅日文發聲 ＆ 互動測距地圖',
+        desc: '藥妝店或免稅櫃檯結帳免緊張！首頁內建 6 句血拼必備日文，點一下直接播放日語語音，還能全螢幕放大顯示大字卡給店員看。',
+        highlights: [
+          '首頁「北海道五日路線圖釘地圖」可點「🔍 放大」，連續點選任意兩個地點就能畫線算出相差幾公里！',
+          '點選單一圖釘還可直接開啟 Google Maps 路線導航。'
+        ],
+        actionLabel: '試玩放大路線地圖 →',
+        actionCode: 'closeQuickGuideModal(); openHokkaidoMapZoom();'
+      },
+      {
+        step: 'STEP 03 / 05',
+        icon: '⏰',
+        title: '導遊宣布集合時間・雙重鬧鐘提醒',
+        desc: '切換到底部「行程」分頁，每個景點下方都有「⏱ 設集合鬧鐘」，點選 20 / 30 / 45 分鐘自動幫你推算幾點上車。',
+        highlights: [
+          '網頁前景到點會連續震動 5 次＋循環鈴聲提醒，也可一鍵跳轉 iPhone 捷徑或複製指令給 Siri / Google 助理設系統鬧鐘！',
+          '每個景點與當地必吃美食（如幸運小丑漢堡、LeTAO）都附有獨立地圖導航與建議拍照角度。'
+        ],
+        actionLabel: '前往每日行程分頁 →',
+        actionCode: "closeQuickGuideModal(); navigateTo('itinerary');"
+      },
+      {
+        step: 'STEP 04 / 05',
+        icon: '🛍️',
+        title: '行前行李打勾 ＆ 親友代購神助手',
+        desc: '底部「清單」分頁可自由切換「✓ 行前準備清單」與「🛍️ 親友代購清單」，幫家人同事代買藥妝零食再也不會漏買或算錯錢。',
+        highlights: [
+          '代購項目可上傳商品參考圖，在藥妝店點開縮圖就能直接放大拿給店員找貨。',
+          '買到後點「💰 轉入記帳」自動同步至旅費頁；回國按「📋 複製請款明細」直接貼給親友算錢！'
+        ],
+        actionLabel: '開啟親友代購清單 →',
+        actionCode: "closeQuickGuideModal(); navigateTo('checklist', 'proxy');"
+      },
+      {
+        step: 'STEP 05 / 05',
+        icon: '📮',
+        title: '雙幣別離線記帳 ＆ 五日紀念明信片',
+        desc: '「記帳」分頁支援日圓消費自動換算台幣，以及行前台幣支出直記；「手冊專區」還收錄四晚飯店設施、海關檢疫紅線與退稅試算。',
+        highlights: [
+          '「手冊專區 → 皮克敏收集」內建「📮 五日紀念明信片合成器」，選取手機照片就能合成專屬雪國明信片存進相簿！',
+          '祝您有一趟溫暖又難忘的北海道雪國五日之旅 ❄️'
+        ],
+        actionLabel: '體驗紀念明信片合成 →',
+        actionCode: 'closeQuickGuideModal(); openPostcardStudio(1);'
+      }
+    ];
+
+    function openQuickGuideModal(step = 0) {
+      state.quickGuideStep = Math.max(0, Math.min(QUICK_GUIDE_STEPS.length - 1, step));
+      renderQuickGuideModalContent();
+      const modal = document.getElementById('quick-guide-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        lockBodyScroll(true);
+      }
+    }
+
+    function closeQuickGuideModal() {
+      const modal = document.getElementById('quick-guide-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      lockBodyScroll(false);
+    }
+
+    function renderQuickGuideModalContent() {
+      const card = document.getElementById('quick-guide-card');
+      if (!card) return;
+      const idx = state.quickGuideStep;
+      const item = QUICK_GUIDE_STEPS[idx];
+      const isLast = idx === QUICK_GUIDE_STEPS.length - 1;
+
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-2 pb-3 border-b hairline mb-3.5">
+          <div>
+            <div class="text-[10px] font-bold tracking-[0.2em] text-ice uppercase">YUKI JOURNAL QUICK TOUR · ${item.step}</div>
+            <h3 class="font-serif text-base font-bold text-navy mt-0.5">30秒新手快速導覽</h3>
+          </div>
+          <button type="button" onclick="closeQuickGuideModal()" class="w-8 h-8 rounded-full bg-snow border hairline text-mist-text text-sm flex items-center justify-center shrink-0">✕</button>
+        </div>
+
+        <!-- 步驟進度指示點 -->
+        <div class="grid grid-cols-5 gap-1.5 mb-4">
+          ${QUICK_GUIDE_STEPS.map((_, i) => `
+            <button
+              type="button"
+              onclick="openQuickGuideModal(${i})"
+              class="h-1.5 rounded-full transition-all ${i === idx ? 'bg-ice' : i < idx ? 'bg-navy' : 'bg-mist'}"
+              aria-label="第 ${i + 1} 步"
+            ></button>
+          `).join('')}
+        </div>
+
+        <!-- 步驟核心卡片 -->
+        <div class="rounded-2xl bg-snow border hairline p-4 mb-3.5">
+          <div class="flex items-center gap-2.5 mb-2">
+            <div class="w-10 h-10 rounded-2xl bg-navy text-white flex items-center justify-center text-lg shrink-0">
+              ${item.icon}
+            </div>
+            <h4 class="font-serif text-base font-bold text-navy leading-snug">${item.title}</h4>
+          </div>
+          <p class="text-xs text-navy-soft leading-relaxed mb-3">${item.desc}</p>
+          <div class="space-y-1.5 pt-2.5 border-t hairline">
+            ${item.highlights.map(h => `
+              <div class="flex items-start gap-2 text-[11px] text-mist-text leading-relaxed">
+                <span class="text-ice font-bold shrink-0">✦</span>
+                <span>${h}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- 立即體驗該功能快捷按鈕 -->
+        <button
+          type="button"
+          onclick="${item.actionCode}"
+          class="w-full mb-3 py-2.5 px-3 rounded-xl bg-ice-pale/80 border border-ice-light text-ice-dark text-xs font-bold"
+        >
+          ${item.actionLabel}
+        </button>
+
+        <!-- 上一步 / 下一步導覽控制 -->
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onclick="${idx > 0 ? `openQuickGuideModal(${idx - 1})` : 'closeQuickGuideModal()'}"
+            class="py-2.5 rounded-xl border hairline bg-snow text-xs font-semibold text-mist-text"
+          >
+            ${idx > 0 ? '← 上一步' : '略過導覽'}
+          </button>
+          <button
+            type="button"
+            onclick="${isLast ? 'closeQuickGuideModal()' : `openQuickGuideModal(${idx + 1})`}"
+            class="py-2.5 rounded-xl bg-navy text-white text-xs font-bold"
+          >
+            ${isLast ? '完成並開始使用 ✓' : '下一步 →'}
+          </button>
+        </div>
+      `;
     }
 
     initStorageData();
