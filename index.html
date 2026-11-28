@@ -63,11 +63,12 @@
       color: #0F172A;
       font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
-      touch-action: manipulation;
     }
-    /* iOS Safari 防輸入自動放大與延遲 */
-    input, select, textarea, button {
+    /* iOS Safari 防輸入自動放大（僅套用表單輸入欄位，避免影響全站按鈕字級） */
+    input, select, textarea {
       font-size: 16px !important;
+    }
+    button {
       touch-action: manipulation;
     }
     .hairline {
@@ -95,8 +96,7 @@
       overscroll-behavior: contain;
     }
     input[type="date"],
-    input[type="time"],
-    select {
+    input[type="time"] {
       -webkit-appearance: none;
       appearance: none;
       min-width: 0;
@@ -113,6 +113,12 @@
     }
     .pikmin-hop-active {
       animation: pikminStepHop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* 彈窗開啟時鎖定底層頁面捲動，防止 iOS Safari 雙重捲動卡頓 */
+    body.modal-open {
+      overflow: hidden;
+      position: fixed;
+      width: 100%;
     }
   </style>
 </head>
@@ -411,6 +417,96 @@
         </button>
         <button onclick="closePhraseZoomModal()" class="py-3 rounded-2xl bg-navy text-white text-xs font-bold">
           關閉大字卡
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 代購參考商品照片全螢幕檢視彈窗（方便藥妝店直接拿給店員看） -->
+  <div id="proxy-photo-modal" class="fixed inset-0 z-50 bg-navy/90 hidden items-center justify-center p-4" onclick="closeProxyPhotoModal()">
+    <div class="bg-white w-full max-w-md rounded-3xl p-4 border hairline shadow-card text-center" onclick="event.stopPropagation()">
+      <div class="text-[10px] font-bold tracking-[0.2em] text-ice uppercase mb-1">PROXY ITEM REFERENCE · 商品參考圖</div>
+      <h3 id="proxy-photo-title" class="font-serif text-base font-bold text-navy mb-3 truncate">商品名稱</h3>
+      <div class="rounded-2xl overflow-hidden bg-snow border hairline mb-3 max-h-[65vh] flex items-center justify-center">
+        <img id="proxy-photo-img" src="" alt="代購商品參考圖" class="w-full h-auto max-h-[62vh] object-contain" />
+      </div>
+      <button type="button" onclick="closeProxyPhotoModal()" class="w-full py-3 rounded-2xl bg-navy text-white text-xs font-bold">
+        關閉圖片
+      </button>
+    </div>
+  </div>
+
+  <!-- 5日紀念明信片拍貼合成器彈窗（支援長方形直式／橫式照片自動滿版裁切＋手指拖曳微調） -->
+  <div id="postcard-studio-modal" class="fixed inset-0 z-50 bg-navy/90 hidden items-end sm:items-center justify-center p-2.5 sm:p-4" onclick="closePostcardStudio()">
+    <div class="bg-white w-full max-w-lg rounded-3xl p-4 sm:p-5 border hairline shadow-card max-h-[94vh] overflow-y-auto ios-modal-scroll" onclick="event.stopPropagation()">
+      <div class="flex items-start justify-between gap-2 pb-3 border-b hairline mb-3">
+        <div>
+          <div class="text-[10px] font-semibold tracking-[0.2em] text-ice uppercase">YUKI POSTCARD STUDIO · 零流量本機合成</div>
+          <h3 class="font-serif text-base font-bold text-navy mt-0.5">五日雪國紀念明信片合成器</h3>
+        </div>
+        <button onclick="closePostcardStudio()" class="w-8 h-8 rounded-full bg-snow border hairline text-mist-text text-sm flex items-center justify-center shrink-0">✕</button>
+      </div>
+
+      <!-- 選擇 D1 ~ D5 明信片相框 -->
+      <div class="grid grid-cols-5 gap-1.5 mb-3">
+        <button type="button" data-pc-day="1" onclick="selectPostcardFrame(1)" class="pc-day-btn py-1.5 rounded-xl border border-navy bg-navy text-white text-center">
+          <div class="text-[10px] font-bold">DAY 01</div>
+          <div class="text-[10px]">札幌</div>
+        </button>
+        <button type="button" data-pc-day="2" onclick="selectPostcardFrame(2)" class="pc-day-btn py-1.5 rounded-xl border hairline bg-snow text-mist-text text-center">
+          <div class="text-[10px] font-bold">DAY 02</div>
+          <div class="text-[10px]">函館</div>
+        </button>
+        <button type="button" data-pc-day="3" onclick="selectPostcardFrame(3)" class="pc-day-btn py-1.5 rounded-xl border hairline bg-snow text-mist-text text-center">
+          <div class="text-[10px] font-bold">DAY 03</div>
+          <div class="text-[10px]">洞爺湖</div>
+        </button>
+        <button type="button" data-pc-day="4" onclick="selectPostcardFrame(4)" class="pc-day-btn py-1.5 rounded-xl border hairline bg-snow text-mist-text text-center">
+          <div class="text-[10px] font-bold">DAY 04</div>
+          <div class="text-[10px]">小樽</div>
+        </button>
+        <button type="button" data-pc-day="5" onclick="selectPostcardFrame(5)" class="pc-day-btn py-1.5 rounded-xl border hairline bg-snow text-mist-text text-center">
+          <div class="text-[10px] font-bold">DAY 05</div>
+          <div class="text-[10px]">新千歲</div>
+        </button>
+      </div>
+
+      <!-- 畫布即時預覽區（支援手指上下左右拖曳調整照片構圖） -->
+      <div class="relative rounded-2xl overflow-hidden border hairline bg-snow mb-3 select-none">
+        <canvas id="postcard-preview-canvas" class="w-full h-auto block touch-none cursor-grab"></canvas>
+        <div id="postcard-empty-hint" class="absolute inset-y-0 left-0 w-[65%] flex flex-col items-center justify-center p-3 text-center pointer-events-none">
+          <div class="px-3 py-2 rounded-2xl bg-navy/85 text-white shadow-card">
+            <div class="text-sm mb-0.5">📷</div>
+            <div class="text-[11px] font-bold">點下方選擇手機照片</div>
+            <div class="text-[10px] text-ice-light mt-0.5">直式／橫式自動滿版裁切</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 選擇照片按鈕 & 縮放/位置微調控制列 -->
+      <div class="space-y-2.5">
+        <div class="flex items-center gap-2">
+          <label class="flex-1 py-2.5 px-3 rounded-xl bg-ice text-white text-xs font-bold text-center cursor-pointer shadow-card">
+            <span>🖼️ 從相簿選擇照片（自動滿版適配）</span>
+            <input id="postcard-photo-input" type="file" accept="image/*" onchange="handlePostcardPhotoUpload(event)" class="hidden" />
+          </label>
+          <button type="button" onclick="resetPostcardPhotoTransform()" class="px-3 py-2.5 rounded-xl border hairline bg-snow text-xs font-semibold text-navy shrink-0">
+            置中重置
+          </button>
+        </div>
+
+        <div class="rounded-2xl bg-snow border hairline px-3 py-2 flex items-center gap-3">
+          <span class="text-[11px] font-bold text-navy shrink-0">🔍 縮放</span>
+          <input id="postcard-zoom-slider" type="range" min="1" max="2.6" step="0.02" value="1" oninput="updatePostcardZoom(this.value)" class="flex-1 accent-sky-600" />
+          <span id="postcard-zoom-val" class="text-[11px] font-bold text-ice-dark w-10 text-right">1.0x</span>
+        </div>
+
+        <p class="text-[10px] text-mist-text text-center">
+          💡 提示：長方形照片會自動等比例填滿左側相框不變形，可直接在預覽圖上用手指拖曳調整人物位置。
+        </p>
+
+        <button type="button" onclick="exportPostcardImage()" class="w-full py-3 rounded-2xl bg-navy text-white text-xs font-bold shadow-card">
+          ⬇️ 合成並儲存紀念明信片
         </button>
       </div>
     </div>
@@ -1123,6 +1219,24 @@
       '台幣現金'
     ];
 
+    const PROXY_LOCATIONS = [
+      '藥妝店（札幌/狸小路）',
+      '小樽伴手禮（LeTAO/北菓樓/六花亭）',
+      '新千歲機場免稅店',
+      '三井 Outlet 北廣島',
+      '超商 / 超市',
+      '其他商店'
+    ];
+
+    const POSTCARD_FRAMES = [
+      { day: 1, title: 'DAY 01 · 札幌初雪', file: '札幌冬日雪景旅行明信片.png', slot: { x: 0.036, y: 0.045, w: 0.618, h: 0.905 } },
+      { day: 2, title: 'DAY 02 · 函館港灣', file: '函館冬日雪景旅行手帳.png', slot: { x: 0.036, y: 0.045, w: 0.618, h: 0.905 } },
+      { day: 3, title: 'DAY 03 · 洞爺湖列車', file: '雪國旅誌：洞爺湖冬日列車.png', slot: { x: 0.036, y: 0.045, w: 0.618, h: 0.905 } },
+      { day: 4, title: 'DAY 04 · 小樽運河', file: '小樽 OTARU.jpg', slot: { x: 0.036, y: 0.045, w: 0.618, h: 0.905 } },
+      { day: 5, title: 'DAY 05 · 新千歲歸途', file: '新千歲 NEW CHITOSE.jpg', slot: { x: 0.036, y: 0.045, w: 0.618, h: 0.905 } }
+    ];
+
+    /* 北海道西南部互動小地圖圖釘資料（含真實經緯度供兩點距離計算） */
     const HOKKAIDO_MAP_PINS = [
       {
         id: 'airport_cts',
@@ -1294,6 +1408,7 @@
       }
     ];
 
+    /* 購物日文即時發聲六大句庫 */
     const SHOPPING_JP_PHRASES = [
       { id: 'jp1', jp: 'これをください', romaji: 'Kore o kudasai', zh: '我要這個' },
       { id: 'jp2', jp: '試着できますか？', romaji: 'Shichaku dekimasu ka?', zh: '我可以試穿一下嗎？' },
@@ -1309,6 +1424,7 @@
     const STORAGE_KEYS = {
       EXPENSES: 'hwj_NNH120205BR6_expenses_v2',
       CHECKLIST: 'hwj_NNH120205BR6_checklist_v2',
+      PROXY_ITEMS: 'hwj_NNH120205BR6_proxy_v1',
       PIKMIN: 'hwj_NNH120205BR6_pikmin_v2',
       SPOT_TIMERS: 'hwj_NNH120205BR6_spot_timers_v1',
       RATE: 'hk_rate_v3',
@@ -1320,6 +1436,7 @@
 
     const state = {
       activeTab: 'home',
+      checklistSubTab: 'packing',
       guideSubTab: 'hotels',
       homePreviewDay: Number(localStorage.getItem(STORAGE_KEYS.HOME_DAY)) || 1,
       itineraryDay: 1,
@@ -1348,7 +1465,16 @@
       packLastUndo: null,
       packUndoRemaining: 0,
 
+      proxyItems: [],
+      showProxyForm: false,
+      editingProxyId: null,
+      proxyDraftPhoto: '',
+      proxyFilterBuyer: 'ALL',
+      proxyFilterLoc: 'ALL',
+      proxyFilterStatus: 'ALL',
+
       expenses: [],
+      ledgerDashboardMinimized: false,
       showLedgerForm: false,
       editingExpenseId: null,
       expenseFormCurrency: 'JPY',
@@ -1369,6 +1495,7 @@
       testUnlockContacts: localStorage.getItem(STORAGE_KEYS.TEST_UNLOCK) === 'true'
     };
 
+    /* 基礎輔助與本地資料初始化 */
     function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -1397,6 +1524,12 @@
         state.checklist = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
       }
       try {
+        const rawProxy = localStorage.getItem(STORAGE_KEYS.PROXY_ITEMS);
+        state.proxyItems = rawProxy ? JSON.parse(rawProxy) : [];
+      } catch (e) {
+        state.proxyItems = [];
+      }
+      try {
         const rawExp = localStorage.getItem(STORAGE_KEYS.EXPENSES);
         state.expenses = rawExp ? JSON.parse(rawExp) : [];
       } catch (e) {
@@ -1420,6 +1553,9 @@
     function saveChecklist() {
       try { localStorage.setItem(STORAGE_KEYS.CHECKLIST, JSON.stringify(state.checklist)); } catch (e) {}
     }
+    function saveProxyItems() {
+      try { localStorage.setItem(STORAGE_KEYS.PROXY_ITEMS, JSON.stringify(state.proxyItems)); } catch (e) {}
+    }
     function saveExpenses() {
       try { localStorage.setItem(STORAGE_KEYS.EXPENSES, JSON.stringify(state.expenses)); } catch (e) {}
     }
@@ -1432,7 +1568,10 @@
 
     function navigateTo(tab, subTab = null) {
       state.activeTab = tab;
-      if (subTab) state.guideSubTab = subTab;
+      if (subTab) {
+        if (tab === 'checklist') state.checklistSubTab = subTab;
+        else state.guideSubTab = subTab;
+      }
       renderApp();
       window.scrollTo(0, 0);
     }
@@ -1447,6 +1586,24 @@
     }
 
     let pendingConfirmCallback = null;
+    let savedScrollY = 0;
+
+    function lockBodyScroll(lock) {
+      if (lock) {
+        if (!document.body.classList.contains('modal-open')) {
+          savedScrollY = window.scrollY || window.pageYOffset || 0;
+          document.body.style.top = `-${savedScrollY}px`;
+          document.body.classList.add('modal-open');
+        }
+      } else {
+        if (document.body.classList.contains('modal-open')) {
+          document.body.classList.remove('modal-open');
+          document.body.style.top = '';
+          window.scrollTo(0, savedScrollY);
+        }
+      }
+    }
+
     function openConfirmModal(title, desc, onConfirm) {
       document.getElementById('confirm-modal-title').textContent = title;
       document.getElementById('confirm-modal-desc').textContent = desc;
@@ -1460,6 +1617,7 @@
       const modal = document.getElementById('confirm-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      lockBodyScroll(true);
     }
 
     function closeConfirmModal() {
@@ -1467,9 +1625,116 @@
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       pendingConfirmCallback = null;
+      lockBodyScroll(false);
     }
 
-    /* 景點集合時間：前景連續震動 5 次＋重複鈴聲 + iPhone 捷徑 + Siri / Google 助理 */
+    /* 網頁前景「連續震動 5 次＋重複鈴聲」雙重提醒引擎 */
+    let alarmRepeatInterval = null;
+    let alarmTestTimeout = null;
+    let sharedAudioCtx = null;
+
+    function triggerSingleAlarmBurst() {
+      try {
+        if (navigator.vibrate) {
+          navigator.vibrate([260, 140, 260, 140, 260, 140, 260, 140, 420]);
+        }
+      } catch (e) {}
+
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+          sharedAudioCtx = new AudioCtx();
+        }
+        if (sharedAudioCtx.state === 'suspended') {
+          sharedAudioCtx.resume().catch(() => {});
+        }
+        const ctx = sharedAudioCtx;
+        const notes = [587.33, 739.99, 880.0, 1174.66];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.16);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.28, ctx.currentTime + idx * 0.16 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.16 + 0.48);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.16);
+          osc.stop(ctx.currentTime + idx * 0.16 + 0.5);
+        });
+      } catch (e) {}
+    }
+
+    function stopAlarmRepeatLoop() {
+      if (alarmRepeatInterval) {
+        clearInterval(alarmRepeatInterval);
+        alarmRepeatInterval = null;
+      }
+      if (alarmTestTimeout) {
+        clearTimeout(alarmTestTimeout);
+        alarmTestTimeout = null;
+      }
+      try {
+        if (navigator.vibrate) navigator.vibrate(0);
+      } catch (e) {}
+    }
+
+    function playGatheringAlarmChime(isTest = false) {
+      stopAlarmRepeatLoop();
+      triggerSingleAlarmBurst();
+      if (isTest) {
+        showToast('🔔 正在測試連續 5 次震動與重複鈴聲...');
+        alarmRepeatInterval = setInterval(triggerSingleAlarmBurst, 2400);
+        alarmTestTimeout = setTimeout(() => {
+          stopAlarmRepeatLoop();
+        }, 5200);
+      } else {
+        alarmRepeatInterval = setInterval(triggerSingleAlarmBurst, 2400);
+      }
+    }
+
+    function dismissAlarmAlertModal() {
+      stopAlarmRepeatLoop();
+      const modal = document.getElementById('alarm-alert-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      lockBodyScroll(false);
+    }
+
+    function checkGatheringAlarmsTick() {
+      const now = new Date();
+      const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const nowHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      Object.keys(state.spotTimers).forEach(key => {
+        const cfg = state.spotTimers[key];
+        if (!cfg || !cfg.alarmEnabled || !cfg.gatherTime) return;
+        const triggerTime = cfg.alarmTriggerTime || computeTargetAlarmTimeStr(cfg.gatherTime, cfg.leadMinutes || 0);
+        if (triggerTime === nowHHMM && cfg.triggeredDate !== `${todayKey}_${nowHHMM}`) {
+          cfg.triggeredDate = `${todayKey}_${nowHHMM}`;
+          saveSpotTimers();
+          const titleEl = document.getElementById('alarm-alert-title');
+          const descEl = document.getElementById('alarm-alert-desc');
+          const modal = document.getElementById('alarm-alert-modal');
+          if (titleEl) titleEl.textContent = `⏰ ${cfg.gatherTime} 集合提醒`;
+          if (descEl) {
+            descEl.textContent = `${cfg.customTitle || cfg.spotName}（現在時間 ${nowHHMM}，請準備前往集合地點）`;
+          }
+          if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lockBodyScroll(true);
+          }
+          playGatheringAlarmChime(false);
+        }
+      });
+    }
+
+    /* 景點集合時間：iPhone 捷徑一鍵設鬧鐘 & 複製 Siri / Google 助理語音指令 */
     function computeTargetAlarmTimeStr(timeStr, leadMinutes = 0) {
       if (!timeStr || !timeStr.includes(':')) return '';
       const [hh, mm] = timeStr.split(':').map(Number);
@@ -1551,123 +1816,6 @@
         triggeredDate: ''
       };
       saveSpotTimers();
-    }
-
-    /* 網頁內前景連續震動 5 次＋重複鈴聲雙重提醒 */
-    let alarmRepeatInterval = null;
-    let sharedAudioCtx = null;
-
-    function triggerFiveVibratePulses() {
-      try {
-        if (navigator.vibrate) {
-          navigator.vibrate([320, 160, 320, 160, 320, 160, 320, 160, 380]);
-        }
-      } catch (e) {}
-    }
-
-    function playChimeNotes() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
-          sharedAudioCtx = new AudioCtx();
-        }
-        if (sharedAudioCtx.state === 'suspended') {
-          sharedAudioCtx.resume();
-        }
-        const ctx = sharedAudioCtx;
-        const notes = [523.25, 659.25, 783.99, 1046.5];
-        notes.forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.value = freq;
-          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.16);
-          gain.gain.exponentialRampToValueAtTime(0.24, ctx.currentTime + i * 0.16 + 0.04);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.45);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + i * 0.16);
-          osc.stop(ctx.currentTime + i * 0.16 + 0.48);
-        });
-      } catch (e) {}
-    }
-
-    function stopAlarmRepeatLoop() {
-      if (alarmRepeatInterval) {
-        clearInterval(alarmRepeatInterval);
-        alarmRepeatInterval = null;
-      }
-      try {
-        if (navigator.vibrate) navigator.vibrate(0);
-      } catch (e) {}
-    }
-
-    function playGatheringAlarmChime(isTest = false) {
-      stopAlarmRepeatLoop();
-      triggerFiveVibratePulses();
-      playChimeNotes();
-
-      if (isTest) {
-        showToast('🔔 鈴聲與 5 次震動重複播放中（關閉彈窗即停止）');
-      }
-
-      alarmRepeatInterval = setInterval(() => {
-        const targetModalId = isTest ? 'spot-timer-modal' : 'alarm-alert-modal';
-        const modalEl = document.getElementById(targetModalId);
-        if (!modalEl || modalEl.classList.contains('hidden')) {
-          stopAlarmRepeatLoop();
-          return;
-        }
-        triggerFiveVibratePulses();
-        playChimeNotes();
-      }, 2400);
-    }
-
-    function checkGatheringAlarmsTick() {
-      const now = new Date();
-      const hh = String(now.getHours()).padStart(2, '0');
-      const mm = String(now.getMinutes()).padStart(2, '0');
-      const nowStr = `${hh}:${mm}`;
-      const todayKey = now.toISOString().slice(0, 10);
-
-      let updated = false;
-      Object.entries(state.spotTimers).forEach(([, cfg]) => {
-        if (!cfg || !cfg.alarmEnabled || !cfg.gatherTime) return;
-        const triggerTime = cfg.alarmTriggerTime || cfg.gatherTime;
-        if (triggerTime === nowStr && cfg.triggeredDate !== todayKey) {
-          cfg.triggeredDate = todayKey;
-          updated = true;
-
-          const titleEl = document.getElementById('alarm-alert-title');
-          const descEl = document.getElementById('alarm-alert-desc');
-          const modalEl = document.getElementById('alarm-alert-modal');
-          if (titleEl && descEl && modalEl) {
-            const label = cfg.customTitle || cfg.spotName || '景點集合時間';
-            titleEl.textContent = `${label}（集合 ${cfg.gatherTime}）`;
-            descEl.textContent = cfg.leadMinutes > 0
-              ? `現在是 ${nowStr}（已提前 ${cfg.leadMinutes} 分鐘提醒），請準備前往集合地點！`
-              : `現在已達集合時間 ${cfg.gatherTime}，請立刻前往集合地點！`;
-            modalEl.classList.remove('hidden');
-            modalEl.classList.add('flex');
-          }
-          playGatheringAlarmChime(false);
-        }
-      });
-
-      if (updated) {
-        saveSpotTimers();
-        if (state.activeTab === 'itinerary') renderApp();
-      }
-    }
-
-    function dismissAlarmAlertModal() {
-      stopAlarmRepeatLoop();
-      const modalEl = document.getElementById('alarm-alert-modal');
-      if (modalEl) {
-        modalEl.classList.add('hidden');
-        modalEl.classList.remove('flex');
-      }
     }
 
     function launchIphoneShortcutAlarm() {
@@ -2075,6 +2223,7 @@
         renderHokkaidoMapZoomModalContent();
         modal.classList.remove('hidden');
         modal.classList.add('flex');
+        lockBodyScroll(true);
       }
     }
 
@@ -2085,6 +2234,7 @@
         modal.classList.add('hidden');
         modal.classList.remove('flex');
       }
+      lockBodyScroll(false);
     }
 
     function toggleHokkaidoMapMinimized() {
@@ -2161,12 +2311,14 @@
       const modal = document.getElementById('contact-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      lockBodyScroll(true);
     }
 
     function closeContactModal() {
       const modal = document.getElementById('contact-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+      lockBodyScroll(false);
     }
 
     function toggleTestUnlockContacts() {
@@ -2270,6 +2422,7 @@
       }
     }
 
+    /* 10秒單步自動寫入還原計時器 */
     let activeUndoDomain = null;
     let undoCountdownInterval = null;
 
@@ -2399,9 +2552,7 @@
       if (commitNow) renderApp();
     }
 
-    /* ==========================================================================
-       血拼免稅常用日文發聲卡片
-       ========================================================================== */
+    /* 血拼免稅常用日文發聲卡片 */
     function renderShoppingPhrasesCard() {
       const curPhrase = SHOPPING_JP_PHRASES.find(p => p.id === state.activePhraseId) || SHOPPING_JP_PHRASES[0];
       return `
@@ -2490,7 +2641,7 @@
               <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-semibold tracking-wider text-ice-light">
                 HOKKAIDO・2026/12/02 – 12/06
               </span>
-              <span class="text-[10px] font-semibold text-ice-mid">團號 ${TOUR_INFO.tourCode}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-ice/20 border border-ice-mid/40 text-xs sm:text-sm font-bold tracking-wider text-ice-light">團號 ${TOUR_INFO.tourCode}</span>
             </div>
 
             <div class="flex items-end justify-between gap-3 mb-4">
@@ -2675,7 +2826,7 @@
         <!-- 血拼免稅常用日文發聲（6 句必備） -->
         ${renderShoppingPhrasesCard()}
 
-        <!-- 北海道五日互動圖釘小地圖 -->
+        <!-- 北海道五日互動圖釘小地圖（可縮小／展開 + 兩點連線測距） -->
         ${renderHokkaidoInteractiveMap()}
 
         <!-- 北海道冬景寫真三格畫廊 -->
@@ -2718,8 +2869,8 @@
           <div class="grid grid-cols-3 gap-2.5">
             <button onclick="navigateTo('checklist')" class="bg-white rounded-2xl p-3 shadow-card border hairline text-left">
               <div class="w-8 h-8 rounded-xl bg-ice-pale text-ice flex items-center justify-center mb-2 text-sm">✓</div>
-              <div class="text-xs font-bold text-navy">行前清單</div>
-              <div class="text-[10px] text-mist-text mt-0.5">可新增與還原</div>
+              <div class="text-xs font-bold text-navy">行前 / 代購 清單</div>
+              <div class="text-[10px] text-mist-text mt-0.5">行李與親友代購</div>
             </button>
             <button onclick="navigateTo('itinerary')" class="bg-white rounded-2xl p-3 shadow-card border hairline text-left">
               <div class="w-8 h-8 rounded-xl bg-ice-pale text-ice flex items-center justify-center mb-2 text-sm">🗺</div>
@@ -2806,9 +2957,47 @@
     }
 
     /* ==========================================================================
-       8. 視圖二：行前準備清單
+       8. 視圖二：行前準備清單 ＆ 親友代購清單（方案 B 雙切換）
        ========================================================================== */
     function renderChecklistView() {
+      const packTotal = state.checklist.length;
+      const packDone = state.checklist.filter(i => i.checked).length;
+      const proxyTotal = state.proxyItems.length;
+      const proxyPending = state.proxyItems.filter(i => (i.status || 'pending') === 'pending').length;
+
+      return `
+        <!-- 頂部切換：行前準備清單 ⇄ 親友代購清單 -->
+        <div class="grid grid-cols-2 gap-1.5 bg-white p-1.5 rounded-2xl border hairline shadow-card mb-4">
+          <button
+            onclick="setChecklistSubTab('packing')"
+            class="py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 ${state.checklistSubTab === 'packing'
+              ? 'bg-navy text-white'
+              : 'text-mist-text'}"
+          >
+            <span>✓ 行前準備清單</span>
+            <span class="text-[10px] px-1.5 py-0.2 rounded-full ${state.checklistSubTab === 'packing' ? 'bg-white/20 text-white' : 'bg-snow text-mist-text'}">${packDone}/${packTotal}</span>
+          </button>
+          <button
+            onclick="setChecklistSubTab('proxy')"
+            class="py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 ${state.checklistSubTab === 'proxy'
+              ? 'bg-ice text-white'
+              : 'text-mist-text'}"
+          >
+            <span>🛍️ 親友代購清單</span>
+            <span class="text-[10px] px-1.5 py-0.2 rounded-full ${state.checklistSubTab === 'proxy' ? 'bg-white/20 text-white' : 'bg-snow text-mist-text'}">${proxyPending > 0 ? `待買${proxyPending}` : proxyTotal}</span>
+          </button>
+        </div>
+
+        ${state.checklistSubTab === 'proxy' ? renderProxyShoppingSubView() : renderPackingSubView()}
+      `;
+    }
+
+    function setChecklistSubTab(sub) {
+      state.checklistSubTab = sub;
+      renderApp();
+    }
+
+    function renderPackingSubView() {
       const total = state.checklist.length;
       const done = state.checklist.filter(i => i.checked).length;
       const pct = total ? Math.round((done / total) * 100) : 0;
@@ -2829,7 +3018,7 @@
           <div class="flex items-start justify-between gap-2 mb-3">
             <div>
               <div class="text-[10px] font-semibold tracking-[0.18em] text-mist-text uppercase">WINTER PACKING CHECKLIST</div>
-              <h1 class="font-serif text-lg font-bold text-navy mt-0.5">行前準備清單（12月女生冬季版）</h1>
+              <h1 class="font-serif text-lg font-bold text-navy mt-0.5">行前準備清單</h1>
             </div>
             ${hasUndo ? `
               <button
@@ -2886,13 +3075,13 @@
             <select id="new-pack-cat" class="rounded-xl border hairline bg-snow px-3 py-2 text-xs font-semibold text-navy shrink-0">
               ${PACK_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}
             </select>
-            <div class="flex gap-2 flex-1">
+            <div class="flex items-center gap-2 flex-1 min-w-0">
               <input
                 id="new-pack-text"
                 type="text"
                 placeholder="輸入想補充攜帶的物品..."
                 required
-                class="w-full rounded-xl border hairline bg-snow px-3 py-2 text-sm text-navy focus:outline-none"
+                class="flex-1 min-w-0 rounded-xl border hairline bg-snow px-3 py-2 text-sm text-navy focus:outline-none"
               />
               <button type="submit" class="shrink-0 px-4 py-2 rounded-xl bg-navy text-white text-xs font-bold">
                 新增
@@ -2901,11 +3090,11 @@
           </div>
         </form>
 
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2">
+        <div class="flex items-center gap-1.5 flex-wrap pb-2 mb-2">
           ${['全部', ...PACK_CATEGORIES].map(cat => `
             <button
               onclick="setPackFilterCat('${cat}')"
-              class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border ${state.packFilterCat === cat
+              class="px-3 py-1.5 rounded-full text-xs font-semibold border ${state.packFilterCat === cat
                 ? 'bg-navy text-white border-navy'
                 : 'bg-white text-mist-text hairline'}"
             >
@@ -3010,6 +3199,7 @@
       const modal = document.getElementById('edit-pack-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      lockBodyScroll(true);
     }
 
     function closeEditPackModal() {
@@ -3017,6 +3207,7 @@
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       state.editingPackId = null;
+      lockBodyScroll(false);
     }
 
     function saveEditPackItem() {
@@ -3044,6 +3235,511 @@
       saveChecklist();
       setPackSingleUndo(`刪除「${target.text.slice(0, 12)}」`, snapshotBefore);
       renderApp();
+    }
+
+    /* 親友代購清單子視圖與互動功能 */
+    function renderProxyShoppingSubView() {
+      const buyers = Array.from(new Set(state.proxyItems.map(i => (i.buyer || '自己').trim()).filter(Boolean)));
+      const filtered = state.proxyItems.filter(item => {
+        const b = (item.buyer || '自己').trim();
+        const st = item.status || 'pending';
+        const matchBuyer = state.proxyFilterBuyer === 'ALL' || b === state.proxyFilterBuyer;
+        const matchLoc = state.proxyFilterLoc === 'ALL' || item.location === state.proxyFilterLoc;
+        const matchStatus = state.proxyFilterStatus === 'ALL' || st === state.proxyFilterStatus;
+        return matchBuyer && matchLoc && matchStatus;
+      });
+
+      const boughtItems = filtered.filter(i => i.status === 'bought');
+      const pendingItems = filtered.filter(i => (i.status || 'pending') === 'pending');
+      const boughtJpyTotal = boughtItems.reduce((s, i) => s + (Number(i.jpyPrice || 0) * (Number(i.qty) || 1)), 0);
+      const boughtTwdTotal = Math.round(boughtJpyTotal * state.defaultRate);
+
+      const editTarget = state.editingProxyId
+        ? state.proxyItems.find(i => i.id === state.editingProxyId)
+        : null;
+
+      return `
+        <!-- 代購總覽與請款複製卡 -->
+        <section class="rounded-3xl bg-navy text-white p-4 shadow-card mb-4">
+          <div class="flex items-start justify-between gap-2 mb-2.5">
+            <div>
+              <div class="text-[10px] font-semibold tracking-[0.2em] text-ice-light uppercase">PROXY SHOPPING ARCHIVE</div>
+              <h1 class="font-serif text-lg font-bold">親友代購清單</h1>
+            </div>
+            <button onclick="copyProxyBillingSummary()" class="shrink-0 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-[11px] font-semibold">
+              📋 複製請款明細
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-2.5 border-t border-white/10 text-center">
+            <div class="bg-white/5 rounded-xl p-2">
+              <div class="text-[10px] text-slate-300">待購買</div>
+              <div class="font-serif text-base font-bold text-amber-300 mt-0.5">${pendingItems.length} 項</div>
+            </div>
+            <div class="bg-white/5 rounded-xl p-2">
+              <div class="text-[10px] text-slate-300">已買到</div>
+              <div class="font-serif text-base font-bold text-ice-mid mt-0.5">${boughtItems.length} 項</div>
+            </div>
+            <div class="bg-white/5 rounded-xl p-2">
+              <div class="text-[10px] text-slate-300">已買金額</div>
+              <div class="font-serif text-sm font-bold text-white mt-0.5">¥${boughtJpyTotal.toLocaleString()}</div>
+              <div class="text-[9px] text-ice-light">≈ NT$${boughtTwdTotal.toLocaleString()}</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 新增代購項目按鈕或表單 -->
+        ${!state.showProxyForm ? `
+          <button
+            type="button"
+            onclick="openNewProxyForm()"
+            class="w-full mb-4 py-3 px-4 rounded-2xl bg-ice text-white text-xs font-bold shadow-card flex items-center justify-center gap-1.5"
+          >
+            <span>＋ 新增代購商品（可附參考圖片）</span>
+          </button>
+        ` : `
+          <form onsubmit="handleSaveProxyItem(event)" class="bg-white rounded-2xl p-4 shadow-card border border-ice-light mb-4 space-y-3">
+            <div class="flex items-center justify-between border-b hairline pb-2">
+              <h2 class="font-serif text-base font-bold text-navy">${editTarget ? '編輯代購商品' : '新增代購商品'}</h2>
+              <button type="button" onclick="cancelProxyForm()" class="text-xs font-semibold text-mist-text">取消 ✕</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-mist-text mb-1">1. 委託人（幫誰買）</label>
+                <input id="proxy-buyer" type="text" required placeholder="例：媽媽、同事A、自己" value="${editTarget ? escapeHtml(editTarget.buyer) : ''}" class="w-full rounded-xl border hairline bg-snow px-3 py-2 text-sm text-navy" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-mist-text mb-1">2. 購買數量</label>
+                <input id="proxy-qty" type="number" min="1" max="99" required value="${editTarget ? (editTarget.qty || 1) : 1}" class="w-full rounded-xl border hairline bg-snow px-3 py-2 text-sm font-bold text-navy text-center" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-mist-text mb-1">3. 商品名稱 / 規格</label>
+              <input id="proxy-name" type="text" required placeholder="例：合利他命 EX Plus 270錠、白色戀人 24入" value="${editTarget ? escapeHtml(editTarget.name) : ''}" class="w-full rounded-xl border hairline bg-snow px-3 py-2 text-sm text-navy" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-mist-text mb-1">4. 預計購買地點</label>
+                <select id="proxy-loc" class="w-full rounded-xl border hairline bg-snow px-2.5 py-2 text-xs text-navy">
+                  ${PROXY_LOCATIONS.map(loc => `<option value="${loc}" ${(editTarget ? editTarget.location : PROXY_LOCATIONS[0]) === loc ? 'selected' : ''}>${loc}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-mist-text mb-1">5. 單價日圓 (¥ 選填)</label>
+                <input id="proxy-jpy" type="number" inputmode="decimal" placeholder="0" value="${editTarget && editTarget.jpyPrice ? editTarget.jpyPrice : ''}" class="w-full rounded-xl border hairline bg-snow px-3 py-2 text-sm font-bold text-navy" />
+              </div>
+            </div>
+
+            <!-- 6. 商品參考圖片上傳（自動壓縮不佔空間） -->
+            <div>
+              <label class="block text-[11px] font-semibold text-mist-text mb-1">6. 商品參考圖片（選填・藥妝店可直接放大給店員看）</label>
+              <div class="flex items-center gap-2.5">
+                <label class="flex-1 py-2 px-3 rounded-xl border hairline bg-snow text-xs font-semibold text-navy text-center cursor-pointer">
+                  <span>📷 ${state.proxyDraftPhoto ? '更換參考圖片' : '選擇或拍攝商品照'}</span>
+                  <input type="file" accept="image/*" onchange="handleProxyPhotoUpload(event)" class="hidden" />
+                </label>
+                ${state.proxyDraftPhoto ? `
+                  <div class="relative w-12 h-12 rounded-xl overflow-hidden border hairline shrink-0">
+                    <img src="${state.proxyDraftPhoto}" alt="預覽" class="w-full h-full object-cover" />
+                    <button type="button" onclick="clearProxyDraftPhoto()" class="absolute top-0 right-0 bg-navy/80 text-white text-[9px] px-1">✕</button>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input id="proxy-checked-luggage" type="checkbox" ${editTarget && editTarget.needCheckedBag ? 'checked' : ''} class="w-4 h-4 accent-sky-600 rounded" />
+                <span class="text-xs font-semibold text-navy">🧳 需託運（液體/果凍超過100ml）</span>
+              </label>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-mist-text mb-1">7. 備註（顏色、口味或上限價格）</label>
+              <input id="proxy-note" type="text" placeholder="選填：超過 ¥5,000 就不買、要藍色包裝" value="${editTarget ? escapeHtml(editTarget.note || '') : ''}" class="w-full rounded-xl border hairline bg-snow px-3 py-2 text-sm text-navy" />
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-navy text-white text-xs font-bold">
+              ${editTarget ? '儲存修改項目' : '加入代購清單'}
+            </button>
+          </form>
+        `}
+
+        <!-- 委託人與狀態篩選列 -->
+        <section class="bg-white rounded-2xl p-3 shadow-card border hairline mb-3 space-y-2">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button
+              onclick="setProxyFilter('proxyFilterBuyer', 'ALL')"
+              class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${state.proxyFilterBuyer === 'ALL' ? 'bg-navy text-white border-navy' : 'bg-snow text-mist-text hairline'}"
+            >
+              全部委託人
+            </button>
+            ${buyers.map(b => `
+              <button
+                onclick="setProxyFilter('proxyFilterBuyer', ${escapeHtml(JSON.stringify(b))})"
+                class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${state.proxyFilterBuyer === b ? 'bg-navy text-white border-navy' : 'bg-snow text-mist-text hairline'}"
+              >
+                👤 ${escapeHtml(b)}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <select onchange="setProxyFilter('proxyFilterLoc', this.value)" class="rounded-xl border hairline bg-snow px-2.5 py-1.5 text-xs text-navy">
+              <option value="ALL" ${state.proxyFilterLoc === 'ALL' ? 'selected' : ''}>全部購買地點</option>
+              ${PROXY_LOCATIONS.map(loc => `<option value="${loc}" ${state.proxyFilterLoc === loc ? 'selected' : ''}>${loc}</option>`).join('')}
+            </select>
+            <select onchange="setProxyFilter('proxyFilterStatus', this.value)" class="rounded-xl border hairline bg-snow px-2.5 py-1.5 text-xs text-navy">
+              <option value="ALL" ${state.proxyFilterStatus === 'ALL' ? 'selected' : ''}>全部狀態</option>
+              <option value="pending" ${state.proxyFilterStatus === 'pending' ? 'selected' : ''}>⏳ 待購買</option>
+              <option value="bought" ${state.proxyFilterStatus === 'bought' ? 'selected' : ''}>✅ 已買到</option>
+              <option value="out_of_stock" ${state.proxyFilterStatus === 'out_of_stock' ? 'selected' : ''}>❌ 缺貨未買</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- 代購商品卡片列表 -->
+        <section class="space-y-2.5">
+          ${filtered.length === 0 ? `
+            <div class="bg-white rounded-2xl p-8 text-center border hairline text-xs text-mist-text">
+              目前沒有代購項目，點擊上方藍色按鈕即可建立！
+            </div>
+          ` : filtered.map(item => {
+            const st = item.status || 'pending';
+            const qty = Number(item.qty) || 1;
+            const unitJpy = Number(item.jpyPrice) || 0;
+            const subJpy = unitJpy * qty;
+            const subTwd = Math.round(subJpy * state.defaultRate);
+
+            const statusBadge = st === 'bought'
+              ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">✅ 已買到</span>'
+              : st === 'out_of_stock'
+                ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">❌ 缺貨</span>'
+                : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">⏳ 待購買</span>';
+
+            return `
+              <div class="bg-white rounded-2xl p-3.5 shadow-card border hairline ${st === 'bought' ? 'bg-ice-pale/20' : ''}">
+                <div class="flex items-start gap-3">
+                  ${item.photo ? `
+                    <button
+                      type="button"
+                      onclick="openProxyPhotoModal('${item.id}')"
+                      class="w-16 h-16 rounded-xl overflow-hidden border hairline bg-snow shrink-0 relative"
+                      title="點擊放大給店員看"
+                    >
+                      <img src="${item.photo}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />
+                      <span class="absolute bottom-0 inset-x-0 bg-navy/75 text-white text-[9px] text-center py-0.5">放大</span>
+                    </button>
+                  ` : ''}
+
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center justify-between gap-1.5 flex-wrap mb-1">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="px-2 py-0.5 rounded bg-navy text-white text-[10px] font-bold">👤 ${escapeHtml(item.buyer)}</span>
+                        ${statusBadge}
+                        ${item.needCheckedBag ? '<span class="px-1.5 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-600 text-[10px] font-bold">🧳 需託運</span>' : ''}
+                      </div>
+                      <span class="text-xs font-extrabold text-ice-dark">× ${qty}</span>
+                    </div>
+
+                    <h3 class="text-sm font-bold text-navy leading-snug ${st === 'bought' ? 'line-through opacity-75' : ''}">
+                      ${escapeHtml(item.name)}
+                    </h3>
+                    <div class="text-[11px] text-mist-text mt-0.5">📍 ${escapeHtml(item.location)}</div>
+
+                    ${unitJpy > 0 ? `
+                      <div class="mt-1 text-xs font-bold text-navy">
+                        單價 ¥${unitJpy.toLocaleString()} · 小計 ¥${subJpy.toLocaleString()} <span class="text-[11px] font-semibold text-ice-dark">(≈ NT$${subTwd.toLocaleString()})</span>
+                      </div>
+                    ` : ''}
+
+                    ${item.note ? `<div class="mt-1.5 text-[11px] text-navy-soft bg-snow rounded-lg px-2.5 py-1 border hairline">備註：${escapeHtml(item.note)}</div>` : ''}
+                  </div>
+                </div>
+
+                <!-- 狀態切換與一鍵轉入記帳操作列 -->
+                <div class="mt-3 pt-2.5 border-t hairline flex items-center justify-between gap-1.5 flex-wrap">
+                  <div class="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onclick="setProxyItemStatus('${item.id}', 'pending')"
+                      class="px-2 py-1 rounded-lg text-[10px] font-bold border ${st === 'pending' ? 'bg-amber-500 text-white border-amber-500' : 'bg-snow text-mist-text hairline'}"
+                    >
+                      待買
+                    </button>
+                    <button
+                      type="button"
+                      onclick="setProxyItemStatus('${item.id}', 'bought')"
+                      class="px-2 py-1 rounded-lg text-[10px] font-bold border ${st === 'bought' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-snow text-mist-text hairline'}"
+                    >
+                      ✓ 已買到
+                    </button>
+                    <button
+                      type="button"
+                      onclick="setProxyItemStatus('${item.id}', 'out_of_stock')"
+                      class="px-2 py-1 rounded-lg text-[10px] font-bold border ${st === 'out_of_stock' ? 'bg-rose-600 text-white border-rose-600' : 'bg-snow text-mist-text hairline'}"
+                    >
+                      缺貨
+                    </button>
+                  </div>
+
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onclick="transferProxyToLedger('${item.id}')"
+                      class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${item.syncedToLedger
+                        ? 'bg-ice-pale text-ice-dark border border-ice-light'
+                        : 'bg-navy text-white'}"
+                    >
+                      ${item.syncedToLedger ? '💰 已轉記帳' : '💰 轉入記帳'}
+                    </button>
+                    <button type="button" onclick="startEditProxyItem('${item.id}')" class="px-2 py-1 rounded-lg bg-snow border hairline text-[10px] text-mist-text">編輯</button>
+                    <button type="button" onclick="deleteProxyItem('${item.id}')" class="px-2 py-1 rounded-lg bg-snow border hairline text-[10px] text-rose-600">刪除</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </section>
+      `;
+    }
+
+    function openNewProxyForm() {
+      state.editingProxyId = null;
+      state.proxyDraftPhoto = '';
+      state.showProxyForm = true;
+      renderApp();
+    }
+
+    function cancelProxyForm() {
+      state.editingProxyId = null;
+      state.proxyDraftPhoto = '';
+      state.showProxyForm = false;
+      renderApp();
+    }
+
+    function handleProxyPhotoUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 480;
+          let w = img.naturalWidth;
+          let h = img.naturalHeight;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(img, 0, 0, w, h);
+            state.proxyDraftPhoto = canvas.toDataURL('image/jpeg', 0.72);
+            renderApp();
+            showToast('已壓縮並載入商品參考照');
+          }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearProxyDraftPhoto() {
+      state.proxyDraftPhoto = '';
+      renderApp();
+    }
+
+    function handleSaveProxyItem(e) {
+      e.preventDefault();
+      const buyer = document.getElementById('proxy-buyer').value.trim() || '自己';
+      const qty = Math.max(1, parseInt(document.getElementById('proxy-qty').value, 10) || 1);
+      const name = document.getElementById('proxy-name').value.trim();
+      const location = document.getElementById('proxy-loc').value;
+      const jpyPrice = Math.max(0, Math.round(parseFloat(document.getElementById('proxy-jpy').value) || 0));
+      const needCheckedBag = document.getElementById('proxy-checked-luggage').checked;
+      const note = document.getElementById('proxy-note').value.trim();
+      if (!name) return;
+
+      if (state.editingProxyId) {
+        const idx = state.proxyItems.findIndex(i => i.id === state.editingProxyId);
+        if (idx > -1) {
+          const prev = state.proxyItems[idx];
+          state.proxyItems[idx] = {
+            ...prev,
+            buyer,
+            qty,
+            name,
+            location,
+            jpyPrice,
+            needCheckedBag,
+            note,
+            photo: state.proxyDraftPhoto
+          };
+          showToast('已更新代購商品');
+        }
+      } else {
+        state.proxyItems.unshift({
+          id: 'prx_' + Date.now(),
+          buyer,
+          qty,
+          name,
+          location,
+          jpyPrice,
+          needCheckedBag,
+          note,
+          photo: state.proxyDraftPhoto,
+          status: 'pending',
+          syncedToLedger: false
+        });
+        showToast(`已新增 ${buyer} 的代購商品`);
+      }
+
+      saveProxyItems();
+      state.editingProxyId = null;
+      state.proxyDraftPhoto = '';
+      state.showProxyForm = false;
+      renderApp();
+    }
+
+    function startEditProxyItem(id) {
+      const target = state.proxyItems.find(i => i.id === id);
+      if (!target) return;
+      state.editingProxyId = id;
+      state.proxyDraftPhoto = target.photo || '';
+      state.showProxyForm = true;
+      renderApp();
+      window.scrollTo(0, 110);
+    }
+
+    function deleteProxyItem(id) {
+      const target = state.proxyItems.find(i => i.id === id);
+      if (!target) return;
+      openConfirmModal(
+        '刪除這筆代購商品？',
+        `確定要刪除「${target.buyer} - ${target.name}」嗎？`,
+        () => {
+          state.proxyItems = state.proxyItems.filter(i => i.id !== id);
+          saveProxyItems();
+          renderApp();
+          showToast('已刪除代購項目');
+        }
+      );
+    }
+
+    function setProxyItemStatus(id, status) {
+      const idx = state.proxyItems.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      state.proxyItems[idx].status = status;
+      saveProxyItems();
+      renderApp();
+      if (status === 'bought') showToast('✅ 已標記買到！可點右側「💰 轉入記帳」');
+    }
+
+    function setProxyFilter(key, val) {
+      state[key] = val;
+      renderApp();
+    }
+
+    function transferProxyToLedger(id) {
+      const idx = state.proxyItems.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      const item = state.proxyItems[idx];
+      const qty = Number(item.qty) || 1;
+      const totalJpy = (Number(item.jpyPrice) || 0) * qty;
+
+      if (totalJpy <= 0) {
+        showToast('請先點「編輯」輸入日圓單價，再一鍵轉入記帳');
+        startEditProxyItem(id);
+        return;
+      }
+
+      const today = new Date();
+      const ymd = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      const rate = state.defaultRate;
+      const twd = Math.round(totalJpy * rate);
+
+      let autoCat = '藥妝保養';
+      if (item.location.includes('小樽') || item.location.includes('機場')) autoCat = '伴手禮甜點';
+      else if (item.location.includes('Outlet')) autoCat = '服飾精品';
+
+      state.expenses.unshift({
+        id: 'exp_prx_' + Date.now(),
+        date: ymd,
+        tourDay: `D${state.itineraryDay || 1}`,
+        name: `[代購-${item.buyer}] ${item.name} ×${qty}`,
+        category: autoCat,
+        currency: 'JPY',
+        jpy: totalJpy,
+        payment: '日幣現金',
+        rate,
+        twd,
+        note: `代購地點：${item.location}${item.note ? '｜' + item.note : ''}`
+      });
+      saveExpenses();
+
+      state.proxyItems[idx].status = 'bought';
+      state.proxyItems[idx].syncedToLedger = true;
+      saveProxyItems();
+      renderApp();
+      showToast(`💰 已轉入旅費記帳：¥${totalJpy.toLocaleString()} (≈NT$${twd.toLocaleString()})`);
+    }
+
+    function copyProxyBillingSummary() {
+      const targetList = state.proxyItems.filter(i => {
+        const b = (i.buyer || '自己').trim();
+        return state.proxyFilterBuyer === 'ALL' || b === state.proxyFilterBuyer;
+      });
+      if (targetList.length === 0) {
+        showToast('目前沒有可複製的代購項目');
+        return;
+      }
+
+      const titleTag = state.proxyFilterBuyer === 'ALL' ? '全部親友' : state.proxyFilterBuyer;
+      let totalJpy = 0;
+      const lines = [`【YUKI JOURNAL 北海道代購明細｜${titleTag}】`];
+
+      targetList.forEach(item => {
+        const st = item.status || 'pending';
+        const stText = st === 'bought' ? '✅已買' : st === 'out_of_stock' ? '❌缺貨' : '⏳待買';
+        const qty = Number(item.qty) || 1;
+        const subJpy = (Number(item.jpyPrice) || 0) * qty;
+        if (st === 'bought') totalJpy += subJpy;
+        const pricePart = subJpy > 0 ? `｜¥${subJpy.toLocaleString()} (≈NT$${Math.round(subJpy * state.defaultRate).toLocaleString()})` : '';
+        lines.push(`• [${stText}] (${item.buyer}) ${item.name} ×${qty}${pricePart}`);
+      });
+
+      lines.push(`已買合計：¥${totalJpy.toLocaleString()}（匯率 ${state.defaultRate} 折合 NT$${Math.round(totalJpy * state.defaultRate).toLocaleString()}）`);
+      copyTextFallback(lines.join('\n'), `📋 已複製「${titleTag}」代購請款明細`);
+    }
+
+    function openProxyPhotoModal(id) {
+      const item = state.proxyItems.find(i => i.id === id);
+      if (!item || !item.photo) return;
+      document.getElementById('proxy-photo-title').textContent = `${item.name}（×${item.qty || 1}）`;
+      document.getElementById('proxy-photo-img').src = item.photo;
+      const modal = document.getElementById('proxy-photo-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lockBodyScroll(true);
+    }
+
+    function closeProxyPhotoModal() {
+      const modal = document.getElementById('proxy-photo-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      lockBodyScroll(false);
     }
 
     /* ==========================================================================
@@ -3282,7 +3978,10 @@
             <div class="flex items-center gap-1.5 flex-wrap">
               ${d.pikminSpots.map(ps => `<span class="px-2.5 py-1 rounded-full bg-ice-pale/70 text-ice-dark text-[10px] font-semibold">🌱 ${ps}</span>`).join('')}
             </div>
-            <button onclick="navigateTo('guide', 'pikmin')" class="text-[11px] font-bold text-navy underline">前往收集冊 →</button>
+            <div class="flex items-center gap-3">
+              <button onclick="openPostcardStudio(${d.day})" class="text-[11px] font-bold text-ice-dark underline">📮 製作本日明信片</button>
+              <button onclick="navigateTo('guide', 'pikmin')" class="text-[11px] font-bold text-navy underline">前往收集冊 →</button>
+            </div>
           </div>
         </section>
       `;
@@ -3322,6 +4021,7 @@
       const modal = document.getElementById('spot-timer-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      lockBodyScroll(true);
     }
 
     function applyPresetReminderTitle(titleText) {
@@ -3356,6 +4056,7 @@
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       state.editingTimerKey = null;
+      lockBodyScroll(false);
     }
 
     function applyQuickStayMinutes(mins) {
@@ -3529,46 +4230,62 @@
         </section>
 
         <section class="bg-white rounded-2xl p-4 shadow-card border hairline mb-4">
-          <div class="flex items-center justify-between mb-1">
-            <div>
+          <div class="flex items-center justify-between gap-2 ${state.ledgerDashboardMinimized ? '' : 'mb-1'}">
+            <div class="min-w-0">
               <div class="text-[10px] font-semibold tracking-[0.18em] text-mist-text uppercase">DAILY SPENDING DASHBOARD</div>
               <h2 class="font-serif text-base font-bold text-navy">每日消費儀表板</h2>
+              ${state.ledgerDashboardMinimized ? `
+                <div class="text-[11px] text-mist-text mt-0.5">全趟累積：<strong class="text-ice-dark">NT$${allDaysTwdTotal.toLocaleString()}</strong>（已收合）</div>
+              ` : ''}
             </div>
-            <div class="text-right">
-              <div class="text-[10px] text-mist-text">全趟累積</div>
-              <div class="text-xs font-bold text-ice-dark">NT$${allDaysTwdTotal.toLocaleString()}</div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${!state.ledgerDashboardMinimized ? `
+                <div class="text-right">
+                  <div class="text-[10px] text-mist-text">全趟累積</div>
+                  <div class="text-xs font-bold text-ice-dark">NT$${allDaysTwdTotal.toLocaleString()}</div>
+                </div>
+              ` : ''}
+              <button
+                type="button"
+                onclick="toggleLedgerDashboardMinimized()"
+                class="px-2.5 py-1.5 rounded-full bg-snow border hairline text-[11px] font-bold text-navy inline-flex items-center gap-1"
+              >
+                <span>${state.ledgerDashboardMinimized ? '展開 ▼' : '縮小 ▲'}</span>
+              </button>
             </div>
           </div>
-          <p class="text-[11px] text-mist-text mb-3">點擊任一天數列，可立即篩選該日消費明細（再次點擊取消篩選）。</p>
+          ${state.ledgerDashboardMinimized ? '' : `
+            <p class="text-[11px] text-mist-text mb-3">點擊任一天數列，可立即篩選該日消費明細（再次點擊取消篩選）。</p>
 
-          <div class="space-y-2">
-            ${dailyStats.map(ds => {
-              const barPct = ds.twdTotal > 0 ? Math.max(6, Math.round((ds.twdTotal / maxDailyTwd) * 100)) : 0;
-              const isSelected = state.ledgerFilterDay === ds.key;
-              return `
-                <button
-                  onclick="toggleLedgerDayFromDashboard('${ds.key}')"
-                  class="w-full text-left rounded-xl p-2.5 border ${isSelected
-                    ? 'bg-ice-pale/70 border-ice'
-                    : 'bg-snow hairline'}"
-                >
-                  <div class="flex items-center justify-between gap-2 text-xs mb-1.5">
-                    <div class="flex items-center gap-1.5 min-w-0">
-                      <span class="px-2 py-0.5 rounded bg-navy text-white text-[10px] font-bold shrink-0">${ds.label}</span>
-                      <span class="text-[11px] text-mist-text truncate">${ds.sub}（${ds.count}筆）</span>
+            <div class="space-y-2">
+              ${dailyStats.map(ds => {
+                const barPct = ds.twdTotal > 0 ? Math.max(6, Math.round((ds.twdTotal / maxDailyTwd) * 100)) : 0;
+                const isSelected = state.ledgerFilterDay === ds.key;
+                return `
+                  <button
+                    onclick="toggleLedgerDayFromDashboard('${ds.key}')"
+                    class="w-full text-left rounded-xl p-2.5 border ${isSelected
+                      ? 'bg-ice-pale/70 border-ice'
+                      : 'bg-snow hairline'}"
+                  >
+                    <div class="flex items-center justify-between gap-2 text-xs mb-1.5">
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="px-2 py-0.5 rounded bg-navy text-white text-[10px] font-bold shrink-0">${ds.label}</span>
+                        <span class="text-[11px] text-mist-text truncate">${ds.sub}（${ds.count}筆）</span>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <span class="font-bold text-navy">NT$${ds.twdTotal.toLocaleString()}</span>
+                        ${ds.jpyTotal > 0 ? `<span class="text-[10px] text-mist-text ml-1">/ ¥${ds.jpyTotal.toLocaleString()}</span>` : ''}
+                      </div>
                     </div>
-                    <div class="text-right shrink-0">
-                      <span class="font-bold text-navy">NT$${ds.twdTotal.toLocaleString()}</span>
-                      ${ds.jpyTotal > 0 ? `<span class="text-[10px] text-mist-text ml-1">/ ¥${ds.jpyTotal.toLocaleString()}</span>` : ''}
+                    <div class="w-full h-1.5 bg-white rounded-full overflow-hidden border hairline">
+                      <div class="h-full ${isSelected ? 'bg-ice' : 'bg-navy'} rounded-full" style="width: ${barPct}%"></div>
                     </div>
-                  </div>
-                  <div class="w-full h-1.5 bg-white rounded-full overflow-hidden border hairline">
-                    <div class="h-full ${isSelected ? 'bg-ice' : 'bg-navy'} rounded-full" style="width: ${barPct}%"></div>
-                  </div>
-                </button>
-              `;
-            }).join('')}
-          </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          `}
         </section>
 
         ${!state.showLedgerForm ? `
@@ -3889,6 +4606,11 @@
       renderApp();
     }
 
+    function toggleLedgerDashboardMinimized() {
+      state.ledgerDashboardMinimized = !state.ledgerDashboardMinimized;
+      renderApp();
+    }
+
     function setLedgerFilter(key, val) {
       state[key] = val;
       renderApp();
@@ -4153,6 +4875,13 @@
             精選五日行程沿途最具紀念價值的明信片與飾品花苗點位。每完成一個收集點，六隻雪國皮克敏小隊就會沿著雪徑向前邁進！
           </p>
 
+          <button
+            onclick="openPostcardStudio(1)"
+            class="w-full mb-3 py-2.5 px-3 rounded-2xl bg-navy text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-card"
+          >
+            <span>📮 製作五日紀念明信片（合成手機照片）</span>
+          </button>
+
           <div class="rounded-2xl bg-gradient-to-b from-ice-pale/55 to-snow border hairline px-3 pt-2.5 pb-3 mb-3 overflow-hidden">
             <div class="flex items-center justify-between text-[10px] text-mist-text mb-1">
               <span>雪國探索小隊前進進度</span>
@@ -4223,17 +4952,6 @@
                   <div class="text-[11px] text-mist-text mt-1">飾品類型：${escapeHtml(pm.decor)}</div>
                 </div>
               </button>
-
-              <div class="mt-2.5 pt-2 border-t hairline flex items-center gap-2">
-                <span class="text-[10px] text-mist-text shrink-0">筆記</span>
-                <input
-                  type="text"
-                  value="${escapeHtml(pm.note)}"
-                  onchange="updatePikminNote('${pm.id}', this.value)"
-                  placeholder="輸入明信片構圖或飾品備註..."
-                  class="w-full bg-transparent text-[11px] text-navy-soft focus:outline-none"
-                />
-              </div>
             </div>
           `).join('')}
         </section>
@@ -4253,15 +4971,6 @@
         savePikmin();
         renderApp();
         showToast(state.pikminSpots[idx].collected ? '皮克敏小隊向前邁進一步！' : '已取消收集標記');
-      }
-    }
-
-    function updatePikminNote(id, note) {
-      const idx = state.pikminSpots.findIndex(p => p.id === id);
-      if (idx > -1) {
-        state.pikminSpots[idx].note = note;
-        savePikmin();
-        showToast('已儲存明信片筆記');
       }
     }
 
@@ -4389,6 +5098,9 @@
       try {
         if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
+          if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          }
           const utter = new SpeechSynthesisUtterance(phrase.jp);
           utter.lang = 'ja-JP';
           utter.rate = 0.92;
@@ -4416,6 +5128,7 @@
       document.getElementById('phrase-zoom-zh').textContent = phrase.zh;
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      lockBodyScroll(true);
       speakJapanesePhrase(phrase.id);
     }
 
@@ -4428,6 +5141,248 @@
       if (modal) {
         modal.classList.add('hidden');
         modal.classList.remove('flex');
+      }
+      lockBodyScroll(false);
+    }
+
+    /* ==========================================================================
+       11.5 五日紀念明信片拍貼合成器（本機 Canvas 零流量合成・自動滿版適配長方形照片）
+       ========================================================================== */
+    const postcardState = {
+      day: 1,
+      frameImg: null,
+      userImg: null,
+      zoom: 1,
+      offsetX: 0,
+      offsetY: 0,
+      isDragging: false,
+      lastPointerX: 0,
+      lastPointerY: 0,
+      eventsBound: false
+    };
+
+    function openPostcardStudio(day = 1) {
+      const modal = document.getElementById('postcard-studio-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lockBodyScroll(true);
+      bindPostcardCanvasDragEvents();
+      selectPostcardFrame(day);
+    }
+
+    function closePostcardStudio() {
+      const modal = document.getElementById('postcard-studio-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      lockBodyScroll(false);
+    }
+
+    function selectPostcardFrame(day) {
+      postcardState.day = day;
+      document.querySelectorAll('.pc-day-btn').forEach(btn => {
+        const isSel = Number(btn.getAttribute('data-pc-day')) === day;
+        btn.className = isSel
+          ? 'pc-day-btn py-1.5 rounded-xl border border-navy bg-navy text-white text-center'
+          : 'pc-day-btn py-1.5 rounded-xl border hairline bg-snow text-mist-text text-center';
+      });
+
+      const cfg = POSTCARD_FRAMES.find(f => f.day === day) || POSTCARD_FRAMES[0];
+      const img = new Image();
+      img.onload = () => {
+        postcardState.frameImg = img;
+        renderPostcardCanvas();
+      };
+      img.onerror = () => {
+        postcardState.frameImg = null;
+        renderPostcardCanvas();
+        showToast(`找不到相框圖檔：${cfg.file}，請確認已上傳至同資料夾`);
+      };
+      img.src = cfg.file;
+    }
+
+    function handlePostcardPhotoUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          postcardState.userImg = img;
+          postcardState.zoom = 1;
+          postcardState.offsetX = 0;
+          postcardState.offsetY = 0;
+          const slider = document.getElementById('postcard-zoom-slider');
+          const zoomVal = document.getElementById('postcard-zoom-val');
+          const hintEl = document.getElementById('postcard-empty-hint');
+          if (slider) slider.value = '1';
+          if (zoomVal) zoomVal.textContent = '1.0x';
+          if (hintEl) hintEl.classList.add('hidden');
+          renderPostcardCanvas();
+          showToast('已載入照片，可用手指拖曳微調構圖');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updatePostcardZoom(val) {
+      postcardState.zoom = parseFloat(val) || 1;
+      const zoomVal = document.getElementById('postcard-zoom-val');
+      if (zoomVal) zoomVal.textContent = `${postcardState.zoom.toFixed(1)}x`;
+      renderPostcardCanvas();
+    }
+
+    function resetPostcardPhotoTransform() {
+      postcardState.zoom = 1;
+      postcardState.offsetX = 0;
+      postcardState.offsetY = 0;
+      const slider = document.getElementById('postcard-zoom-slider');
+      const zoomVal = document.getElementById('postcard-zoom-val');
+      if (slider) slider.value = '1';
+      if (zoomVal) zoomVal.textContent = '1.0x';
+      renderPostcardCanvas();
+    }
+
+    function bindPostcardCanvasDragEvents() {
+      if (postcardState.eventsBound) return;
+      const canvas = document.getElementById('postcard-preview-canvas');
+      if (!canvas) return;
+      postcardState.eventsBound = true;
+
+      const startDrag = (clientX, clientY) => {
+        if (!postcardState.userImg) return;
+        postcardState.isDragging = true;
+        postcardState.lastPointerX = clientX;
+        postcardState.lastPointerY = clientY;
+      };
+
+      const moveDrag = (clientX, clientY) => {
+        if (!postcardState.isDragging || !postcardState.userImg) return;
+        const rect = canvas.getBoundingClientRect();
+        const scaleRatio = canvas.width / Math.max(1, rect.width);
+        const dx = (clientX - postcardState.lastPointerX) * scaleRatio;
+        const dy = (clientY - postcardState.lastPointerY) * scaleRatio;
+        postcardState.lastPointerX = clientX;
+        postcardState.lastPointerY = clientY;
+        postcardState.offsetX += dx;
+        postcardState.offsetY += dy;
+        renderPostcardCanvas();
+      };
+
+      const endDrag = () => {
+        postcardState.isDragging = false;
+      };
+
+      canvas.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+      window.addEventListener('mouseup', endDrag);
+
+      canvas.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) {
+          startDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+      canvas.addEventListener('touchmove', e => {
+        if (postcardState.isDragging && e.touches.length === 1) {
+          e.preventDefault();
+          moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+      canvas.addEventListener('touchend', endDrag);
+    }
+
+    function renderPostcardCanvas() {
+      const canvas = document.getElementById('postcard-preview-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const cfg = POSTCARD_FRAMES.find(f => f.day === postcardState.day) || POSTCARD_FRAMES[0];
+      const W = postcardState.frameImg ? postcardState.frameImg.naturalWidth : 1536;
+      const H = postcardState.frameImg ? postcardState.frameImg.naturalHeight : 1024;
+      canvas.width = W;
+      canvas.height = H;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. 先繪製底層明信片插畫相框
+      if (postcardState.frameImg) {
+        ctx.drawImage(postcardState.frameImg, 0, 0, W, H);
+      } else {
+        ctx.fillStyle = '#E0F2FE';
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // 2. 計算左側照片框座標，將長方形直式/橫式照片等比例滿版裁切填入（完全覆蓋棋盤格/白底/黑底）
+      const sx = Math.round(W * cfg.slot.x);
+      const sy = Math.round(H * cfg.slot.y);
+      const sw = Math.round(W * cfg.slot.w);
+      const sh = Math.round(H * cfg.slot.h);
+
+      if (postcardState.userImg) {
+        const uImg = postcardState.userImg;
+        const baseScale = Math.max(sw / uImg.naturalWidth, sh / uImg.naturalHeight);
+        const finalScale = baseScale * postcardState.zoom;
+        const drawW = uImg.naturalWidth * finalScale;
+        const drawH = uImg.naturalHeight * finalScale;
+
+        const maxShiftX = Math.max(0, (drawW - sw) / 2);
+        const maxShiftY = Math.max(0, (drawH - sh) / 2);
+        postcardState.offsetX = Math.min(maxShiftX, Math.max(-maxShiftX, postcardState.offsetX));
+        postcardState.offsetY = Math.min(maxShiftY, Math.max(-maxShiftY, postcardState.offsetY));
+
+        const drawX = sx + (sw - drawW) / 2 + postcardState.offsetX;
+        const drawY = sy + (sh - drawH) / 2 + postcardState.offsetY;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(sx, sy, sw, sh);
+        ctx.clip();
+        ctx.drawImage(uImg, drawX, drawY, drawW, drawH);
+        ctx.restore();
+
+        // 補上精緻內細框線讓接縫更自然
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = Math.max(3, Math.round(W * 0.003));
+        ctx.strokeRect(sx, sy, sw, sh);
+      }
+    }
+
+    function exportPostcardImage() {
+      const canvas = document.getElementById('postcard-preview-canvas');
+      if (!canvas) return;
+      if (!postcardState.userImg) {
+        showToast('請先從相簿選擇一張照片再儲存');
+        return;
+      }
+      renderPostcardCanvas();
+      try {
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (isIOS) {
+          // iOS Safari 顯示可長按「儲存影像」的圖片預覽視窗，避免 Safari 阻擋自動下載
+          document.getElementById('proxy-photo-title').textContent = `DAY 0${postcardState.day} 紀念明信片（長按圖片即可儲存到相簿）`;
+          document.getElementById('proxy-photo-img').src = dataUrl;
+          closePostcardStudio();
+          const modal = document.getElementById('proxy-photo-modal');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+          lockBodyScroll(true);
+          showToast('📱 iPhone 請直接長按圖片選擇「加入照片」');
+          return;
+        }
+        const link = document.createElement('a');
+        link.download = `YUKI_JOURNAL_D${postcardState.day}_Postcard.jpg`;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast(`✅ 已輸出 DAY 0${postcardState.day} 紀念明信片！`);
+      } catch (e) {
+        showToast('儲存失敗（請確認圖片已正確載入）');
       }
     }
 
