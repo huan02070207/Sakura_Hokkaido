@@ -279,38 +279,17 @@
               <input id="timer-gather-time" type="time" class="w-full rounded-xl border border-ice-light bg-white px-2.5 py-2 text-sm font-bold text-navy" />
             </div>
           </div>
-        </div>
 
-        <!-- 3. 依習慣的日曆選擇（雙軌分流：iPhone 內建行事曆 vs Google 日曆） -->
-        <div class="space-y-2">
-          <div class="text-xs font-bold text-navy">3. 選擇要加入的手機行事曆（零時差準確時間）</div>
-
-          <!-- 通道 A：iPhone 內建行事曆 (.ics 浮動時間) -->
-          <div class="rounded-2xl bg-snow border hairline p-3">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-xs font-bold text-navy">🍎 iPhone 內建「行事曆」（免下載 App）</span>
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-ice-pale text-ice-dark">本地浮動時間</span>
+          <!-- 提前提醒偏移（直接將日曆事件時間往前推，確保準時響鈴） -->
+          <div class="pt-1">
+            <label class="block text-xs font-bold text-ice-dark mb-1">日曆事件時間設定（解決手機忽略提前通知）</label>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-lead="0" onclick="selectTimerLeadMins(0)" class="timer-lead-btn py-1.5 rounded-lg border border-navy bg-navy text-white text-[11px] font-bold">準點寫入</button>
+              <button type="button" data-lead="5" onclick="selectTimerLeadMins(5)" class="timer-lead-btn py-1.5 rounded-lg border border-ice-light bg-white text-navy text-[11px] font-bold">提前 5 分</button>
+              <button type="button" data-lead="10" onclick="selectTimerLeadMins(10)" class="timer-lead-btn py-1.5 rounded-lg border border-ice-light bg-white text-navy text-[11px] font-bold">提前 10 分</button>
+              <button type="button" data-lead="15" onclick="selectTimerLeadMins(15)" class="timer-lead-btn py-1.5 rounded-lg border border-ice-light bg-white text-navy text-[11px] font-bold">提前 15 分</button>
             </div>
-            <button type="button" onclick="exportCurrentSpotIcs()" class="w-full py-2.5 px-3 rounded-xl bg-navy text-white text-xs font-bold flex items-center justify-center gap-1.5">
-              <span>📅 加入 iPhone 內建行事曆（下載 .ics）</span>
-            </button>
-            <p class="text-[10px] text-mist-text mt-1.5 leading-relaxed">
-              💡 <strong>解決時間與提前通知：</strong>已改為不帶時區偏差的本地時間（設幾點就顯示幾點）；跳出系統預覽畫面時，點<strong>「提示」</strong>即可自選<strong>10 分鐘前</strong>或<strong>15 分鐘前</strong>響鈴。
-            </p>
-          </div>
-
-          <!-- 通道 B：Google 日曆一鍵新增 -->
-          <div class="rounded-2xl bg-snow border hairline p-3">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-xs font-bold text-ice-dark">📆 Google 日曆（iOS / Android 通用）</span>
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-white border hairline text-mist-text">直開編輯頁</span>
-            </div>
-            <button type="button" onclick="openGoogleCalendarDirect()" class="w-full py-2.5 px-3 rounded-xl bg-ice text-white text-xs font-bold flex items-center justify-center gap-1.5">
-              <span>📆 直接開啟 Google 日曆新增事件</span>
-            </button>
-            <p class="text-[10px] text-mist-text mt-1.5 leading-relaxed">
-              💡 <strong>解決時間與提前通知：</strong>不用下載檔案，直接跳轉 Google 日曆建立頁面並自動帶入設定日期與時刻，在畫面中點<strong>「新增通知」</strong>即可自訂提前幾分鐘響鈴。
-            </p>
+            <p id="timer-lead-hint" class="text-[10px] text-ice-dark mt-1">將直接以集合時間寫入日曆（開始＝結束時間，無多餘尾巴）。</p>
           </div>
         </div>
 
@@ -1272,6 +1251,7 @@
       // 景點停留時間與集合提醒日曆設定
       spotTimers: {},
       editingTimerKey: null,
+      editingTimerLeadMins: 0,
 
       // 購物日文發聲狀態
       activePhraseId: 'jp1',
@@ -1773,12 +1753,15 @@
       const defaultTourDate = dayObj.date.replace(/\//g, '-');
       const targetDateStr = cfg.gatherDate || defaultTourDate;
       const eventTitle = (cfg.customTitle && cfg.customTitle.trim()) ? cfg.customTitle.trim() : cfg.spotName;
+      const leadMins = Number(cfg.leadMinutes) || 0;
 
-      // 使用不帶 Z 的浮動時間（Floating Time），確保在台灣與日本手機日曆皆 100% 顯示設定時刻
-      const dtStartLocal = buildFloatingIcsStamp(targetDateStr, cfg.gatherTime, 0);
-      const dtEndLocal = buildFloatingIcsStamp(targetDateStr, cfg.gatherTime, 15);
+      // 若有選擇提前提醒，直接將日曆事件的開始與結束時間往前推 leadMins 分鐘，並保持開始＝結束（0分鐘長度）
+      const dtExactLocal = buildFloatingIcsStamp(targetDateStr, cfg.gatherTime, -leadMins);
       const [hhStr, mmStr] = cfg.gatherTime.split(':');
       const stayNote = cfg.stayMinutes ? `（停留時間約 ${cfg.stayMinutes} 分鐘）` : '';
+      const summaryText = leadMins > 0
+        ? `⏰ 還有${leadMins}分集合（${cfg.gatherTime}）｜${eventTitle}`
+        : `⏰ ${cfg.gatherTime} 集合｜${eventTitle}`;
 
       const icsLines = [
         'BEGIN:VCALENDAR',
@@ -1788,17 +1771,17 @@
         'METHOD:PUBLISH',
         'BEGIN:VEVENT',
         `UID:yuki-${timerKey}-${Date.now()}@hokkaido2026`,
-        `DTSTAMP:${dtStartLocal}`,
-        `DTSTART:${dtStartLocal}`,
-        `DTEND:${dtEndLocal}`,
-        `SUMMARY:${escapeIcsText(`⏰ ${cfg.gatherTime} 集合｜${eventTitle}`)}`,
+        `DTSTAMP:${dtExactLocal}`,
+        `DTSTART:${dtExactLocal}`,
+        `DTEND:${dtExactLocal}`,
+        `SUMMARY:${escapeIcsText(summaryText)}`,
         `LOCATION:${escapeIcsText(cfg.spotName)}`,
         `DESCRIPTION:${escapeIcsText(`【YUKI JOURNAL 北海道團】${targetDateStr} ${cfg.gatherTime} 準時集合｜${eventTitle}${stayNote}`)}`,
         'STATUS:CONFIRMED',
         'BEGIN:VALARM',
         'ACTION:DISPLAY',
         `DESCRIPTION:${escapeIcsText(`集合提醒：${eventTitle}`)}`,
-        'TRIGGER:-PT10M',
+        'TRIGGER:PT0S',
         'END:VALARM',
         'END:VEVENT',
         'END:VCALENDAR'
@@ -1814,7 +1797,7 @@
       document.body.removeChild(link);
       setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
 
-      showToast(`📅 已產生 ${targetDateStr.slice(5)} ${cfg.gatherTime} iPhone 行事曆檔`);
+      showToast(`📅 已產生 ${targetDateStr.slice(5)} ${cfg.gatherTime}${leadMins > 0 ? `（提前${leadMins}分）` : ''} 行事曆檔`);
     }
 
     function openGoogleCalendarDirect() {
@@ -1823,6 +1806,7 @@
       const gatherDate = document.getElementById('timer-gather-date').value;
       const gatherTime = document.getElementById('timer-gather-time').value;
       const customTitle = document.getElementById('timer-custom-title').value.trim();
+      const leadMinutes = state.editingTimerLeadMins || 0;
 
       if (!gatherDate || !gatherTime) {
         showToast('請先選擇集合日期與時間（HH:MM）');
@@ -1837,17 +1821,20 @@
         stayMinutes,
         gatherDate,
         gatherTime,
+        leadMinutes,
         calendarExported: true
       };
       saveSpotTimers();
 
-      const dtStartLocal = buildFloatingIcsStamp(gatherDate, gatherTime, 0);
-      const dtEndLocal = buildFloatingIcsStamp(gatherDate, gatherTime, 15);
+      const dtExactLocal = buildFloatingIcsStamp(gatherDate, gatherTime, -leadMinutes);
       const details = encodeURIComponent(`【YUKI JOURNAL 北海道團】${gatherDate} ${gatherTime} 準時集合｜${eventTitle}`);
-      const text = encodeURIComponent(`⏰ ${gatherTime} 集合｜${eventTitle}`);
+      const rawTitle = leadMinutes > 0
+        ? `⏰ 還有${leadMinutes}分集合（${gatherTime}）｜${eventTitle}`
+        : `⏰ ${gatherTime} 集合｜${eventTitle}`;
+      const text = encodeURIComponent(rawTitle);
       const location = encodeURIComponent(prev.spotName || '');
 
-      const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${text}&dates=${dtStartLocal}/${dtEndLocal}&details=${details}&location=${location}`;
+      const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${text}&dates=${dtExactLocal}/${dtExactLocal}&details=${details}&location=${location}`;
       closeSpotTimerModal();
       renderApp();
       window.open(gcalUrl, '_blank', 'noopener,noreferrer');
@@ -1859,6 +1846,7 @@
       const gatherDate = document.getElementById('timer-gather-date').value;
       const gatherTime = document.getElementById('timer-gather-time').value;
       const customTitle = document.getElementById('timer-custom-title').value.trim();
+      const leadMinutes = state.editingTimerLeadMins || 0;
       if (!gatherTime) {
         showToast('請先點選停留分鐘數或輸入集合時間');
         return;
@@ -1871,6 +1859,7 @@
         stayMinutes,
         gatherDate,
         gatherTime,
+        leadMinutes,
         calendarExported: true
       };
       saveSpotTimers();
@@ -3168,10 +3157,12 @@
         customTitle: spotName,
         stayMinutes: 45,
         gatherDate: defaultDate,
-        gatherTime: ''
+        gatherTime: '',
+        leadMinutes: 0
       };
       existing.spotName = spotName;
       state.spotTimers[timerKey] = existing;
+      state.editingTimerLeadMins = Number(existing.leadMinutes) || 0;
 
       const now = new Date();
       const nowStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -3181,16 +3172,26 @@
       document.getElementById('timer-stay-mins').value = existing.stayMinutes || '';
       document.getElementById('timer-gather-date').value = existing.gatherDate || defaultDate;
       document.getElementById('timer-gather-time').value = existing.gatherTime || '';
+      selectTimerLeadMins(state.editingTimerLeadMins);
 
       const modal = document.getElementById('spot-timer-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
 
-    function applyPresetReminderTitle(title) {
-      const inputEl = document.getElementById('timer-custom-title');
-      if (inputEl) {
-        inputEl.value = title;
+    function selectTimerLeadMins(mins) {
+      state.editingTimerLeadMins = Number(mins) || 0;
+      document.querySelectorAll('.timer-lead-btn').forEach(btn => {
+        const isSel = Number(btn.getAttribute('data-lead')) === state.editingTimerLeadMins;
+        btn.className = isSel
+          ? 'timer-lead-btn py-1.5 rounded-lg border border-navy bg-navy text-white text-[11px] font-bold'
+          : 'timer-lead-btn py-1.5 rounded-lg border border-ice-light bg-white text-navy text-[11px] font-bold';
+      });
+      const hintEl = document.getElementById('timer-lead-hint');
+      if (hintEl) {
+        hintEl.textContent = state.editingTimerLeadMins > 0
+          ? `日曆事件將直接設在集合前 ${state.editingTimerLeadMins} 分鐘（開始＝結束時間），準點跳通知不遲到。`
+          : '將直接以集合時間寫入日曆（開始＝結束時間，無多餘尾巴）。';
       }
     }
 
@@ -3229,6 +3230,7 @@
       const gatherDate = document.getElementById('timer-gather-date').value;
       const gatherTime = document.getElementById('timer-gather-time').value;
       const customTitle = document.getElementById('timer-custom-title').value.trim();
+      const leadMinutes = state.editingTimerLeadMins || 0;
       const prev = state.spotTimers[state.editingTimerKey] || {};
 
       state.spotTimers[state.editingTimerKey] = {
@@ -3236,7 +3238,8 @@
         customTitle: customTitle || prev.spotName || '景點集合',
         stayMinutes,
         gatherDate,
-        gatherTime
+        gatherTime,
+        leadMinutes
       };
       saveSpotTimers();
       closeSpotTimerModal();
