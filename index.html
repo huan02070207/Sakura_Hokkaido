@@ -357,8 +357,11 @@
               📱 iPhone 捷徑設鬧鐘
             </button>
             <button type="button" onclick="copyAlarmVoiceCommand()" class="py-2 px-2.5 rounded-xl bg-white border hairline text-navy text-[11px] font-bold">
-              📋 複製 Siri / 助理指令
+              📋 複製語音鬧鐘指令
             </button>
+          </div>
+          <div class="text-[10px] text-mist-text px-0.5">
+            支援 iPhone Siri 與 Android Google 助理（長按電源鍵喚醒貼上即設）
           </div>
           <div id="alarm-voice-preview" class="text-[10px] text-mist-text bg-white rounded-lg px-2.5 py-1.5 border hairline truncate">
             幫我設定 08:15 的鬧鐘，標籤：集合發車
@@ -1933,7 +1936,7 @@
       }
       saveSpotTimerConfigSilently();
       const cmd = buildAlarmVoiceText();
-      copyTextFallback(cmd, `📋 已複製：${cmd}`);
+      copyTextFallback(cmd, `📋 已複製鬧鐘指令（iPhone Siri / Android 助理皆可貼上）：${cmd}`);
     }
 
     function saveSpotTimerConfigSilently() {
@@ -3174,10 +3177,20 @@
     }
 
     /* ==========================================================================
-       7. 清單分頁（行前準備清單 ⇄ 親友代購清單）
+       7. 清單分頁（行前準備清單 ⇄ 親友代購清單 — 完整還原 index_08.html 換行篩選與分類進度）
        ========================================================================== */
     function switchChecklistSubTab(sub) {
       state.checklistSubTab = sub;
+      renderApp();
+    }
+
+    function setPackFilterCat(cat) {
+      state.packFilterCat = cat;
+      renderApp();
+    }
+
+    function setPackFilterStatus(st) {
+      state.packFilterStatus = st;
       renderApp();
     }
 
@@ -3258,14 +3271,12 @@
     function deletePackItem(id) {
       const item = state.checklist.find(i => i.id === id);
       if (!item) return;
-      openConfirmModal('刪除清單項目', `確定要刪除「${item.text}」嗎？`, () => {
-        const snapshot = JSON.parse(JSON.stringify(state.checklist));
-        state.checklist = state.checklist.filter(i => i.id !== id);
-        saveChecklist();
-        setPackSingleUndo(`已刪除：${item.text.slice(0, 14)}`, snapshot);
-        renderApp();
-        showToast('已刪除項目');
-      });
+      const snapshot = JSON.parse(JSON.stringify(state.checklist));
+      state.checklist = state.checklist.filter(i => i.id !== id);
+      saveChecklist();
+      setPackSingleUndo(`已刪除：${item.text.slice(0, 14)}`, snapshot);
+      renderApp();
+      showToast('已刪除項目');
     }
 
     function resetDefaultChecklist() {
@@ -3407,9 +3418,11 @@
       const todayStr = new Date().toISOString().slice(0, 10);
       state.expenses.unshift({
         id: 'exp_' + Date.now(),
+        name: `[代購·${item.buyer}] ${item.name} ×${item.qty}`,
         title: `[代購·${item.buyer}] ${item.name} ×${item.qty}`,
         category: '藥妝保養',
         payment: '信用卡（海外回饋）',
+        tourDay: 'D1',
         day: 'D1',
         date: todayStr,
         currency: 'JPY',
@@ -3484,12 +3497,16 @@
       const packTotal = state.checklist.length;
       const packDone = state.checklist.filter(i => i.checked).length;
       const packPct = packTotal ? Math.round((packDone / packTotal) * 100) : 0;
+      const hasUndo = Boolean(state.packLastUndo && state.packUndoRemaining > 0);
+      const lastUndoLabel = hasUndo ? state.packLastUndo.label : '';
 
       const filteredPack = state.checklist.filter(item => {
-        if (state.packFilterCat !== '全部' && item.category !== state.packFilterCat) return false;
-        if (state.packFilterStatus === 'todo' && item.checked) return false;
-        if (state.packFilterStatus === 'done' && !item.checked) return false;
-        return true;
+        const matchCat = state.packFilterCat === '全部' || item.category === state.packFilterCat;
+        const matchStatus =
+          state.packFilterStatus === 'all' ||
+          (state.packFilterStatus === 'done' && item.checked) ||
+          (state.packFilterStatus === 'todo' && !item.checked);
+        return matchCat && matchStatus;
       });
 
       const buyers = ['ALL', ...Array.from(new Set(state.proxyItems.map(p => p.buyer).filter(Boolean)))];
@@ -3507,55 +3524,110 @@
       const editProxyTarget = state.editingProxyId ? state.proxyItems.find(p => p.id === state.editingProxyId) : null;
 
       return `
-        <!-- 頂部雙模式切換（方案 B：行前準備清單 ⇄ 親友代購清單） -->
-        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-white border hairline shadow-card mb-4">
+        <!-- 頂部雙模式切換（行前準備清單 ⇄ 親友代購清單） -->
+        <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-white border hairline shadow-card mb-4">
           <button
             onclick="switchChecklistSubTab('packing')"
-            class="py-2.5 rounded-xl text-xs font-bold ${!isProxy ? 'bg-navy text-white' : 'text-mist-text'}"
+            class="py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 ${!isProxy ? 'bg-navy text-white' : 'text-mist-text'}"
           >
-            ✓ 行前準備清單 (${packDone}/${packTotal})
+            <span>✓ 行前準備清單</span>
+            <span class="text-[10px] px-1.5 rounded-full ${!isProxy ? 'bg-white/20 text-white' : 'bg-snow text-mist-text'}">${packDone}/${packTotal}</span>
           </button>
           <button
             onclick="switchChecklistSubTab('proxy')"
-            class="py-2.5 rounded-xl text-xs font-bold ${isProxy ? 'bg-navy text-white' : 'text-mist-text'}"
+            class="py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 ${isProxy ? 'bg-ice text-white' : 'text-mist-text'}"
           >
-            🛍️ 親友代購清單 (${state.proxyItems.length})
+            <span>🛍️ 親友代購清單</span>
+            <span class="text-[10px] px-1.5 rounded-full ${isProxy ? 'bg-white/20 text-white' : 'bg-snow text-mist-text'}">${state.proxyItems.length}</span>
           </button>
         </div>
 
         ${!isProxy ? `
-          <!-- 行前準備清單 -->
-          <section class="bg-white rounded-3xl p-4 shadow-card border hairline mb-4">
-            <div class="flex items-center justify-between gap-2 mb-2">
+          <!-- 行前準備清單總覽與六大分類進度 -->
+          <section class="bg-white rounded-2xl p-4 shadow-card border hairline mb-4">
+            <div class="flex items-start justify-between gap-2 mb-3">
               <div>
-                <div class="text-[10px] font-semibold tracking-[0.18em] text-ice uppercase">PACKING CHECKLIST</div>
-                <h1 class="font-serif text-lg font-bold text-navy">行前準備清單</h1>
+                <div class="text-[10px] font-semibold tracking-[0.18em] text-mist-text uppercase">WINTER PACKING CHECKLIST</div>
+                <h1 class="font-serif text-lg font-bold text-navy mt-0.5">行前準備清單</h1>
               </div>
-              <div class="text-right">
-                <div class="font-serif text-xl font-bold text-ice">${packPct}%</div>
-                <div class="text-[10px] text-mist-text">${packDone} / ${packTotal} 完成</div>
-              </div>
+              ${hasUndo ? `
+                <button
+                  id="pack-inline-undo-btn"
+                  onclick="undoLastPackAction()"
+                  class="shrink-0 px-3 py-1.5 rounded-xl border bg-ice-pale text-ice-dark border-ice-light text-[11px] font-bold"
+                >
+                  ↩ 還原上一步 (${state.packUndoRemaining}s)
+                </button>
+              ` : ''}
             </div>
-            <div class="w-full h-2 bg-snow rounded-full overflow-hidden border hairline mb-3">
+
+            ${hasUndo ? `
+              <div class="mb-3 px-3 py-2 rounded-xl bg-ice-pale/50 border border-ice-light flex items-center justify-between gap-2 text-[11px]">
+                <span class="text-navy-soft truncate">上一步：<strong>${escapeHtml(lastUndoLabel)}</strong></span>
+                <span id="pack-inline-undo-sec" class="shrink-0 font-semibold text-ice-dark">${state.packUndoRemaining} 秒後自動寫入鎖定</span>
+              </div>
+            ` : ''}
+
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="text-mist-text">總完成進度（${packDone} / ${packTotal} 項）</span>
+              <span class="font-bold text-ice">${packPct}%</span>
+            </div>
+            <div class="w-full h-2 bg-snow rounded-full overflow-hidden border hairline mb-3.5">
               <div class="h-full bg-ice rounded-full" style="width: ${packPct}%"></div>
             </div>
 
-            <!-- 快速新增物品表單 -->
-            <form onsubmit="addNewPackItem(event)" class="flex items-center gap-1.5">
-              <select id="new-pack-cat" class="rounded-xl border hairline bg-snow px-2 py-2 text-xs font-semibold text-navy shrink-0 max-w-[110px]">
-                ${PACK_CATEGORIES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
-              </select>
-              <input id="new-pack-text" type="text" placeholder="新增自訂行前物品..." class="flex-1 min-w-0 rounded-xl border hairline bg-snow px-3 py-2 text-xs text-navy" />
-              <button type="submit" class="px-3.5 py-2 rounded-xl bg-navy text-white text-xs font-bold shrink-0">新增</button>
-            </form>
+            <div class="grid grid-cols-2 gap-2">
+              ${PACK_CATEGORIES.map(cat => {
+                const catItems = state.checklist.filter(i => i.category === cat);
+                const catDone = catItems.filter(i => i.checked).length;
+                const catPct = catItems.length ? Math.round((catDone / catItems.length) * 100) : 0;
+                return `
+                  <button
+                    onclick="setPackFilterCat('${escapeHtml(cat)}')"
+                    class="rounded-xl p-2.5 border text-left ${state.packFilterCat === cat ? 'bg-ice-pale/60 border-ice' : 'bg-snow hairline'}"
+                  >
+                    <div class="flex items-center justify-between text-[11px] mb-1">
+                      <span class="font-bold text-navy truncate">${escapeHtml(cat)}</span>
+                      <span class="text-[10px] font-semibold text-mist-text">${catDone}/${catItems.length}</span>
+                    </div>
+                    <div class="w-full h-1 bg-white rounded-full overflow-hidden">
+                      <div class="h-full bg-navy rounded-full" style="width: ${catPct}%"></div>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
           </section>
 
-          <!-- 分類與狀態篩選膠囊 -->
-          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2">
+          <!-- 快速新增自訂物品表單 -->
+          <form onsubmit="addNewPackItem(event)" class="bg-white rounded-2xl p-3.5 shadow-card border hairline mb-4">
+            <div class="text-[10px] font-semibold tracking-[0.18em] text-mist-text uppercase mb-2">ADD CUSTOM ITEM · 新增項目</div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <select id="new-pack-cat" class="rounded-xl border hairline bg-snow px-3 py-2 text-xs font-semibold text-navy shrink-0">
+                ${PACK_CATEGORIES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
+              </select>
+              <div class="flex items-center gap-2 flex-1 min-w-0">
+                <input
+                  id="new-pack-text"
+                  type="text"
+                  placeholder="輸入想補充攜帶的物品..."
+                  class="flex-1 min-w-0 rounded-xl border hairline bg-snow px-3 py-2 text-sm text-navy focus:outline-none"
+                />
+                <button type="submit" class="shrink-0 px-4 py-2 rounded-xl bg-navy text-white text-xs font-bold">
+                  新增
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- 自動換行分類膠囊（完全貼合手機螢幕不超出寬度） -->
+          <div class="flex items-center gap-1.5 flex-wrap pb-2 mb-2">
             ${['全部', ...PACK_CATEGORIES].map(cat => `
               <button
-                onclick="state.packFilterCat='${escapeHtml(cat)}'; renderApp();"
-                class="px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 border ${state.packFilterCat === cat ? 'bg-navy text-white border-navy' : 'bg-white text-mist-text hairline'}"
+                onclick="setPackFilterCat('${escapeHtml(cat)}')"
+                class="px-3 py-1.5 rounded-full text-xs font-semibold border ${state.packFilterCat === cat
+                  ? 'bg-navy text-white border-navy'
+                  : 'bg-white text-mist-text hairline'}"
               >
                 ${escapeHtml(cat)}
               </button>
@@ -3563,15 +3635,17 @@
           </div>
 
           <div class="flex items-center justify-between gap-2 mb-3">
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-2">
               ${[
                 { id: 'all', label: '全部顯示' },
-                { id: 'todo', label: '未準備' },
-                { id: 'done', label: '已打勾' }
+                { id: 'todo', label: '未完成' },
+                { id: 'done', label: '已完成' }
               ].map(st => `
                 <button
-                  onclick="state.packFilterStatus='${st.id}'; renderApp();"
-                  class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${state.packFilterStatus === st.id ? 'bg-ice-pale border-ice text-ice-dark' : 'bg-white hairline text-mist-text'}"
+                  onclick="setPackFilterStatus('${st.id}')"
+                  class="px-3 py-1 rounded-lg text-[11px] font-semibold border ${state.packFilterStatus === st.id
+                    ? 'bg-ice-pale text-ice-dark border-ice-light'
+                    : 'bg-white text-mist-text hairline'}"
                 >
                   ${st.label}
                 </button>
@@ -3583,19 +3657,19 @@
           <!-- 清單項目列表 -->
           <div class="space-y-2">
             ${filteredPack.length === 0 ? `
-              <div class="bg-white rounded-2xl p-6 text-center border hairline text-xs text-mist-text">目前篩選條件下沒有項目</div>
+              <div class="bg-white rounded-2xl p-8 text-center border hairline text-xs text-mist-text">目前篩選條件下沒有項目。</div>
             ` : filteredPack.map(item => `
               <div class="bg-white rounded-2xl p-3 shadow-card border hairline flex items-start justify-between gap-2.5">
-                <button onclick="togglePackItem('${item.id}')" class="flex items-start gap-2.5 text-left flex-1 min-w-0">
-                  <span class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center text-xs shrink-0 ${item.checked ? 'bg-ice border-ice text-white font-bold' : 'bg-snow hairline text-transparent'}">✓</span>
+                <button onclick="togglePackItem('${item.id}')" class="flex items-start gap-3 text-left flex-1 min-w-0">
+                  <span class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 text-xs ${item.checked ? 'bg-ice border-ice text-white' : 'border-mist-dark bg-snow'}">${item.checked ? '✓' : ''}</span>
                   <div class="min-w-0 flex-1">
-                    <span class="inline-block px-2 py-0.5 rounded bg-snow border hairline text-[10px] font-semibold text-mist-text mb-1">${escapeHtml(item.category)}</span>
                     <div class="text-xs leading-relaxed ${item.checked ? 'line-through text-mist-text' : 'text-navy font-medium'}">${escapeHtml(item.text)}</div>
+                    <span class="inline-block mt-1 text-[10px] px-2 py-0.5 rounded bg-snow border hairline text-mist-text">${escapeHtml(item.category)}</span>
                   </div>
                 </button>
                 <div class="flex items-center gap-1 shrink-0">
-                  <button onclick="openEditPackModal('${item.id}')" class="w-7 h-7 rounded-lg bg-snow border hairline text-mist-text text-xs flex items-center justify-center" title="編輯">✎</button>
-                  <button onclick="deletePackItem('${item.id}')" class="w-7 h-7 rounded-lg bg-snow border hairline text-rose-500 text-xs flex items-center justify-center" title="刪除">✕</button>
+                  <button onclick="openEditPackModal('${item.id}')" class="px-2 py-1 rounded-lg bg-snow border hairline text-[11px] text-mist-text">編輯</button>
+                  <button onclick="deletePackItem('${item.id}')" class="px-2 py-1 rounded-lg bg-snow border hairline text-[11px] text-rose-600">刪除</button>
                 </div>
               </div>
             `).join('')}
@@ -3668,12 +3742,11 @@
               </form>
             ` : ''}
 
-            <!-- 委託人篩選 -->
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
+            <div class="flex items-center gap-1.5 flex-wrap pt-1">
               ${buyers.map(b => `
                 <button
                   onclick="state.proxyFilterBuyer='${escapeHtml(b)}'; renderApp();"
-                  class="px-3 py-1 rounded-full text-[11px] font-bold shrink-0 border ${state.proxyFilterBuyer === b ? 'bg-navy text-white border-navy' : 'bg-snow text-mist-text hairline'}"
+                  class="px-3 py-1 rounded-full text-[11px] font-bold border ${state.proxyFilterBuyer === b ? 'bg-navy text-white border-navy' : 'bg-snow text-mist-text hairline'}"
                 >
                   ${b === 'ALL' ? '全部親友' : escapeHtml(b)}
                 </button>
@@ -3745,8 +3818,556 @@
     }
 
     /* ==========================================================================
-       8. 每日行程分頁與集合鬧鐘彈窗控制
+       9. 旅費記帳分頁（完整還原 index_08.html 每日消費儀表板、雙幣別獨立記帳、日期/分類/付款方式篩選與搜尋）
        ========================================================================== */
+    function renderLedgerView() {
+      const hasUndo = Boolean(state.expenseLastUndo && state.expenseUndoRemaining > 0);
+      const lastUndoLabel = hasUndo ? state.expenseLastUndo.label : '';
+
+      const daySlots = [
+        { key: '行前', label: '行前準備', sub: '保險/接送/採買' },
+        { key: 'D1', label: 'D1 · 12/02', sub: '札幌' },
+        { key: 'D2', label: 'D2 · 12/03', sub: '登別/函館' },
+        { key: 'D3', label: 'D3 · 12/04', sub: '函館/洞爺湖' },
+        { key: 'D4', label: 'D4 · 12/05', sub: '小樽/登別' },
+        { key: 'D5', label: 'D5 · 12/06', sub: '北廣島/返台' }
+      ];
+
+      const getExpDay = e => e.tourDay || e.day || 'D1';
+      const getExpName = e => e.name || e.title || '未命名項目';
+
+      const dailyStats = daySlots.map(slot => {
+        const list = state.expenses.filter(e => getExpDay(e) === slot.key);
+        const twdTotal = list.reduce((s, e) => s + Number(e.twd || 0), 0);
+        const jpyTotal = list.reduce((s, e) => s + Number(e.jpy || 0), 0);
+        return { ...slot, count: list.length, twdTotal, jpyTotal };
+      });
+      const maxDailyTwd = Math.max(1, ...dailyStats.map(d => d.twdTotal));
+      const allDaysTwdTotal = dailyStats.reduce((s, d) => s + d.twdTotal, 0);
+
+      const filteredExpenses = state.expenses.filter(exp => {
+        const expCur = exp.currency || (Number(exp.jpy) > 0 ? 'JPY' : 'TWD');
+        const expDay = getExpDay(exp);
+        const expName = getExpName(exp);
+        const matchCur = state.ledgerFilterCurrency === 'ALL' || expCur === state.ledgerFilterCurrency;
+        const matchDay = state.ledgerFilterDay === 'ALL' || expDay === state.ledgerFilterDay;
+        const matchDate = !state.ledgerFilterDate || exp.date === state.ledgerFilterDate;
+        const matchCat = state.ledgerFilterCat === 'ALL' || exp.category === state.ledgerFilterCat;
+        const matchPay = state.ledgerFilterPay === 'ALL' || exp.payment === state.ledgerFilterPay;
+        const q = state.ledgerSearch.trim().toLowerCase();
+        const matchQuery = !q || expName.toLowerCase().includes(q) || (exp.note && exp.note.toLowerCase().includes(q));
+        return matchCur && matchDay && matchDate && matchCat && matchPay && matchQuery;
+      });
+
+      const jpyRecords = filteredExpenses.filter(e => (e.currency || (Number(e.jpy) > 0 ? 'JPY' : 'TWD')) === 'JPY');
+      const twdRecords = filteredExpenses.filter(e => (e.currency || (Number(e.jpy) > 0 ? 'JPY' : 'TWD')) === 'TWD');
+
+      const filteredJpySum = jpyRecords.reduce((s, e) => s + Number(e.jpy || 0), 0);
+      const filteredJpyToTwdSum = jpyRecords.reduce((s, e) => s + Number(e.twd || 0), 0);
+      const filteredDirectTwdSum = twdRecords.reduce((s, e) => s + Number(e.twd || 0), 0);
+      const filteredTotalTwd = filteredJpyToTwdSum + filteredDirectTwdSum;
+
+      const byPayment = {};
+      filteredExpenses.forEach(e => {
+        byPayment[e.payment] = (byPayment[e.payment] || 0) + Number(e.twd || 0);
+      });
+
+      const editTarget = state.editingExpenseId
+        ? state.expenses.find(e => e.id === state.editingExpenseId)
+        : null;
+
+      const formCur = editTarget
+        ? (editTarget.currency || (Number(editTarget.jpy) > 0 ? 'JPY' : 'TWD'))
+        : state.expenseFormCurrency;
+
+      const initFormJpy = editTarget ? editTarget.jpy : '';
+      const initFormRate = editTarget ? editTarget.rate : state.defaultRate;
+      const initFormTwd = editTarget ? editTarget.twd : 0;
+
+      return `
+        <section class="rounded-3xl bg-navy text-white p-4 shadow-card mb-4">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div>
+              <div class="text-[10px] font-semibold tracking-[0.2em] text-ice-light uppercase">OFFLINE EXPENSE LEDGER</div>
+              <h1 class="font-serif text-lg font-bold">北海道旅費離線記帳</h1>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${hasUndo ? `
+                <button
+                  id="exp-inline-undo-btn"
+                  onclick="undoLastExpenseAction()"
+                  class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-ice text-white border border-ice-mid"
+                >
+                  ↩ 還原 (${state.expenseUndoRemaining}s)
+                </button>
+              ` : ''}
+              <button onclick="copyExpensesSummary()" class="px-2.5 py-1.5 rounded-xl bg-white/10 text-[11px] font-semibold border border-white/15">
+                複製明細
+              </button>
+            </div>
+          </div>
+
+          ${hasUndo ? `
+            <div class="mb-2.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 flex items-center justify-between gap-2 text-[11px]">
+              <span class="text-slate-200 truncate">上一步：<strong class="text-white">${escapeHtml(lastUndoLabel)}</strong></span>
+              <span id="exp-inline-undo-sec" class="shrink-0 font-bold text-ice-mid">${state.expenseUndoRemaining}s 後鎖定</span>
+            </div>
+          ` : ''}
+
+          <div class="pt-2.5 pb-3 border-t border-white/10">
+            <div class="text-[10px] text-ice-light">篩選範圍總花費折合台幣（日圓換算 + 台幣直記）</div>
+            <div class="font-serif text-2xl font-bold text-white mt-0.5">NT$ ${filteredTotalTwd.toLocaleString()}</div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 py-2.5 mb-2.5 border-y border-white/10">
+            <div class="bg-white/5 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-300">🇯🇵 日圓消費合計</div>
+              <div class="font-serif text-sm font-bold text-white mt-0.5">¥${filteredJpySum.toLocaleString()}</div>
+              <div class="text-[10px] text-ice-mid mt-0.5">≈ NT$${filteredJpyToTwdSum.toLocaleString()}</div>
+            </div>
+            <div class="bg-white/5 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-300">🇹🇼 台幣直記合計</div>
+              <div class="font-serif text-sm font-bold text-ice-mid mt-0.5">NT$${filteredDirectTwdSum.toLocaleString()}</div>
+              <div class="text-[10px] text-slate-300 mt-0.5">共 ${twdRecords.length} 筆台幣紀錄</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5 text-[10px] text-slate-300">
+            ${PAYMENT_METHODS.map(pm => `
+              <div class="flex items-center justify-between bg-white/5 rounded-lg px-2.5 py-1">
+                <span class="truncate pr-1">${pm}</span>
+                <span class="font-semibold text-white">NT$${(byPayment[pm] || 0).toLocaleString()}</span>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <section class="bg-white rounded-2xl p-4 shadow-card border hairline mb-4">
+          <div class="flex items-center justify-between gap-2 ${state.ledgerDashboardMinimized ? '' : 'mb-1'}">
+            <div class="min-w-0">
+              <div class="text-[10px] font-semibold tracking-[0.18em] text-mist-text uppercase">DAILY SPENDING DASHBOARD</div>
+              <h2 class="font-serif text-base font-bold text-navy">每日消費儀表板</h2>
+              ${state.ledgerDashboardMinimized ? `
+                <div class="text-[11px] text-mist-text mt-0.5">全趟累積：<strong class="text-ice-dark">NT$${allDaysTwdTotal.toLocaleString()}</strong>（已收合）</div>
+              ` : ''}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${!state.ledgerDashboardMinimized ? `
+                <div class="text-right">
+                  <div class="text-[10px] text-mist-text">全趟累積</div>
+                  <div class="text-xs font-bold text-ice-dark">NT$${allDaysTwdTotal.toLocaleString()}</div>
+                </div>
+              ` : ''}
+              <button
+                type="button"
+                onclick="toggleLedgerDashboardMinimized()"
+                class="px-2.5 py-1.5 rounded-full bg-snow border hairline text-[11px] font-bold text-navy inline-flex items-center gap-1"
+              >
+                <span>${state.ledgerDashboardMinimized ? '展開 ▼' : '縮小 ▲'}</span>
+              </button>
+            </div>
+          </div>
+          ${state.ledgerDashboardMinimized ? '' : `
+            <p class="text-[11px] text-mist-text mb-3">點擊任一天數列，可立即篩選該日消費明細（再次點擊取消篩選）。</p>
+
+            <div class="space-y-2">
+              ${dailyStats.map(ds => {
+                const barPct = ds.twdTotal > 0 ? Math.max(6, Math.round((ds.twdTotal / maxDailyTwd) * 100)) : 0;
+                const isSelected = state.ledgerFilterDay === ds.key;
+                return `
+                  <button
+                    onclick="toggleLedgerDayFromDashboard('${ds.key}')"
+                    class="w-full text-left rounded-xl p-2.5 border ${isSelected
+                      ? 'bg-ice-pale/70 border-ice'
+                      : 'bg-snow hairline'}"
+                  >
+                    <div class="flex items-center justify-between gap-2 text-xs mb-1.5">
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="px-2 py-0.5 rounded bg-navy text-white text-[10px] font-bold shrink-0">${ds.label}</span>
+                        <span class="text-[11px] text-mist-text truncate">${ds.sub}（${ds.count}筆）</span>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <span class="font-bold text-navy">NT$${ds.twdTotal.toLocaleString()}</span>
+                        ${ds.jpyTotal > 0 ? `<span class="text-[10px] text-mist-text ml-1">/ ¥${ds.jpyTotal.toLocaleString()}</span>` : ''}
+                      </div>
+                    </div>
+                    <div class="w-full h-1.5 bg-white rounded-full overflow-hidden border hairline">
+                      <div class="h-full ${isSelected ? 'bg-ice' : 'bg-navy'} rounded-full" style="width: ${barPct}%"></div>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </section>
+
+        ${!state.showLedgerForm ? `
+          <div class="grid grid-cols-2 gap-2.5 mb-4">
+            <button onclick="openNewExpenseForm('JPY')" class="py-3 px-3 rounded-2xl bg-navy text-white text-xs font-bold shadow-card flex items-center justify-center gap-1.5">
+              <span>🇯🇵 記一筆日圓 (¥)</span>
+            </button>
+            <button onclick="openNewExpenseForm('TWD')" class="py-3 px-3 rounded-2xl bg-ice text-white text-xs font-bold shadow-card flex items-center justify-center gap-1.5">
+              <span>🇹🇼 記一筆台幣 (NT$)</span>
+            </button>
+          </div>
+        ` : ''}
+
+        ${state.showLedgerForm ? `
+          <form onsubmit="handleSaveExpense(event)" class="bg-white rounded-2xl p-4 shadow-card border border-ice-light mb-4 space-y-3">
+            <div class="flex items-center justify-between border-b hairline pb-2">
+              <h2 class="font-serif text-base font-bold text-navy">${editTarget ? '編輯消費紀錄' : '新增消費紀錄'}</h2>
+              <button type="button" onclick="cancelExpenseForm()" class="text-xs font-semibold text-mist-text">取消 ✕</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-snow border hairline">
+              <button
+                type="button"
+                onclick="switchExpenseFormCurrency('JPY')"
+                class="py-2 rounded-lg text-xs font-bold ${formCur === 'JPY' ? 'bg-navy text-white' : 'text-mist-text'}"
+              >
+                🇯🇵 日圓消費 (JPY)
+              </button>
+              <button
+                type="button"
+                onclick="switchExpenseFormCurrency('TWD')"
+                class="py-2 rounded-lg text-xs font-bold ${formCur === 'TWD' ? 'bg-ice text-white' : 'text-mist-text'}"
+              >
+                🇹🇼 台幣直記 (TWD)
+              </button>
+            </div>
+
+            <div class="space-y-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-mist-text mb-1">1. 消費日期</label>
+                <input id="exp-date" type="date" required value="${editTarget ? editTarget.date : '2026-12-02'}" class="w-full min-w-0 rounded-xl border hairline bg-snow px-3 py-2 text-sm text-navy font-semibold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-mist-text mb-1">2. 旅遊日 (D1～D5)</label>
+                <select id="exp-day" class="w-full min-w-0 rounded-xl border hairline bg-snow px-3 py-2 text-sm text-navy font-semibold">
+                  ${['行前', 'D1', 'D2', 'D3', 'D4', 'D5'].map(d => `<option value="${d}" ${(editTarget ? getExpDay(editTarget) : (formCur === 'TWD' ? '行前' : 'D1')) === d ? 'selected' : ''}>${d}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-mist-text mb-1">3. 消費名稱</label>
+              <input id="exp-name" type="text" required placeholder="${formCur === 'TWD' ? '例：領隊司機小費、旅遊保險、機場接送' : '例：幸運小丑漢堡、LeTAO雙層起司蛋糕'}" value="${editTarget ? escapeHtml(getExpName(editTarget)) : ''}" class="w-full rounded-xl border hairline bg-snow px-3 py-2 text-sm text-navy" />
+            </div>
+
+            <div class="space-y-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-mist-text mb-1">4. 消費分類</label>
+                <select id="exp-cat" class="w-full min-w-0 rounded-xl border hairline bg-snow px-3 py-2 text-sm text-navy">
+                  ${EXPENSE_CATEGORIES.map(c => `<option value="${c}" ${(editTarget ? editTarget.category : (formCur === 'TWD' ? '行前/保險/網卡' : '餐飲美食')) === c ? 'selected' : ''}>${c}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-mist-text mb-1">6. 使用付款方式</label>
+                <select id="exp-pay" class="w-full min-w-0 rounded-xl border hairline bg-snow px-3 py-2 text-sm text-navy">
+                  ${PAYMENT_METHODS.map(p => `<option value="${p}" ${(editTarget ? editTarget.payment : (formCur === 'TWD' ? '台幣現金' : '日幣現金')) === p ? 'selected' : ''}>${p}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            ${formCur === 'JPY' ? `
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[11px] font-semibold text-mist-text mb-1">5. 日圓金額 (¥)</label>
+                  <input id="exp-jpy" type="number" inputmode="decimal" required placeholder="0" value="${initFormJpy}" oninput="recalcExpenseFormTwd()" class="w-full rounded-xl border hairline bg-snow px-3 py-2 text-sm font-bold text-navy" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-mist-text mb-1">7. 當筆匯率</label>
+                  <input id="exp-rate" type="number" step="0.0001" required value="${initFormRate}" oninput="recalcExpenseFormTwd()" class="w-full rounded-xl border hairline bg-snow px-3 py-2 text-sm font-bold text-navy" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-ice-dark mb-1">8. 換算台幣</label>
+                  <input id="exp-twd" type="number" readonly value="${initFormTwd}" class="w-full rounded-xl border border-ice-light bg-ice-pale/60 px-3 py-2 text-sm font-bold text-ice-dark" />
+                </div>
+              </div>
+            ` : `
+              <div>
+                <label class="block text-[11px] font-semibold text-ice-dark mb-1">5. 台幣直接金額 (NT$)</label>
+                <input id="exp-direct-twd" type="number" inputmode="decimal" required placeholder="輸入台幣金額，例如 1500" value="${editTarget ? editTarget.twd : ''}" class="w-full rounded-xl border border-ice-light bg-ice-pale/50 px-3 py-2.5 text-base font-bold text-ice-dark" />
+              </div>
+            `}
+
+            <div>
+              <label class="block text-[11px] font-semibold text-mist-text mb-1">9. 備註</label>
+              <input id="exp-note" type="text" placeholder="選填：幫親友代買、退稅單號等" value="${editTarget ? escapeHtml(editTarget.note || '') : ''}" class="w-full rounded-xl border hairline bg-snow px-3 py-2 text-sm text-navy" />
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-navy text-white text-xs font-bold">
+              ${editTarget ? '儲存修改紀錄' : '儲存這筆消費'}
+            </button>
+          </form>
+        ` : ''}
+
+        <section class="bg-white rounded-2xl p-3.5 shadow-card border hairline mb-3 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <input
+              type="text"
+              value="${escapeHtml(state.ledgerSearch)}"
+              oninput="setLedgerSearch(this.value)"
+              placeholder="搜尋消費名稱或備註..."
+              class="w-full rounded-xl border hairline bg-snow px-3 py-2 text-sm text-navy focus:outline-none"
+            />
+            ${(state.ledgerFilterCurrency !== 'ALL' || state.ledgerFilterDay !== 'ALL' || state.ledgerFilterDate || state.ledgerFilterCat !== 'ALL' || state.ledgerFilterPay !== 'ALL' || state.ledgerSearch) ? `
+              <button onclick="resetLedgerFilters()" class="shrink-0 px-3 py-2 rounded-xl bg-snow border hairline text-xs font-semibold text-mist-text">清除</button>
+            ` : ''}
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5">
+            ${[
+              { k: 'ALL', label: '全部幣別' },
+              { k: 'JPY', label: '🇯🇵 僅日圓' },
+              { k: 'TWD', label: '🇹🇼 僅台幣' }
+            ].map(c => `
+              <button
+                onclick="setLedgerFilter('ledgerFilterCurrency', '${c.k}')"
+                class="py-1.5 rounded-lg text-[11px] font-semibold border ${state.ledgerFilterCurrency === c.k
+                  ? 'bg-navy text-white border-navy'
+                  : 'bg-snow text-mist-text hairline'}"
+              >
+                ${c.label}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="space-y-2">
+            <select onchange="setLedgerFilter('ledgerFilterDay', this.value)" class="w-full min-w-0 rounded-xl border hairline bg-snow px-2.5 py-2 text-xs text-navy">
+              <option value="ALL" ${state.ledgerFilterDay === 'ALL' ? 'selected' : ''}>全部旅遊日 (D1–D5)</option>
+              ${['行前', 'D1', 'D2', 'D3', 'D4', 'D5'].map(d => `<option value="${d}" ${state.ledgerFilterDay === d ? 'selected' : ''}>${d}</option>`).join('')}
+            </select>
+            <input type="date" value="${state.ledgerFilterDate}" onchange="setLedgerFilter('ledgerFilterDate', this.value)" class="w-full min-w-0 rounded-xl border hairline bg-snow px-2.5 py-2 text-xs text-navy" />
+          </div>
+
+          <div class="space-y-2">
+            <select onchange="setLedgerFilter('ledgerFilterCat', this.value)" class="w-full min-w-0 rounded-xl border hairline bg-snow px-2.5 py-2 text-xs text-navy">
+              <option value="ALL" ${state.ledgerFilterCat === 'ALL' ? 'selected' : ''}>全部分類</option>
+              ${EXPENSE_CATEGORIES.map(c => `<option value="${c}" ${state.ledgerFilterCat === c ? 'selected' : ''}>${c}</option>`).join('')}
+            </select>
+            <select onchange="setLedgerFilter('ledgerFilterPay', this.value)" class="w-full min-w-0 rounded-xl border hairline bg-snow px-2.5 py-2 text-xs text-navy">
+              <option value="ALL" ${state.ledgerFilterPay === 'ALL' ? 'selected' : ''}>全部付款方式</option>
+              ${PAYMENT_METHODS.map(p => `<option value="${p}" ${state.ledgerFilterPay === p ? 'selected' : ''}>${p}</option>`).join('')}
+            </select>
+          </div>
+        </section>
+
+        <section class="space-y-2.5">
+          ${filteredExpenses.length === 0 ? `
+            <div class="bg-white rounded-2xl p-8 text-center border hairline text-xs text-mist-text">
+              目前沒有符合條件的消費紀錄。
+            </div>
+          ` : filteredExpenses.map(exp => {
+            const isTwdDirect = (exp.currency || (Number(exp.jpy) > 0 ? 'JPY' : 'TWD')) === 'TWD';
+            const expDay = getExpDay(exp);
+            const expName = getExpName(exp);
+            return `
+              <div class="bg-white rounded-2xl p-3.5 shadow-card border hairline">
+                <div class="flex items-start justify-between gap-2 mb-1.5">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                      <span class="px-2 py-0.5 rounded bg-navy text-white text-[10px] font-bold">${escapeHtml(expDay)}</span>
+                      <span class="text-[11px] text-mist-text">${escapeHtml(exp.date || '')}</span>
+                      <span class="px-2 py-0.5 rounded bg-snow border hairline text-[10px] text-mist-text">${escapeHtml(exp.category)}</span>
+                      <span class="px-2 py-0.5 rounded ${isTwdDirect ? 'bg-ice-pale text-ice-dark' : 'bg-snow border hairline text-mist-text'} text-[10px] font-semibold">
+                        ${isTwdDirect ? '🇹🇼 台幣直記' : '🇯🇵 日圓'}
+                      </span>
+                    </div>
+                    <h3 class="text-sm font-bold text-navy">${escapeHtml(expName)}</h3>
+                  </div>
+                  <div class="text-right shrink-0">
+                    ${isTwdDirect ? `
+                      <div class="font-serif text-base font-bold text-ice-dark">NT$${Number(exp.twd).toLocaleString()}</div>
+                      <div class="text-[10px] text-mist-text">台幣直接計入</div>
+                    ` : `
+                      <div class="font-serif text-base font-bold text-navy">¥${Number(exp.jpy).toLocaleString()}</div>
+                      <div class="text-[11px] font-semibold text-ice-dark">≈ NT$${Number(exp.twd).toLocaleString()}</div>
+                    `}
+                  </div>
+                </div>
+
+                ${exp.note ? `<p class="text-[11px] text-mist-text bg-snow rounded-lg px-2.5 py-1.5 mb-2">備註：${escapeHtml(exp.note)}</p>` : ''}
+
+                <div class="pt-2 border-t hairline flex items-center justify-between text-[11px] text-mist-text">
+                  <span>${escapeHtml(exp.payment)}${isTwdDirect ? '' : `・匯率 ${exp.rate}`}</span>
+                  <div class="flex items-center gap-2">
+                    <button onclick="startEditExpense('${exp.id}')" class="font-semibold text-navy">編輯</button>
+                    <button onclick="confirmDeleteExpense('${exp.id}')" class="font-semibold text-rose-600">刪除</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </section>
+      `;
+    }
+
+    function openNewExpenseForm(currency = 'JPY') {
+      state.editingExpenseId = null;
+      state.expenseFormCurrency = currency;
+      state.showLedgerForm = true;
+      renderApp();
+    }
+
+    function switchExpenseFormCurrency(currency) {
+      state.expenseFormCurrency = currency;
+      renderApp();
+    }
+
+    function cancelExpenseForm() {
+      state.editingExpenseId = null;
+      state.showLedgerForm = false;
+      renderApp();
+    }
+
+    function recalcExpenseFormTwd() {
+      const jpy = parseFloat(document.getElementById('exp-jpy')?.value) || 0;
+      const rate = parseFloat(document.getElementById('exp-rate')?.value) || state.defaultRate;
+      const twdEl = document.getElementById('exp-twd');
+      if (twdEl) twdEl.value = Math.round(jpy * rate);
+    }
+
+    function handleSaveExpense(e) {
+      e.preventDefault();
+      const date = document.getElementById('exp-date').value;
+      const tourDay = document.getElementById('exp-day').value;
+      const name = document.getElementById('exp-name').value.trim();
+      const category = document.getElementById('exp-cat').value;
+      const payment = document.getElementById('exp-pay').value;
+      const note = document.getElementById('exp-note').value.trim();
+      if (!name) return;
+
+      const currency = state.expenseFormCurrency;
+      let jpy = 0;
+      let rate = 1;
+      let twd = 0;
+
+      if (currency === 'TWD') {
+        twd = Math.round(parseFloat(document.getElementById('exp-direct-twd')?.value) || 0);
+        if (twd <= 0) return;
+      } else {
+        jpy = Math.round(parseFloat(document.getElementById('exp-jpy')?.value) || 0);
+        rate = parseFloat(document.getElementById('exp-rate')?.value) || state.defaultRate;
+        if (jpy <= 0) return;
+        twd = Math.round(jpy * rate);
+      }
+
+      if (state.editingExpenseId) {
+        const idx = state.expenses.findIndex(item => item.id === state.editingExpenseId);
+        if (idx > -1) {
+          const snapshotBefore = JSON.parse(JSON.stringify(state.expenses));
+          const oldItem = state.expenses[idx];
+          const oldName = oldItem.name || oldItem.title || '項目';
+          state.expenses[idx] = { id: state.editingExpenseId, date, tourDay, day: tourDay, name, title: name, category, currency, jpy, payment, rate, twd, note };
+          saveExpenses();
+          state.editingExpenseId = null;
+          state.showLedgerForm = false;
+          setExpenseSingleUndo(`編輯「${oldName.slice(0, 12)}」`, snapshotBefore);
+          renderApp();
+          return;
+        }
+      } else {
+        state.expenses.unshift({
+          id: 'exp_' + Date.now(),
+          date,
+          tourDay,
+          day: tourDay,
+          name,
+          title: name,
+          category,
+          currency,
+          jpy,
+          payment,
+          rate,
+          twd,
+          note
+        });
+        showToast(currency === 'TWD' ? '已新增台幣消費紀錄' : '已新增日圓消費紀錄');
+      }
+
+      saveExpenses();
+      state.editingExpenseId = null;
+      state.showLedgerForm = false;
+      renderApp();
+    }
+
+    function startEditExpense(id) {
+      const target = state.expenses.find(e => e.id === id);
+      state.editingExpenseId = id;
+      state.expenseFormCurrency = target ? (target.currency || (Number(target.jpy) > 0 ? 'JPY' : 'TWD')) : 'JPY';
+      state.showLedgerForm = true;
+      renderApp();
+      window.scrollTo(0, 120);
+    }
+
+    function confirmDeleteExpense(id) {
+      const target = state.expenses.find(e => e.id === id);
+      if (!target) return;
+      const tName = target.name || target.title || '項目';
+      const isTwd = (target.currency || (Number(target.jpy) > 0 ? 'JPY' : 'TWD')) === 'TWD';
+      const amtText = isTwd ? `NT$${target.twd.toLocaleString()}` : `¥${target.jpy.toLocaleString()}`;
+      openConfirmModal(
+        '刪除這筆消費紀錄？',
+        `確定要刪除「${tName}」（${amtText}）嗎？刪除後 10 秒內可按「還原」復原，10 秒後將自動寫入鎖定。`,
+        () => {
+          const snapshotBefore = JSON.parse(JSON.stringify(state.expenses));
+          state.expenses = state.expenses.filter(e => e.id !== id);
+          saveExpenses();
+          setExpenseSingleUndo(`刪除「${tName.slice(0, 12)}」`, snapshotBefore);
+          renderApp();
+        }
+      );
+    }
+
+    function toggleLedgerDayFromDashboard(dayKey) {
+      state.ledgerFilterDay = state.ledgerFilterDay === dayKey ? 'ALL' : dayKey;
+      renderApp();
+    }
+
+    function toggleLedgerDashboardMinimized() {
+      state.ledgerDashboardMinimized = !state.ledgerDashboardMinimized;
+      renderApp();
+    }
+
+    function setLedgerFilter(key, val) {
+      state[key] = val;
+      renderApp();
+    }
+
+    function setLedgerSearch(val) {
+      state.ledgerSearch = val;
+      renderApp();
+    }
+
+    function resetLedgerFilters() {
+      state.ledgerFilterCurrency = 'ALL';
+      state.ledgerFilterDay = 'ALL';
+      state.ledgerFilterDate = '';
+      state.ledgerFilterCat = 'ALL';
+      state.ledgerFilterPay = 'ALL';
+      state.ledgerSearch = '';
+      renderApp();
+    }
+
+    function copyExpensesSummary() {
+      const totalTwd = state.expenses.reduce((s, e) => s + Number(e.twd || 0), 0);
+      const totalJpy = state.expenses.reduce((s, e) => s + Number(e.jpy || 0), 0);
+      const lines = [
+        '【YUKI JOURNAL 北海道旅費明細】',
+        ...state.expenses.map(e => {
+          const eDay = e.tourDay || e.day || 'D1';
+          const eName = e.name || e.title || '項目';
+          const isTwd = (e.currency || (Number(e.jpy) > 0 ? 'JPY' : 'TWD')) === 'TWD';
+          return isTwd
+            ? `• [${eDay}] ${eName}：NT$${e.twd.toLocaleString()}（台幣直記・${e.payment}）`
+            : `• [${eDay}] ${eName}：¥${e.jpy.toLocaleString()} (≈NT$${e.twd.toLocaleString()}) - ${e.payment}`;
+        }),
+        `總計：NT$${totalTwd.toLocaleString()}（其中日圓消費 ¥${totalJpy.toLocaleString()}）`
+      ].join('\n');
+      copyTextFallback(lines, '已複製旅費明細至剪貼簿');
+    }
+
     function openSpotTimerModal(dayNum, spotIdx, spotName) {
       const key = `d${dayNum}_s${spotIdx}`;
       state.editingTimerKey = key;
@@ -3892,8 +4513,17 @@
                 <div class="p-4">
                   <h2 class="font-serif text-base font-bold text-navy mb-1.5">${escapeHtml(spot.name)}</h2>
                   <p class="text-xs text-navy-soft leading-relaxed mb-2.5">${escapeHtml(spot.desc)}</p>
-                  <div class="rounded-2xl bg-snow border hairline p-2.5 text-[11px] text-mist-text mb-3">
-                    📸 <strong class="text-navy">建議取景：</strong>${escapeHtml(spot.photoSpot)}
+                  <div class="rounded-2xl bg-snow border hairline p-2.5 text-[11px] text-navy-soft flex items-center gap-3 mb-3">
+                    <div class="w-11 h-11 rounded-xl bg-ice-pale border border-ice-light text-ice-dark flex items-center justify-center shrink-0">
+                      <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                        <circle cx="12" cy="13" r="4"/>
+                      </svg>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <div class="text-[11px] font-bold text-ice-dark tracking-wide mb-0.5">建議拍照取景</div>
+                      <div class="leading-relaxed">${escapeHtml(spot.photoSpot)}</div>
+                    </div>
                   </div>
 
                   ${timerCfg && timerCfg.gatherTime ? `
@@ -3983,259 +4613,6 @@
             📮 製作 DAY 0${dayObj.day} 雪國紀念明信片
           </button>
         </section>
-      `;
-    }
-
-    /* ==========================================================================
-       9. 旅費記帳分頁（日圓 / 台幣雙幣別離線記帳）
-       ========================================================================== */
-    function toggleLedgerForm(open = null, editId = null) {
-      if (open === null) state.showLedgerForm = !state.showLedgerForm;
-      else state.showLedgerForm = open;
-      state.editingExpenseId = editId;
-      if (editId) {
-        const target = state.expenses.find(e => e.id === editId);
-        state.expenseFormCurrency = target ? (target.currency || 'JPY') : 'JPY';
-      } else {
-        state.expenseFormCurrency = 'JPY';
-      }
-      renderApp();
-    }
-
-    function setExpenseFormCurrency(curr) {
-      state.expenseFormCurrency = curr;
-      renderApp();
-    }
-
-    function saveExpenseForm(e) {
-      e.preventDefault();
-      const title = (document.getElementById('exp-title')?.value || '').trim();
-      const category = document.getElementById('exp-cat')?.value || EXPENSE_CATEGORIES[0];
-      const payment = document.getElementById('exp-pay')?.value || PAYMENT_METHODS[0];
-      const day = document.getElementById('exp-day')?.value || 'D1';
-      const rawAmount = parseFloat(document.getElementById('exp-amount')?.value);
-      const note = (document.getElementById('exp-note')?.value || '').trim();
-
-      if (!title || isNaN(rawAmount) || rawAmount <= 0) {
-        showToast('請輸入項目名稱與正確金額');
-        return;
-      }
-
-      const isJpy = state.expenseFormCurrency === 'JPY';
-      const jpy = isJpy ? Math.round(rawAmount) : 0;
-      const twd = isJpy ? Math.round(rawAmount * state.defaultRate) : Math.round(rawAmount);
-      const snapshot = JSON.parse(JSON.stringify(state.expenses));
-
-      if (state.editingExpenseId) {
-        const item = state.expenses.find(x => x.id === state.editingExpenseId);
-        if (item) {
-          item.title = title;
-          item.category = category;
-          item.payment = payment;
-          item.day = day;
-          item.currency = state.expenseFormCurrency;
-          item.jpy = jpy;
-          item.twd = twd;
-          item.rate = state.defaultRate;
-          item.note = note;
-        }
-        setExpenseSingleUndo(`已修改：${title}`, snapshot);
-        showToast('已更新記帳紀錄');
-      } else {
-        state.expenses.unshift({
-          id: 'exp_' + Date.now(),
-          title,
-          category,
-          payment,
-          day,
-          date: new Date().toISOString().slice(0, 10),
-          currency: state.expenseFormCurrency,
-          jpy,
-          twd,
-          rate: state.defaultRate,
-          note
-        });
-        setExpenseSingleUndo(`已新增：${title}`, snapshot);
-        showToast(`已記帳：NT$${twd.toLocaleString()}`);
-      }
-
-      state.showLedgerForm = false;
-      state.editingExpenseId = null;
-      saveExpenses();
-      renderApp();
-    }
-
-    function deleteExpenseItem(id) {
-      const item = state.expenses.find(x => x.id === id);
-      if (!item) return;
-      openConfirmModal('刪除記帳紀錄', `確定要刪除「${item.title}（NT$${Number(item.twd).toLocaleString()}）」嗎？`, () => {
-        const snapshot = JSON.parse(JSON.stringify(state.expenses));
-        state.expenses = state.expenses.filter(x => x.id !== id);
-        saveExpenses();
-        setExpenseSingleUndo(`已刪除：${item.title}`, snapshot);
-        renderApp();
-        showToast('已刪除記帳紀錄');
-      });
-    }
-
-    function copyExpenseSummary() {
-      if (state.expenses.length === 0) {
-        showToast('目前尚無記帳紀錄可複製');
-        return;
-      }
-      const totalTwd = state.expenses.reduce((s, e) => s + Number(e.twd || 0), 0);
-      const totalJpy = state.expenses.reduce((s, e) => s + Number(e.jpy || 0), 0);
-      const lines = state.expenses.map((e, i) => {
-        const amtPart = e.currency === 'JPY' ? `¥${Number(e.jpy).toLocaleString()} (NT$${Number(e.twd).toLocaleString()})` : `NT$${Number(e.twd).toLocaleString()}`;
-        return `${i + 1}. [${e.day}] ${e.title}｜${amtPart}｜${e.payment}`;
-      });
-      const text = [
-        `❄️ 北海道五日旅費記帳明細`,
-        ...lines,
-        `——————————————`,
-        `日圓消費累計：¥${totalJpy.toLocaleString()}`,
-        `折合台幣總計：NT$${totalTwd.toLocaleString()}`
-      ].join('\n');
-      copyTextFallback(text, '📋 已複製全部旅費明細');
-    }
-
-    function renderLedgerView() {
-      const totalTwd = state.expenses.reduce((s, e) => s + Number(e.twd || 0), 0);
-      const totalJpy = state.expenses.reduce((s, e) => s + Number(e.jpy || 0), 0);
-      const editTarget = state.editingExpenseId ? state.expenses.find(e => e.id === state.editingExpenseId) : null;
-
-      const filtered = state.expenses.filter(e => {
-        if (state.ledgerFilterDay !== 'ALL' && e.day !== state.ledgerFilterDay) return false;
-        if (state.ledgerFilterCat !== 'ALL' && e.category !== state.ledgerFilterCat) return false;
-        if (state.ledgerSearch && !e.title.toLowerCase().includes(state.ledgerSearch.toLowerCase())) return false;
-        return true;
-      });
-
-      return `
-        <!-- 總覽儀表板 -->
-        <section class="bg-navy text-white rounded-3xl p-5 shadow-card mb-4">
-          <div class="flex items-start justify-between gap-2 mb-3">
-            <div>
-              <div class="text-[10px] font-semibold tracking-[0.2em] text-ice-light uppercase">TRAVEL EXPENSE LEDGER</div>
-              <h1 class="font-serif text-lg font-bold mt-0.5">北海道旅費記帳本</h1>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button onclick="copyExpenseSummary()" class="px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-[11px] font-semibold text-white">
-                📋 複製明細
-              </button>
-              <button onclick="toggleLedgerForm()" class="px-3 py-1.5 rounded-xl bg-ice text-white text-xs font-bold">
-                ${state.showLedgerForm ? '收起' : '+ 記一筆'}
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="rounded-2xl bg-white/10 border border-white/15 p-3">
-              <div class="text-[10px] text-ice-light">折合台幣總支出</div>
-              <div class="font-serif text-xl font-bold mt-0.5">NT$${totalTwd.toLocaleString()}</div>
-            </div>
-            <div class="rounded-2xl bg-white/10 border border-white/15 p-3">
-              <div class="text-[10px] text-ice-light">日圓消費累計 (匯率 ${state.defaultRate})</div>
-              <div class="font-serif text-xl font-bold mt-0.5">¥${totalJpy.toLocaleString()}</div>
-            </div>
-          </div>
-        </section>
-
-        ${state.showLedgerForm ? `
-          <form onsubmit="saveExpenseForm(event)" class="bg-white rounded-3xl p-4 shadow-card border hairline mb-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <h2 class="font-serif text-sm font-bold text-navy">${state.editingExpenseId ? '編輯記帳項目' : '新增一筆旅費支出'}</h2>
-              <div class="grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-snow border hairline">
-                <button type="button" onclick="setExpenseFormCurrency('JPY')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${state.expenseFormCurrency === 'JPY' ? 'bg-navy text-white' : 'text-mist-text'}">日圓 JPY</button>
-                <button type="button" onclick="setExpenseFormCurrency('TWD')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${state.expenseFormCurrency === 'TWD' ? 'bg-navy text-white' : 'text-mist-text'}">台幣 TWD</button>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2">
-              <div>
-                <label class="block text-[11px] font-bold text-navy mb-1">天數</label>
-                <select id="exp-day" class="w-full rounded-xl border hairline bg-snow px-2.5 py-2 text-xs text-navy">
-                  ${['行前', 'D1', 'D2', 'D3', 'D4', 'D5'].map(d => `<option value="${d}" ${(editTarget?.day || 'D1') === d ? 'selected' : ''}>${d}</option>`).join('')}
-                </select>
-              </div>
-              <div class="col-span-2">
-                <label class="block text-[11px] font-bold text-navy mb-1">金額 (${state.expenseFormCurrency === 'JPY' ? '¥ 日圓' : '$ 台幣'})</label>
-                <input id="exp-amount" type="number" inputmode="decimal" value="${editTarget ? (editTarget.currency === 'JPY' ? editTarget.jpy : editTarget.twd) : ''}" placeholder="輸入金額" class="w-full rounded-xl border hairline bg-snow px-3 py-2 text-xs font-bold text-navy" />
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-[11px] font-bold text-navy mb-1">消費項目名稱</label>
-              <input id="exp-title" type="text" value="${escapeHtml(editTarget?.title || '')}" placeholder="例：幸運小丑漢堡、藥妝店免稅、網卡" class="w-full rounded-xl border hairline bg-snow px-3 py-2 text-xs text-navy" />
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[11px] font-bold text-navy mb-1">消費分類</label>
-                <select id="exp-cat" class="w-full rounded-xl border hairline bg-snow px-2.5 py-2 text-xs text-navy">
-                  ${EXPENSE_CATEGORIES.map(c => `<option value="${escapeHtml(c)}" ${editTarget?.category === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
-                </select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-navy mb-1">付款方式</label>
-                <select id="exp-pay" class="w-full rounded-xl border hairline bg-snow px-2.5 py-2 text-xs text-navy">
-                  ${PAYMENT_METHODS.map(p => `<option value="${escapeHtml(p)}" ${editTarget?.payment === p ? 'selected' : ''}>${escapeHtml(p)}</option>`).join('')}
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-[11px] font-bold text-navy mb-1">備註（選填）</label>
-              <input id="exp-note" type="text" value="${escapeHtml(editTarget?.note || '')}" placeholder="備註說明..." class="w-full rounded-xl border hairline bg-snow px-3 py-2 text-xs text-navy" />
-            </div>
-
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-navy text-white text-xs font-bold">
-              ✓ 儲存記帳
-            </button>
-          </form>
-        ` : ''}
-
-        <!-- 篩選列 -->
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2.5">
-          ${['ALL', '行前', 'D1', 'D2', 'D3', 'D4', 'D5'].map(d => `
-            <button
-              onclick="state.ledgerFilterDay='${d}'; renderApp();"
-              class="px-3 py-1 rounded-full text-[11px] font-bold shrink-0 border ${state.ledgerFilterDay === d ? 'bg-navy text-white border-navy' : 'bg-white text-mist-text hairline'}"
-            >
-              ${d === 'ALL' ? '全部天數' : d}
-            </button>
-          `).join('')}
-        </div>
-
-        <!-- 記帳明細卡片 -->
-        <div class="space-y-2">
-          ${filtered.length === 0 ? `
-            <div class="bg-white rounded-3xl p-8 text-center border hairline">
-              <div class="text-2xl mb-1.5">¥</div>
-              <div class="text-xs font-bold text-navy">尚無記帳明細</div>
-              <div class="text-[11px] text-mist-text mt-1">點右上角「+ 記一筆」，支援日圓自動換算台幣與行前台幣直記</div>
-            </div>
-          ` : filtered.map(item => `
-            <div class="bg-white rounded-2xl p-3.5 shadow-card border hairline flex items-center justify-between gap-2.5">
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-1.5 mb-1">
-                  <span class="px-2 py-0.5 rounded bg-ice-pale text-ice-dark text-[10px] font-bold">${escapeHtml(item.day)}</span>
-                  <span class="px-2 py-0.5 rounded bg-snow border hairline text-[10px] font-semibold text-mist-text">${escapeHtml(item.category)}</span>
-                </div>
-                <div class="text-xs font-bold text-navy truncate">${escapeHtml(item.title)}</div>
-                <div class="text-[10px] text-mist-text mt-0.5">${escapeHtml(item.payment)}${item.note ? ` · ${escapeHtml(item.note)}` : ''}</div>
-              </div>
-              <div class="text-right shrink-0">
-                <div class="text-sm font-bold text-navy">NT$${Number(item.twd).toLocaleString()}</div>
-                ${item.currency === 'JPY' ? `<div class="text-[10px] text-ice-dark font-semibold">¥${Number(item.jpy).toLocaleString()}</div>` : '<div class="text-[10px] text-mist-text">台幣直記</div>'}
-                <div class="flex items-center justify-end gap-1.5 mt-1">
-                  <button onclick="toggleLedgerForm(true, '${item.id}')" class="text-[10px] text-mist-text underline">編輯</button>
-                  <button onclick="deleteExpenseItem('${item.id}')" class="text-[10px] text-rose-500 underline">刪除</button>
-                </div>
-              </div>
-            </div>
-          `).join('')}
-        </div>
       `;
     }
 
@@ -4505,6 +4882,7 @@
     function openPostcardStudio(frameOrDay = 'd1') {
       const modal = document.getElementById('postcard-studio-modal');
       if (!modal) return;
+      stopFirstSnowVideoLoop();
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       lockBodyScroll(true);
