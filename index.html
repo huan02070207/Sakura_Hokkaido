@@ -4561,15 +4561,17 @@
       });
 
       const cfg = POSTCARD_FRAMES.find(f => f.id === frameId) || POSTCARD_FRAMES[0];
+      postcardState.offsetX = 0;
+      postcardState.offsetY = 0;
       const img = new Image();
       img.onload = () => {
         postcardState.frameImg = img;
-        renderPostcardCanvas();
+        drawPostcardCanvas();
       };
       img.onerror = () => {
         postcardState.frameImg = null;
-        renderPostcardCanvas();
-        showToast(`找不到相框圖檔：${cfg.file}，請確認已上傳至同資料夾`);
+        drawPostcardCanvas();
+        showToast(`找不到相框圖檔「${cfg.file}」，請確認已放入同資料夾`);
       };
       img.src = cfg.file;
     }
@@ -4578,61 +4580,36 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const objUrl = URL.createObjectURL(file);
-      const rawImg = new Image();
-      rawImg.onload = () => {
-        try {
-          const maxSafeSide = 1600;
-          let targetW = rawImg.naturalWidth;
-          let targetH = rawImg.naturalHeight;
-          if (targetW > maxSafeSide || targetH > maxSafeSide) {
-            if (targetW >= targetH) {
-              targetH = Math.round((targetH * maxSafeSide) / targetW);
-              targetW = maxSafeSide;
-            } else {
-              targetW = Math.round((targetW * maxSafeSide) / targetH);
-              targetH = maxSafeSide;
-            }
-          }
-          const normCanvas = document.createElement('canvas');
-          normCanvas.width = targetW;
-          normCanvas.height = targetH;
-          const nCtx = normCanvas.getContext('2d');
-          if (nCtx) nCtx.drawImage(rawImg, 0, 0, targetW, targetH);
-
-          const safeImg = new Image();
-          safeImg.onload = () => {
-            postcardState.userImg = safeImg;
-            postcardState.zoom = 1;
-            postcardState.offsetX = 0;
-            postcardState.offsetY = 0;
-            const slider = document.getElementById('postcard-zoom-slider');
-            const zoomVal = document.getElementById('postcard-zoom-val');
-            const hintEl = document.getElementById('postcard-empty-hint');
-            if (slider) slider.value = '1';
-            if (zoomVal) zoomVal.textContent = '1.0x';
-            if (hintEl) hintEl.classList.add('hidden');
-            renderPostcardCanvas();
-            showToast('已載入照片，可用手指拖曳微調構圖');
-          };
-          safeImg.src = normCanvas.toDataURL('image/jpeg', 0.9);
-        } finally {
-          URL.revokeObjectURL(objUrl);
-          e.target.value = '';
-        }
-      };
-      rawImg.onerror = () => {
+      const img = new Image();
+      img.onload = () => {
         URL.revokeObjectURL(objUrl);
         e.target.value = '';
-        showToast('照片讀取失敗，請選擇其他圖片');
+        postcardState.userImg = img;
+        postcardState.zoom = 1;
+        postcardState.offsetX = 0;
+        postcardState.offsetY = 0;
+        const slider = document.getElementById('postcard-zoom-slider');
+        const valEl = document.getElementById('postcard-zoom-val');
+        const hintEl = document.getElementById('postcard-empty-hint');
+        if (slider) slider.value = '1';
+        if (valEl) valEl.textContent = '1.0x';
+        if (hintEl) hintEl.classList.add('hidden');
+        drawPostcardCanvas();
+        showToast('照片已套入！可用手指拖曳調整人物構圖');
       };
-      rawImg.src = objUrl;
+      img.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        e.target.value = '';
+        showToast('照片讀取失敗，請換一張試試');
+      };
+      img.src = objUrl;
     }
 
     function updatePostcardZoom(val) {
       postcardState.zoom = parseFloat(val) || 1;
-      const zoomVal = document.getElementById('postcard-zoom-val');
-      if (zoomVal) zoomVal.textContent = `${postcardState.zoom.toFixed(1)}x`;
-      renderPostcardCanvas();
+      const valEl = document.getElementById('postcard-zoom-val');
+      if (valEl) valEl.textContent = `${postcardState.zoom.toFixed(1)}x`;
+      drawPostcardCanvas();
     }
 
     function resetPostcardPhotoTransform() {
@@ -4640,10 +4617,10 @@
       postcardState.offsetX = 0;
       postcardState.offsetY = 0;
       const slider = document.getElementById('postcard-zoom-slider');
-      const zoomVal = document.getElementById('postcard-zoom-val');
+      const valEl = document.getElementById('postcard-zoom-val');
       if (slider) slider.value = '1';
-      if (zoomVal) zoomVal.textContent = '1.0x';
-      renderPostcardCanvas();
+      if (valEl) valEl.textContent = '1.0x';
+      drawPostcardCanvas();
     }
 
     function bindPostcardCanvasDragEvents() {
@@ -4652,210 +4629,191 @@
       if (!canvas) return;
       postcardState.eventsBound = true;
 
-      const startDrag = (clientX, clientY) => {
+      const getPos = (ev) => {
+        if (ev.touches && ev.touches.length > 0) {
+          return { x: ev.touches[0].clientX, y: ev.touches[0].clientY };
+        }
+        return { x: ev.clientX, y: ev.clientY };
+      };
+
+      const onDown = (ev) => {
         if (!postcardState.userImg) return;
         postcardState.isDragging = true;
-        postcardState.lastPointerX = clientX;
-        postcardState.lastPointerY = clientY;
+        const p = getPos(ev);
+        postcardState.lastPointerX = p.x;
+        postcardState.lastPointerY = p.y;
       };
 
-      const moveDrag = (clientX, clientY) => {
+      const onMove = (ev) => {
         if (!postcardState.isDragging || !postcardState.userImg) return;
+        if (ev.cancelable) ev.preventDefault();
+        const p = getPos(ev);
         const rect = canvas.getBoundingClientRect();
-        const scaleRatio = canvas.width / Math.max(1, rect.width);
-        const dx = (clientX - postcardState.lastPointerX) * scaleRatio;
-        const dy = (clientY - postcardState.lastPointerY) * scaleRatio;
-        postcardState.lastPointerX = clientX;
-        postcardState.lastPointerY = clientY;
-        postcardState.offsetX += dx;
-        postcardState.offsetY += dy;
-        renderPostcardCanvas();
+        const scaleRatio = rect.width > 0 ? (canvas.width / rect.width) : 1;
+        postcardState.offsetX += (p.x - postcardState.lastPointerX) * scaleRatio;
+        postcardState.offsetY += (p.y - postcardState.lastPointerY) * scaleRatio;
+        postcardState.lastPointerX = p.x;
+        postcardState.lastPointerY = p.y;
+        drawPostcardCanvas();
       };
 
-      const endDrag = () => {
+      const onUp = () => {
         postcardState.isDragging = false;
       };
 
-      canvas.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
-      window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
-      window.addEventListener('mouseup', endDrag);
-
-      canvas.addEventListener('touchstart', e => {
-        if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: true });
-      canvas.addEventListener('touchmove', e => {
-        if (postcardState.isDragging && e.touches.length === 1) {
-          e.preventDefault();
-          moveDrag(e.touches[0].clientX, e.touches[0].clientY);
-        }
-      }, { passive: false });
-      canvas.addEventListener('touchend', endDrag);
+      canvas.addEventListener('mousedown', onDown);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+      canvas.addEventListener('touchstart', onDown, { passive: true });
+      canvas.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onUp);
     }
 
-    function renderPostcardCanvas() {
+    function drawPostcardCanvas() {
       const canvas = document.getElementById('postcard-preview-canvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
       const cfg = POSTCARD_FRAMES.find(f => f.id === postcardState.frameId) || POSTCARD_FRAMES[0];
-      const W = postcardState.frameImg ? postcardState.frameImg.naturalWidth : 1536;
-      const H = postcardState.frameImg ? postcardState.frameImg.naturalHeight : 1024;
-      canvas.width = W;
-      canvas.height = H;
+      const cw = postcardState.frameImg ? (postcardState.frameImg.naturalWidth || 1536) : 1536;
+      const ch = postcardState.frameImg ? (postcardState.frameImg.naturalHeight || 1024) : 1024;
+      canvas.width = cw;
+      canvas.height = ch;
 
-      ctx.clearRect(0, 0, W, H);
+      ctx.clearRect(0, 0, cw, ch);
+      ctx.fillStyle = '#F8FAFC';
+      ctx.fillRect(0, 0, cw, ch);
 
-      // 1. 先繪製底層明信片插畫相框
-      if (postcardState.frameImg) {
-        ctx.drawImage(postcardState.frameImg, 0, 0, W, H);
-      } else {
-        ctx.fillStyle = '#E0F2FE';
-        ctx.fillRect(0, 0, W, H);
-      }
-
-      // 2. 計算照片框座標（支援北海道車票的傾斜角度旋轉貼合）
-      const sx = W * cfg.slot.x;
-      const sy = H * cfg.slot.y;
-      const sw = W * cfg.slot.w;
-      const sh = H * cfg.slot.h;
+      const sx = cw * cfg.slot.x;
+      const sy = ch * cfg.slot.y;
+      const sw = cw * cfg.slot.w;
+      const sh = ch * cfg.slot.h;
       const angleRad = ((cfg.slot.angleDeg || 0) * Math.PI) / 180;
 
+      // 先繪製底圖相框（若為北海道車票拍立得，白框內側為純白可直接覆蓋或疊加）
+      if (postcardState.frameImg) {
+        ctx.drawImage(postcardState.frameImg, 0, 0, cw, ch);
+      }
+
       if (postcardState.userImg) {
-        const uImg = postcardState.userImg;
-        const baseScale = Math.max(sw / uImg.naturalWidth, sh / uImg.naturalHeight);
-        const finalScale = baseScale * postcardState.zoom;
-        const drawW = uImg.naturalWidth * finalScale;
-        const drawH = uImg.naturalHeight * finalScale;
-
-        const maxShiftX = Math.max(0, (drawW - sw) / 2);
-        const maxShiftY = Math.max(0, (drawH - sh) / 2);
-        postcardState.offsetX = Math.min(maxShiftX, Math.max(-maxShiftX, postcardState.offsetX));
-        postcardState.offsetY = Math.min(maxShiftY, Math.max(-maxShiftY, postcardState.offsetY));
-
+        ctx.save();
         const cx = sx + sw / 2;
         const cy = sy + sh / 2;
-
-        ctx.save();
         ctx.translate(cx, cy);
         if (angleRad !== 0) ctx.rotate(angleRad);
+
         ctx.beginPath();
         ctx.rect(-sw / 2, -sh / 2, sw, sh);
         ctx.clip();
-        ctx.drawImage(uImg, -drawW / 2 + postcardState.offsetX, -drawH / 2 + postcardState.offsetY, drawW, drawH);
+
+        const uImg = postcardState.userImg;
+        const uRatio = uImg.naturalWidth / uImg.naturalHeight;
+        const sRatio = sw / sh;
+        let baseW, baseH;
+        if (uRatio > sRatio) {
+          baseH = sh;
+          baseW = sh * uRatio;
+        } else {
+          baseW = sw;
+          baseH = sw / uRatio;
+        }
+
+        const drawW = baseW * postcardState.zoom;
+        const drawH = baseH * postcardState.zoom;
+        const maxOffsetX = Math.max(0, (drawW - sw) / 2);
+        const maxOffsetY = Math.max(0, (drawH - sh) / 2);
+        postcardState.offsetX = Math.max(-maxOffsetX, Math.min(maxOffsetX, postcardState.offsetX));
+        postcardState.offsetY = Math.max(-maxOffsetY, Math.min(maxOffsetY, postcardState.offsetY));
+
+        ctx.drawImage(
+          uImg,
+          -drawW / 2 + postcardState.offsetX,
+          -drawH / 2 + postcardState.offsetY,
+          drawW,
+          drawH
+        );
         ctx.restore();
       }
-    }
-
-    function recordPostcardAchievement() {
-      state.postcardExportCount = (state.postcardExportCount || 0) + 1;
-      try {
-        localStorage.setItem(STORAGE_KEYS.POSTCARD_EXPORTED, String(state.postcardExportCount));
-      } catch (e) {}
     }
 
     function exportPostcardImage() {
       const canvas = document.getElementById('postcard-preview-canvas');
       if (!canvas) return;
       if (!postcardState.userImg) {
-        showToast('請先從相簿選擇一張照片再儲存');
+        showToast('請先點上方「從相簿選擇照片」套入相框');
         return;
       }
-      renderPostcardCanvas();
-      recordPostcardAchievement();
+      drawPostcardCanvas();
       try {
         const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
-        const cfg = POSTCARD_FRAMES.find(f => f.id === postcardState.frameId) || POSTCARD_FRAMES[0];
-        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        if (isIOS) {
-          document.getElementById('proxy-photo-title').textContent = `${cfg.title}（長按圖片即可儲存到相簿）`;
-          document.getElementById('proxy-photo-img').src = dataUrl;
-          closePostcardStudio();
-          renderApp();
-          const modal = document.getElementById('proxy-photo-modal');
-          modal.classList.remove('hidden');
-          modal.classList.add('flex');
-          lockBodyScroll(true);
-          showToast('📱 iPhone 請直接長按圖片選擇「加入照片」');
-          return;
-        }
         const link = document.createElement('a');
-        link.download = `YUKI_JOURNAL_${cfg.id.toUpperCase()}_Postcard.jpg`;
         link.href = dataUrl;
+        link.download = `YUKI_JOURNAL_${postcardState.frameId.toUpperCase()}.jpg`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        renderApp();
-        showToast(`✅ 已輸出「${cfg.title}」紀念明信片！`);
+
+        state.postcardExportCount += 1;
+        localStorage.setItem(STORAGE_KEYS.POSTCARD_EXPORTED, String(state.postcardExportCount));
+        showToast('🎉 紀念明信片已合成並下載至手機相簿！');
       } catch (e) {
-        showToast('儲存失敗（請確認圖片已正確載入）');
+        showToast('合成失敗，請確認本機圖片檔案是否完整載入');
       }
     }
 
-    /* ==========================================================================
-       11.6 第一場雪 / 夜雪 5 秒多圖飄雪小短片引擎 (無左右推拉＋可選飄白雪/飄雪花)
-       ========================================================================== */
+    /* 5 秒多圖飄雪短片（第一場雪 / 夜雪 + 飄白雪 / 飄雪花） */
     function selectFirstSnowVideoBg(bgId) {
-      if (!FIRST_SNOW_VIDEO_FRAMES[bgId]) return;
       firstSnowVideoState.bgId = bgId;
-      firstSnowVideoState.frameImg = null;
-
-      const btnFirst = document.getElementById('fs-bg-first_snow');
-      const btnNight = document.getElementById('fs-bg-night_snow');
-      if (btnFirst) {
-        btnFirst.className = bgId === 'first_snow'
-          ? 'py-1.5 rounded-lg bg-navy text-white text-[11px] font-bold'
-          : 'py-1.5 rounded-lg bg-white border hairline text-navy text-[11px] font-bold';
-      }
-      if (btnNight) {
-        btnNight.className = bgId === 'night_snow'
-          ? 'py-1.5 rounded-lg bg-navy text-white text-[11px] font-bold'
-          : 'py-1.5 rounded-lg bg-white border hairline text-navy text-[11px] font-bold';
-      }
-      initFirstSnowVideoCanvas();
+      ['first_snow', 'night_snow'].forEach(id => {
+        const btn = document.getElementById(`fs-bg-${id}`);
+        if (btn) {
+          btn.className = id === bgId
+            ? 'py-1.5 rounded-lg bg-navy text-white text-[11px] font-bold'
+            : 'py-1.5 rounded-lg bg-white border hairline text-navy text-[11px] font-bold';
+        }
+      });
+      loadFirstSnowBgImage();
     }
 
-    function selectFirstSnowEffect(effectType) {
-      firstSnowVideoState.effectType = effectType;
-      const btnBall = document.getElementById('fs-fx-snowball');
-      const btnFlake = document.getElementById('fs-fx-snowflake');
-      if (btnBall) {
-        btnBall.className = effectType === 'snowball'
-          ? 'py-1.5 rounded-lg bg-navy text-white text-[11px] font-bold'
-          : 'py-1.5 rounded-lg bg-white border hairline text-navy text-[11px] font-bold';
-      }
-      if (btnFlake) {
-        btnFlake.className = effectType === 'snowflake'
-          ? 'py-1.5 rounded-lg bg-navy text-white text-[11px] font-bold'
-          : 'py-1.5 rounded-lg bg-white border hairline text-navy text-[11px] font-bold';
-      }
-      if (!firstSnowVideoState.animReqId && !firstSnowVideoState.isRecording) {
-        drawFirstSnowFrameAtProgress(0);
-      }
+    function selectFirstSnowEffect(fx) {
+      firstSnowVideoState.effectType = fx;
+      ['snowball', 'snowflake'].forEach(id => {
+        const btn = document.getElementById(`fs-fx-${id}`);
+        if (btn) {
+          btn.className = id === fx
+            ? 'py-1.5 rounded-lg bg-navy text-white text-[11px] font-bold'
+            : 'py-1.5 rounded-lg bg-white border hairline text-navy text-[11px] font-bold';
+        }
+      });
+      initSnowParticles(720, 1280);
     }
 
-    function drawSingleSnowCrystal(ctx, x, y, radius, alpha, rotAngle) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(rotAngle);
-      ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
-      ctx.lineWidth = Math.max(1.2, radius * 0.22);
-      ctx.lineCap = 'round';
-      for (let i = 0; i < 6; i++) {
-        ctx.rotate(Math.PI / 3);
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(0, -radius);
-        // 雪花分枝
-        const branchPos = -radius * 0.58;
-        const branchLen = radius * 0.34;
-        ctx.moveTo(0, branchPos);
-        ctx.lineTo(-branchLen * 0.7, branchPos - branchLen * 0.7);
-        ctx.moveTo(0, branchPos);
-        ctx.lineTo(branchLen * 0.7, branchPos - branchLen * 0.7);
-        ctx.stroke();
-      }
-      ctx.restore();
+    function initSnowParticles(w, h) {
+      const count = firstSnowVideoState.effectType === 'snowflake' ? 36 : 55;
+      firstSnowVideoState.snowflakes = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: firstSnowVideoState.effectType === 'snowflake' ? (7 + Math.random() * 9) : (2.2 + Math.random() * 3.8),
+        vy: 1.1 + Math.random() * 1.9,
+        vx: -0.45 + Math.random() * 0.9,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (-0.02 + Math.random() * 0.04),
+        alpha: 0.55 + Math.random() * 0.45
+      }));
+    }
+
+    function loadFirstSnowBgImage() {
+      const cfg = FIRST_SNOW_VIDEO_FRAMES[firstSnowVideoState.bgId] || FIRST_SNOW_VIDEO_FRAMES.first_snow;
+      const img = new Image();
+      img.onload = () => {
+        firstSnowVideoState.frameImg = img;
+      };
+      img.onerror = () => {
+        firstSnowVideoState.frameImg = null;
+        showToast(`找不到底片圖檔「${cfg.file}」，將以純色底片預覽`);
+      };
+      img.src = cfg.file;
     }
 
     function initFirstSnowVideoCanvas() {
@@ -4863,190 +4821,172 @@
       if (!canvas) return;
       canvas.width = 720;
       canvas.height = 1280;
-
       if (firstSnowVideoState.snowflakes.length === 0) {
-        firstSnowVideoState.snowflakes = Array.from({ length: 40 }, () => ({
-          x: Math.random() * 720,
-          y: Math.random() * 1280,
-          r: 2.5 + Math.random() * 4.5,
-          speedY: 1.3 + Math.random() * 2.1,
-          driftX: (Math.random() - 0.5) * 0.9,
-          rot: Math.random() * Math.PI * 2,
-          rotSpeed: (Math.random() - 0.5) * 0.04,
-          alpha: 0.55 + Math.random() * 0.42
-        }));
+        initSnowParticles(720, 1280);
       }
-
-      const frameCfg = FIRST_SNOW_VIDEO_FRAMES[firstSnowVideoState.bgId] || FIRST_SNOW_VIDEO_FRAMES.first_snow;
-      if (!firstSnowVideoState.frameImg) {
-        const img = new Image();
-        img.onload = () => {
-          firstSnowVideoState.frameImg = img;
-          drawFirstSnowFrameAtProgress(0);
-        };
-        img.onerror = () => {
-          drawFirstSnowFrameAtProgress(0);
-          showToast(`找不到底片圖檔：${frameCfg.file}`);
-        };
-        img.src = frameCfg.file;
-      } else {
-        drawFirstSnowFrameAtProgress(0);
-      }
+      loadFirstSnowBgImage();
+      previewFirstSnowAnimation();
     }
 
     function handleFirstSnowMultiPhotos(e) {
       const files = Array.from(e.target.files || []).slice(0, 5);
       if (files.length === 0) return;
-      firstSnowVideoState.photos = [];
-      let loaded = 0;
 
-      files.forEach((file, idx) => {
+      const loaded = [];
+      let doneCount = 0;
+      files.forEach(file => {
         const objUrl = URL.createObjectURL(file);
-        const raw = new Image();
-        raw.onload = () => {
-          try {
-            const maxSide = 1200;
-            let w = raw.naturalWidth;
-            let h = raw.naturalHeight;
-            if (w > maxSide || h > maxSide) {
-              if (w >= h) { h = Math.round((h * maxSide) / w); w = maxSide; }
-              else { w = Math.round((w * maxSide) / h); h = maxSide; }
-            }
-            const c = document.createElement('canvas');
-            c.width = w;
-            c.height = h;
-            const cx = c.getContext('2d');
-            if (cx) cx.drawImage(raw, 0, 0, w, h);
-
-            const cleanImg = new Image();
-            cleanImg.onload = () => {
-              firstSnowVideoState.photos[idx] = cleanImg;
-              loaded += 1;
-              if (loaded === files.length) {
-                firstSnowVideoState.photos = firstSnowVideoState.photos.filter(Boolean);
-                updateFirstSnowThumbsUI();
-                previewFirstSnowAnimation();
-                showToast(`已載入 ${firstSnowVideoState.photos.length} 張照片，自動播放 5 秒微推拉預覽`);
-              }
-            };
-            cleanImg.src = c.toDataURL('image/jpeg', 0.88);
-          } finally {
-            URL.revokeObjectURL(objUrl);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(objUrl);
+          loaded.push(img);
+          doneCount += 1;
+          if (doneCount === files.length) {
+            firstSnowVideoState.photos = loaded;
+            e.target.value = '';
+            updateFirstSnowThumbsUI();
+            previewFirstSnowAnimation();
+            showToast(`已載入 ${loaded.length} 張照片，點下方可輸出 5 秒短片`);
           }
         };
-        raw.onerror = () => URL.revokeObjectURL(objUrl);
-        raw.src = objUrl;
+        img.onerror = () => {
+          URL.revokeObjectURL(objUrl);
+          doneCount += 1;
+          if (doneCount === files.length) {
+            firstSnowVideoState.photos = loaded;
+            e.target.value = '';
+            updateFirstSnowThumbsUI();
+          }
+        };
+        img.src = objUrl;
       });
-      e.target.value = '';
     }
 
     function updateFirstSnowThumbsUI() {
       const countEl = document.getElementById('fs-photo-count');
       const stripEl = document.getElementById('fs-thumbs-strip');
       if (countEl) countEl.textContent = String(firstSnowVideoState.photos.length);
-      if (stripEl) {
-        stripEl.innerHTML = firstSnowVideoState.photos.map((img, i) => `
-          <div class="relative w-11 h-14 rounded-lg overflow-hidden border hairline shrink-0">
-            <img src="${img.src}" class="w-full h-full object-cover" />
-            <span class="absolute bottom-0 inset-x-0 bg-navy/75 text-white text-[9px] text-center">0${i + 1}</span>
-          </div>
-        `).join('');
+      if (!stripEl) return;
+
+      if (firstSnowVideoState.photos.length === 0) {
+        stripEl.innerHTML = '';
+        return;
       }
+
+      stripEl.innerHTML = firstSnowVideoState.photos.map((img, idx) => `
+        <div class="relative w-11 h-14 rounded-lg overflow-hidden border hairline shrink-0 bg-snow">
+          <img src="${img.src}" alt="照片${idx + 1}" class="w-full h-full object-cover" />
+          <span class="absolute bottom-0.5 right-0.5 px-1 rounded bg-navy/80 text-white text-[9px] font-bold">${idx + 1}</span>
+        </div>
+      `).join('');
     }
 
-    function drawFirstSnowFrameAtProgress(progress01) {
-      const canvas = document.getElementById('first-snow-video-canvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
+    function drawSnowCrystal(ctx, x, y, r, rot, alpha, isNight) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.strokeStyle = isNight ? `rgba(255, 255, 255, ${alpha})` : `rgba(148, 197, 232, ${Math.min(1, alpha + 0.15)})`;
+      ctx.lineWidth = Math.max(1.2, r * 0.14);
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 3; i++) {
+        ctx.rotate(Math.PI / 3);
+        ctx.beginPath();
+        ctx.moveTo(-r, 0);
+        ctx.lineTo(r, 0);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
 
-      const W = canvas.width;
-      const H = canvas.height;
-      ctx.clearRect(0, 0, W, H);
+    function renderFirstSnowVideoFrame(ctx, w, h, elapsedMs, totalMs) {
+      const cfg = FIRST_SNOW_VIDEO_FRAMES[firstSnowVideoState.bgId] || FIRST_SNOW_VIDEO_FRAMES.first_snow;
+      const isNight = firstSnowVideoState.bgId === 'night_snow';
 
-      const frameCfg = FIRST_SNOW_VIDEO_FRAMES[firstSnowVideoState.bgId] || FIRST_SNOW_VIDEO_FRAMES.first_snow;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = isNight ? '#0F172A' : '#F8FAFC';
+      ctx.fillRect(0, 0, w, h);
 
-      // 1. 繪製底片相框（第一場雪.jpg 或 夜雪.jpg）
       if (firstSnowVideoState.frameImg) {
-        ctx.drawImage(firstSnowVideoState.frameImg, 0, 0, W, H);
-      } else {
-        ctx.fillStyle = firstSnowVideoState.bgId === 'night_snow' ? '#0F172A' : '#F8FAFC';
-        ctx.fillRect(0, 0, W, H);
+        ctx.drawImage(firstSnowVideoState.frameImg, 0, 0, w, h);
       }
 
-      // 2. 計算中間底片框區域並繪製固定置中照片（已取消左右移動與縮放推拉，僅保留柔和淡入淡出轉場）
-      const slot = frameCfg.slot;
-      const sx = W * slot.x;
-      const sy = H * slot.y;
-      const sw = W * slot.w;
-      const sh = H * slot.h;
+      const sx = w * cfg.slot.x;
+      const sy = h * cfg.slot.y;
+      const sw = w * cfg.slot.w;
+      const sh = h * cfg.slot.h;
 
       const photos = firstSnowVideoState.photos;
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(sx, sy, sw, sh);
-      ctx.clip();
-
       if (photos.length > 0) {
-        const total = photos.length;
-        const scaledPos = Math.min(total - 0.0001, progress01 * total);
-        const curIdx = Math.floor(scaledPos);
-        const localT = scaledPos - curIdx; // 0 -> 1
-        const nextIdx = (curIdx + 1) % total;
+        const segMs = totalMs / photos.length;
+        const curIdx = Math.min(photos.length - 1, Math.floor(elapsedMs / segMs));
+        const nextIdx = (curIdx + 1) % photos.length;
+        const segProgress = (elapsedMs % segMs) / segMs;
+        const fadeStart = 0.72;
+        const crossAlpha = segProgress > fadeStart ? (segProgress - fadeStart) / (1 - fadeStart) : 0;
 
-        const drawPhotoSteady = (img, alpha) => {
-          if (!img) return;
+        const drawCoverCentered = (pImg, alpha) => {
           ctx.save();
           ctx.globalAlpha = alpha;
-          const coverScale = Math.max(sw / img.naturalWidth, sh / img.naturalHeight);
-          const dw = img.naturalWidth * coverScale;
-          const dh = img.naturalHeight * coverScale;
+          ctx.beginPath();
+          ctx.rect(sx, sy, sw, sh);
+          ctx.clip();
+
+          const pRatio = pImg.naturalWidth / pImg.naturalHeight;
+          const sRatio = sw / sh;
+          let dw, dh;
+          if (pRatio > sRatio) {
+            dh = sh;
+            dw = sh * pRatio;
+          } else {
+            dw = sw;
+            dh = sw / pRatio;
+          }
           const dx = sx + (sw - dw) / 2;
           const dy = sy + (sh - dh) / 2;
-          ctx.drawImage(img, dx, dy, dw, dh);
+          ctx.drawImage(pImg, dx, dy, dw, dh);
           ctx.restore();
         };
 
-        drawPhotoSteady(photos[curIdx], 1);
-
-        // 最後 25% 時間柔和淡入下一張照片
-        if (total > 1 && localT > 0.75 && curIdx < total - 1) {
-          const fadeAlpha = (localT - 0.75) / 0.25;
-          drawPhotoSteady(photos[nextIdx], fadeAlpha);
+        drawCoverCentered(photos[curIdx], 1);
+        if (photos.length > 1 && crossAlpha > 0) {
+          drawCoverCentered(photos[nextIdx], crossAlpha);
         }
       } else {
-        ctx.fillStyle = firstSnowVideoState.bgId === 'night_snow' ? '#1E293B' : '#E2E8F0';
+        ctx.save();
+        ctx.fillStyle = isNight ? '#1E293B' : '#E2E8F0';
         ctx.fillRect(sx, sy, sw, sh);
-        ctx.fillStyle = firstSnowVideoState.bgId === 'night_snow' ? '#F8FAFC' : '#0F172A';
+        ctx.fillStyle = isNight ? '#94A3B8' : '#64748B';
         ctx.font = 'bold 26px "Noto Sans TC", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('請點下方多選 2～5 張雪景照片', sx + sw / 2, sy + sh / 2);
+        ctx.fillText('請點下方多選 2～5 張照片', sx + sw / 2, sy + sh / 2);
+        ctx.restore();
       }
 
-      // 3. 飄雪粒子特效（可切換「飄白雪」或「飄雪花」）
-      const isCrystal = firstSnowVideoState.effectType === 'snowflake';
-      firstSnowVideoState.snowflakes.forEach(flake => {
-        flake.y += flake.speedY;
-        flake.x += flake.driftX + Math.sin(flake.y * 0.02) * 0.55;
-        flake.rot += flake.rotSpeed;
-        if (flake.y > sy + sh + 10) {
-          flake.y = sy - 10;
-          flake.x = sx + Math.random() * sw;
+      // 繪製飄雪粒子（飄白雪 圓點 或 飄雪花 六角結晶）
+      firstSnowVideoState.snowflakes.forEach(p => {
+        p.y += p.vy;
+        p.x += p.vx;
+        p.rot += p.vRot;
+        if (p.y > h + 16) {
+          p.y = -12;
+          p.x = Math.random() * w;
         }
-        if (flake.x < sx) flake.x = sx + sw;
-        if (flake.x > sx + sw) flake.x = sx;
+        if (p.x < -16) p.x = w + 12;
+        if (p.x > w + 16) p.x = -12;
 
-        if (isCrystal) {
-          drawSingleSnowCrystal(ctx, flake.x, flake.y, flake.r * 2.1, flake.alpha, flake.rot);
+        if (firstSnowVideoState.effectType === 'snowflake') {
+          drawSnowCrystal(ctx, p.x, p.y, p.r, p.rot, p.alpha, isNight);
         } else {
+          ctx.save();
           ctx.beginPath();
-          ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 255, 255, ${flake.alpha})`;
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = isNight
+            ? `rgba(255, 255, 255, ${p.alpha})`
+            : `rgba(186, 230, 253, ${Math.min(1, p.alpha + 0.15)})`;
           ctx.fill();
+          ctx.restore();
         }
       });
-
-      ctx.restore();
     }
 
     function stopFirstSnowVideoLoop() {
@@ -5054,130 +4994,135 @@
         cancelAnimationFrame(firstSnowVideoState.animReqId);
         firstSnowVideoState.animReqId = null;
       }
-      firstSnowVideoState.isRecording = false;
-      const badge = document.getElementById('first-snow-video-badge');
-      if (badge) badge.classList.add('hidden');
     }
 
     function previewFirstSnowAnimation() {
       if (firstSnowVideoState.isRecording) return;
       stopFirstSnowVideoLoop();
-      const startTime = performance.now();
-      const durationMs = 5000;
+      const canvas = document.getElementById('first-snow-video-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
 
-      const step = now => {
-        const elapsed = (now - startTime) % durationMs;
-        drawFirstSnowFrameAtProgress(elapsed / durationMs);
-        firstSnowVideoState.animReqId = requestAnimationFrame(step);
+      const startTime = performance.now();
+      const loop = (now) => {
+        if (firstSnowVideoState.isRecording) return;
+        const elapsed = (now - startTime) % 5000;
+        renderFirstSnowVideoFrame(ctx, canvas.width, canvas.height, elapsed, 5000);
+        firstSnowVideoState.animReqId = requestAnimationFrame(loop);
       };
-      firstSnowVideoState.animReqId = requestAnimationFrame(step);
+      firstSnowVideoState.animReqId = requestAnimationFrame(loop);
     }
 
     function exportFirstSnowVideo() {
+      if (firstSnowVideoState.isRecording) return;
       if (firstSnowVideoState.photos.length < 2) {
-        showToast('請先多選至少 2～5 張照片再生成短片');
+        showToast('請先多選至少 2 張照片（建議 3～5 張）');
         return;
       }
-      if (firstSnowVideoState.isRecording) return;
 
       const canvas = document.getElementById('first-snow-video-canvas');
       if (!canvas || typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
-        showToast('此瀏覽器不支援本機錄影，建議使用新版 Safari 或 Chrome');
+        showToast('此瀏覽器不支援本機錄影，建議改用最新版 Chrome 或 Safari');
         return;
       }
 
       stopFirstSnowVideoLoop();
       firstSnowVideoState.isRecording = true;
-
-      const btn = document.getElementById('fs-export-video-btn');
+      const ctx = canvas.getContext('2d');
       const badge = document.getElementById('first-snow-video-badge');
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = '⏳ 正在合成 5 秒飄雪短片（請勿關閉視窗）...';
-      }
+      const exportBtn = document.getElementById('fs-export-video-btn');
       if (badge) badge.classList.remove('hidden');
+      if (exportBtn) exportBtn.textContent = '⏳ 正在本機錄製 5 秒短片...';
 
-      const stream = canvas.captureStream(25);
+      const candidates = [
+        'video/mp4;codecs=avc1',
+        'video/mp4',
+        'video/webm;codecs=vp9',
+        'video/webm'
+      ];
       let mimeType = '';
-      if (MediaRecorder.isTypeSupported('video/mp4')) mimeType = 'video/mp4';
-      else if (MediaRecorder.isTypeSupported('video/webm;codecs=vp9')) mimeType = 'video/webm;codecs=vp9';
-      else if (MediaRecorder.isTypeSupported('video/webm')) mimeType = 'video/webm';
+      for (const m of candidates) {
+        if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) {
+          mimeType = m;
+          break;
+        }
+      }
 
+      const stream = canvas.captureStream(30);
+      const chunks = [];
       let recorder;
       try {
         recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
-      } catch (err) {
+      } catch (e) {
         firstSnowVideoState.isRecording = false;
-        if (btn) { btn.disabled = false; btn.textContent = '🎬 生成並下載 5 秒飄雪小短片'; }
         if (badge) badge.classList.add('hidden');
-        showToast('影片編碼初始化失敗，請重試');
+        if (exportBtn) exportBtn.textContent = '🎬 生成並下載 5 秒飄雪小短片';
+        showToast('影片錄製啟動失敗，請重試');
         return;
       }
 
-      const chunks = [];
-      recorder.ondataavailable = e => {
-        if (e.data && e.data.size > 0) chunks.push(e.data);
+      recorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+      };
+
+      const finishCleanup = () => {
+        firstSnowVideoState.isRecording = false;
+        if (badge) badge.classList.add('hidden');
+        if (exportBtn) exportBtn.textContent = '🎬 生成並下載 5 秒飄雪小短片';
+        previewFirstSnowAnimation();
       };
 
       recorder.onstop = () => {
-        firstSnowVideoState.isRecording = false;
-        if (badge) badge.classList.add('hidden');
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = '🎬 生成並下載 5 秒飄雪小短片';
-        }
-        recordPostcardAchievement();
-
+        finishCleanup();
+        if (chunks.length === 0) return;
         const isMp4 = (recorder.mimeType || mimeType).includes('mp4');
         const ext = isMp4 ? 'mp4' : 'webm';
+        const isNight = firstSnowVideoState.bgId === 'night_snow';
+        const bgTag = isNight ? 'NightSnow' : 'FirstSnow';
+        const bgLabel = isNight ? '夜雪' : '第一場雪';
         const blob = new Blob(chunks, { type: recorder.mimeType || (isMp4 ? 'video/mp4' : 'video/webm') });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `YUKI_JOURNAL_FirstSnow_5s.${ext}`;
+        link.download = `YUKI_JOURNAL_${bgTag}_5s.${ext}`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
         setTimeout(() => URL.revokeObjectURL(url), 5000);
-        showToast(`🎉 5 秒《第一場雪》動態短片已儲存（.${ext}）！`);
+        showToast(`🎉 5 秒《${bgLabel}》動態短片已儲存（.${ext}）！`);
       };
 
       const durationMs = 5000;
       const startTime = performance.now();
-      let safetyTimeoutId = null;
+      recorder.start(200);
 
-      const finishRecordingSafely = () => {
-        if (safetyTimeoutId) {
-          clearTimeout(safetyTimeoutId);
-          safetyTimeoutId = null;
+      const hardTimeout = setTimeout(() => {
+        if (recorder && recorder.state === 'recording') {
+          try { recorder.stop(); } catch (e) { finishCleanup(); }
         }
-        try {
-          if (recorder && recorder.state === 'recording') recorder.stop();
-        } catch (err) {}
-      };
+      }, 6500);
 
-      safetyTimeoutId = setTimeout(finishRecordingSafely, durationMs + 1500);
-      recorder.start();
-
-      const recordFrame = now => {
-        if (!firstSnowVideoState.isRecording) return;
+      const recordStep = (now) => {
         const elapsed = now - startTime;
-        const p = Math.min(1, elapsed / durationMs);
-        drawFirstSnowFrameAtProgress(p);
         if (badge) {
-          badge.textContent = `● 錄製中 ${(Math.min(5, elapsed / 1000)).toFixed(1)}s / 5.0s`;
+          badge.textContent = `● 錄製中 ${Math.min(5.0, elapsed / 1000).toFixed(1)}s / 5.0s`;
         }
+        renderFirstSnowVideoFrame(ctx, canvas.width, canvas.height, Math.min(elapsed, durationMs), durationMs);
         if (elapsed < durationMs) {
-          firstSnowVideoState.animReqId = requestAnimationFrame(recordFrame);
+          requestAnimationFrame(recordStep);
         } else {
-          finishRecordingSafely();
+          clearTimeout(hardTimeout);
+          if (recorder.state === 'recording') {
+            recorder.stop();
+          }
         }
       };
-      firstSnowVideoState.animReqId = requestAnimationFrame(recordFrame);
+      requestAnimationFrame(recordStep);
     }
 
     /* ==========================================================================
-       11.7 電腦 ⇄ 手機 一鍵匯出／匯入資料備份引擎
+       12. 電腦 ⇄ 手機 一鍵匯出／匯入資料備份功能
        ========================================================================== */
     function openBackupSyncModal() {
       const modal = document.getElementById('backup-sync-modal');
@@ -5197,100 +5142,81 @@
 
     function buildBackupPayloadObject() {
       return {
-        app: 'YUKI_JOURNAL_HOKKAIDO_2026',
+        app: 'YUKI_JOURNAL_NNH120205BR6',
         exportedAt: new Date().toISOString(),
-        data: {
-          checklist: state.checklist,
-          proxyItems: state.proxyItems,
-          expenses: state.expenses,
-          pikminSpots: state.pikminSpots,
-          spotTimers: state.spotTimers,
-          defaultRate: state.defaultRate,
-          postcardExportCount: state.postcardExportCount
-        }
+        checklist: state.checklist,
+        proxyItems: state.proxyItems,
+        expenses: state.expenses,
+        pikminSpots: state.pikminSpots,
+        spotTimers: state.spotTimers,
+        defaultRate: state.defaultRate
       };
     }
 
     function downloadJsonBackupFile() {
-      try {
-        const jsonStr = JSON.stringify(buildBackupPayloadObject());
-        const blob = new Blob([jsonStr], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `YUKI_JOURNAL_Backup_${new Date().toISOString().slice(0, 10)}.json`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        setTimeout(() => URL.revokeObjectURL(url), 3000);
-        showToast('⬇️ 已下載備份檔 (.json)，傳到 LINE 即可在手機匯入');
-      } catch (e) {
-        showToast('匯出備份失敗');
-      }
+      const payload = JSON.stringify(buildBackupPayloadObject(), null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `YUKI_JOURNAL_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast('📤 已下載完整備份檔 (.json)，可傳到 LINE 同步');
     }
 
     function copyJsonBackupCode() {
-      try {
-        const payload = buildBackupPayloadObject();
-        // 複製文字碼時自動略過體積較大的 base64 圖片，確保 LINE 訊息不超字數限制
-        const lightProxy = (payload.data.proxyItems || []).map(p => ({ ...p, photo: '' }));
-        payload.data.proxyItems = lightProxy;
-        const codeStr = 'YUKI_BACKUP_' + JSON.stringify(payload);
-        copyTextFallback(codeStr, '📋 已複製備份文字碼，貼到 LINE 傳給手機即可還原');
-      } catch (e) {
-        showToast('複製備份碼失敗');
-      }
+      const payload = JSON.stringify(buildBackupPayloadObject());
+      copyTextFallback(`YUKI_BACKUP_${payload}`, '📋 已複製備份文字碼，可貼到 LINE 傳給手機');
     }
 
-    function applyImportedBackupObject(parsed) {
-      const d = parsed && parsed.data ? parsed.data : parsed;
-      if (!d || typeof d !== 'object') {
-        showToast('備份格式不正確，請確認檔案內容');
-        return;
+    function applyImportedBackupData(data) {
+      if (!data || data.app !== 'YUKI_JOURNAL_NNH120205BR6') {
+        showToast('備份格式不符，請確認檔案或文字碼是否完整');
+        return false;
       }
-      if (Array.isArray(d.checklist)) {
-        state.checklist = d.checklist;
+      if (Array.isArray(data.checklist)) {
+        state.checklist = data.checklist;
         saveChecklist();
       }
-      if (Array.isArray(d.proxyItems)) {
-        state.proxyItems = d.proxyItems;
+      if (Array.isArray(data.proxyItems)) {
+        state.proxyItems = data.proxyItems;
         saveProxyItems();
       }
-      if (Array.isArray(d.expenses)) {
-        state.expenses = d.expenses;
+      if (Array.isArray(data.expenses)) {
+        state.expenses = data.expenses;
         saveExpenses();
       }
-      if (Array.isArray(d.pikminSpots)) {
-        state.pikminSpots = d.pikminSpots;
+      if (Array.isArray(data.pikminSpots)) {
+        state.pikminSpots = data.pikminSpots;
         savePikmin();
       }
-      if (d.spotTimers && typeof d.spotTimers === 'object') {
-        state.spotTimers = d.spotTimers;
+      if (data.spotTimers && typeof data.spotTimers === 'object') {
+        state.spotTimers = data.spotTimers;
         saveSpotTimers();
       }
-      if (typeof d.defaultRate === 'number' && d.defaultRate > 0) {
-        state.defaultRate = d.defaultRate;
-        localStorage.setItem(STORAGE_KEYS.RATE, String(d.defaultRate));
-      }
-      if (typeof d.postcardExportCount === 'number') {
-        state.postcardExportCount = d.postcardExportCount;
-        localStorage.setItem(STORAGE_KEYS.POSTCARD_EXPORTED, String(d.postcardExportCount));
+      if (typeof data.defaultRate === 'number' && data.defaultRate > 0) {
+        state.defaultRate = data.defaultRate;
+        localStorage.setItem(STORAGE_KEYS.RATE, String(data.defaultRate));
       }
       closeBackupSyncModal();
       renderApp();
-      showToast('✅ 資料已成功匯入並同步至本機！');
+      showToast('🎉 已成功匯入並還原全部旅行資料！');
+      return true;
     }
 
     function handleImportJsonFile(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = ev => {
+      reader.onload = () => {
         try {
-          const parsed = JSON.parse(String(ev.target.result || ''));
-          applyImportedBackupObject(parsed);
+          const parsed = JSON.parse(String(reader.result || ''));
+          applyImportedBackupData(parsed);
         } catch (err) {
-          showToast('JSON 檔案解析失敗，請確認是否為正確備份檔');
+          showToast('JSON 檔案解析失敗');
         } finally {
           e.target.value = '';
         }
@@ -5305,144 +5231,51 @@
         return;
       }
       try {
-        const clean = raw.startsWith('YUKI_BACKUP_') ? raw.slice('YUKI_BACKUP_'.length) : raw;
-        const parsed = JSON.parse(clean);
-        applyImportedBackupObject(parsed);
-      } catch (err) {
-        showToast('備份文字碼格式不完整，請重新複製');
+        const cleaned = raw.startsWith('YUKI_BACKUP_') ? raw.slice('YUKI_BACKUP_'.length) : raw;
+        const parsed = JSON.parse(cleaned);
+        if (applyImportedBackupData(parsed)) {
+          const ta = document.getElementById('backup-import-textarea');
+          if (ta) ta.value = '';
+        }
+      } catch (e) {
+        showToast('備份文字碼格式不完整，請確認是否有漏複製');
       }
     }
 
     /* ==========================================================================
-       12. 底部五大分頁導覽列與全站主渲染入口
-       ========================================================================== */
-    function renderBottomNav() {
-      const navItems = [
-        {
-          id: 'home',
-          label: '總覽',
-          svg: '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>'
-        },
-        {
-          id: 'checklist',
-          label: '清單',
-          svg: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 11l2 2 4-4"/><line x1="9" y1="16" x2="15" y2="16"/>'
-        },
-        {
-          id: 'itinerary',
-          label: '行程',
-          svg: '<polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/>'
-        },
-        {
-          id: 'ledger',
-          label: '記帳',
-          svg: '<circle cx="12" cy="12" r="9"/><path d="M9 8l3 4 3-4"/><line x1="12" y1="12" x2="12" y2="17"/><line x1="9" y1="13" x2="15" y2="13"/>'
-        },
-        {
-          id: 'guide',
-          label: '手冊專區',
-          svg: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'
-        }
-      ];
-
-      document.getElementById('bottom-nav-grid').innerHTML = navItems.map(item => {
-        const active = state.activeTab === item.id;
-        return `
-          <button
-            onclick="navigateTo('${item.id}')"
-            class="flex flex-col items-center justify-center py-1 rounded-xl ${active ? 'text-navy font-bold' : 'text-mist-text font-medium'}"
-          >
-            <svg class="w-5 h-5 mb-0.5 ${active ? 'text-ice' : 'text-mist-text'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${active ? '2' : '1.6'}" stroke-linecap="round" stroke-linejoin="round">
-              ${item.svg}
-            </svg>
-            <span class="text-[10px] tracking-wide">${item.label}</span>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function renderApp() {
-      updateHeaderLockUI();
-      renderBottomNav();
-      const mainEl = document.getElementById('app-main');
-      if (!mainEl) return;
-
-      if (state.activeTab === 'home') mainEl.innerHTML = renderHomeView();
-      else if (state.activeTab === 'checklist') mainEl.innerHTML = renderChecklistView();
-      else if (state.activeTab === 'itinerary') mainEl.innerHTML = renderItineraryView();
-      else if (state.activeTab === 'ledger') mainEl.innerHTML = renderLedgerView();
-      else if (state.activeTab === 'guide') mainEl.innerHTML = renderGuideView();
-    }
-
-    /* ==========================================================================
-       13. 30秒新手使用導覽互動視窗（5步驟圖文卡片 + 一鍵跳轉體驗）
+       13. 30 秒新手導覽彈窗
        ========================================================================== */
     const QUICK_GUIDE_STEPS = [
       {
-        step: 'STEP 01 / 05',
-        icon: '📱',
-        title: '加到手機桌面・斷網也能秒開',
-        desc: '在 iPhone Safari 點底部「分享 → 加入主畫面」（Android Chrome 點右上角「安裝應用程式」），就能變成專屬雪國 App；所有行程、飯店電話與記帳皆支援 100% 離線使用。',
-        highlights: [
-          '右上角「🔒 緊急與領隊專線」將於出發日 12/02 00:00 自動解鎖一鍵撥號，防止出發前誤觸。',
-          '首頁顯示即時北海道氣溫與日圓自動匯率換算，免連網也能輸入金額試算台幣。'
-        ],
-        actionLabel: '看緊急聯絡專線 →',
-        actionCode: 'closeQuickGuideModal(); openContactModal();'
+        badge: 'STEP 01 / 05 · 集合與緊急專線',
+        title: '隨時掌握集合資訊與防誤觸專線',
+        desc: '首頁封面置頂顯示桃園集合櫃檯、航班與「桃紅色_插畫」行李牌；右上角「緊急與領隊專線」設有出發前防誤觸鎖定，12/02 出發日自動開放一鍵撥號。'
       },
       {
-        step: 'STEP 02 / 05',
-        icon: '🗣️',
-        title: '血拼免稅日文發聲 ＆ 互動測距地圖',
-        desc: '藥妝店或免稅櫃檯結帳免緊張！首頁內建 6 句血拼必備日文，點一下直接播放日語語音，還能全螢幕放大顯示大字卡給店員看。',
-        highlights: [
-          '首頁「北海道五日路線圖釘地圖」可點「🔍 放大」，連續點選任意兩個地點就能畫線算出相差幾公里！',
-          '點選單一圖釘還可直接開啟 Google Maps 路線導航。'
-        ],
-        actionLabel: '試玩放大路線地圖 →',
-        actionCode: 'closeQuickGuideModal(); openHokkaidoMapZoom();'
+        badge: 'STEP 02 / 05 · 行前與親友代購',
+        title: '雙模式清單＋一鍵轉入記帳',
+        desc: '底部「清單」分頁可切換「行前準備清單」與「親友代購清單」，代購可附加商品參考圖、標記需託運，買到後按「💰 轉入記帳」自動換算台幣並產生 LINE 請款明細。'
       },
       {
-        step: 'STEP 03 / 05',
-        icon: '⏰',
-        title: '導遊宣布集合時間・雙重鬧鐘提醒',
-        desc: '切換到底部「行程」分頁，每個景點下方都有「⏱ 設集合鬧鐘」，點選 20 / 30 / 45 分鐘自動幫你推算幾點上車。',
-        highlights: [
-          '網頁前景到點會連續震動 5 次＋循環鈴聲提醒，也可一鍵跳轉 iPhone 捷徑或複製指令給 Siri / Google 助理設系統鬧鐘！',
-          '每個景點與當地必吃美食（如幸運小丑漢堡、LeTAO）都附有獨立地圖導航與建議拍照角度。'
-        ],
-        actionLabel: '前往每日行程分頁 →',
-        actionCode: "closeQuickGuideModal(); navigateTo('itinerary');"
+        badge: 'STEP 03 / 05 · 每日行程與集合鬧鐘',
+        title: '自由活動秒設集合時間提醒',
+        desc: '在「行程」分頁點任一景點的「⏱ 設集合鬧鐘」，輸入導遊宣布的停留分鐘數，自動推算集合時間並支援前景震動鈴聲與 iPhone 捷徑喚醒系統鬧鐘。'
       },
       {
-        step: 'STEP 04 / 05',
-        icon: '🛍️',
-        title: '行前行李打勾 ＆ 親友代購神助手',
-        desc: '底部「清單」分頁可自由切換「✓ 行前準備清單」與「🛍️ 親友代購清單」，幫家人同事代買藥妝零食再也不會漏買或算錯錢。',
-        highlights: [
-          '代購項目可上傳商品參考圖，在藥妝店點開縮圖就能直接放大拿給店員找貨。',
-          '買到後點「💰 轉入記帳」自動同步至旅費頁；回國按「📋 複製請款明細」直接貼給親友算錢！'
-        ],
-        actionLabel: '開啟親友代購清單 →',
-        actionCode: "closeQuickGuideModal(); navigateTo('checklist', 'proxy');"
+        badge: 'STEP 04 / 05 · 離線記帳與日文發聲',
+        title: '結帳按一聲日文＋日圓台幣雙記帳',
+        desc: '首頁內建 6 句藥妝免稅必備日文真人發聲與全螢幕大字卡；「記帳」分頁完全離線可用，支援日圓自動換算台幣與行前台幣支出紀錄。'
       },
       {
-        step: 'STEP 05 / 05',
-        icon: '📮',
-        title: '雙幣別離線記帳 ＆ 五日紀念明信片',
-        desc: '「記帳」分頁支援日圓消費自動換算台幣，以及行前台幣支出直記；「手冊專區」還收錄四晚飯店設施、海關檢疫紅線與退稅試算。',
-        highlights: [
-          '「手冊專區 → 皮克敏收集」內建「📮 五日紀念明信片合成器」，選取手機照片就能合成專屬雪國明信片存進相簿！',
-          '祝您有一趟溫暖又難忘的北海道雪國五日之旅 ❄️'
-        ],
-        actionLabel: '體驗紀念明信片合成 →',
-        actionCode: 'closeQuickGuideModal(); openPostcardStudio(1);'
+        badge: 'STEP 05 / 05 · 紀念明信片與 5 秒飄雪短片',
+        title: '本機零流量製作明信片與動態底片',
+        desc: '前往「手冊 → 皮克敏收集」開啟合成器，可套用 6 款雪國紀念相框（含復古北海道車票），或選 2～5 張照片輸出《第一場雪 / 夜雪》5 秒飄雪小短片！'
       }
     ];
 
     function openQuickGuideModal(step = 0) {
-      state.quickGuideStep = Math.max(0, Math.min(QUICK_GUIDE_STEPS.length - 1, step));
-      renderQuickGuideModalContent();
+      state.quickGuideStep = step;
+      renderQuickGuideCard();
       const modal = document.getElementById('quick-guide-modal');
       if (modal) {
         modal.classList.remove('hidden');
@@ -5460,101 +5293,98 @@
       lockBodyScroll(false);
     }
 
-    function renderQuickGuideModalContent() {
+    function renderQuickGuideCard() {
       const card = document.getElementById('quick-guide-card');
       if (!card) return;
       const idx = state.quickGuideStep;
-      const item = QUICK_GUIDE_STEPS[idx];
+      const item = QUICK_GUIDE_STEPS[idx] || QUICK_GUIDE_STEPS[0];
       const isLast = idx === QUICK_GUIDE_STEPS.length - 1;
 
       card.innerHTML = `
-        <div class="flex items-start justify-between gap-2 pb-3 border-b hairline mb-3.5">
-          <div>
-            <div class="text-[10px] font-bold tracking-[0.2em] text-ice uppercase">YUKI JOURNAL QUICK TOUR · ${item.step}</div>
-            <h3 class="font-serif text-base font-bold text-navy mt-0.5">30秒新手快速導覽</h3>
-          </div>
-          <button type="button" onclick="closeQuickGuideModal()" class="w-8 h-8 rounded-full bg-snow border hairline text-mist-text text-sm flex items-center justify-center shrink-0">✕</button>
+        <div class="flex items-center justify-between pb-3 border-b hairline mb-3">
+          <span class="text-[10px] font-bold tracking-[0.18em] text-ice uppercase">${item.badge}</span>
+          <button type="button" onclick="closeQuickGuideModal()" class="w-8 h-8 rounded-full bg-snow border hairline text-mist-text text-sm flex items-center justify-center">✕</button>
         </div>
-
-        <!-- 步驟進度指示點 -->
-        <div class="grid grid-cols-5 gap-1.5 mb-4">
-          ${QUICK_GUIDE_STEPS.map((_, i) => `
-            <button
-              type="button"
-              onclick="openQuickGuideModal(${i})"
-              class="h-1.5 rounded-full transition-all ${i === idx ? 'bg-ice' : i < idx ? 'bg-navy' : 'bg-mist'}"
-              aria-label="第 ${i + 1} 步"
-            ></button>
-          `).join('')}
-        </div>
-
-        <!-- 步驟核心卡片 -->
-        <div class="rounded-2xl bg-snow border hairline p-4 mb-3.5">
-          <div class="flex items-center gap-2.5 mb-2">
-            <div class="w-10 h-10 rounded-2xl bg-navy text-white flex items-center justify-center text-lg shrink-0">
-              ${item.icon}
-            </div>
-            <h4 class="font-serif text-base font-bold text-navy leading-snug">${item.title}</h4>
-          </div>
-          <p class="text-xs text-navy-soft leading-relaxed mb-3">${item.desc}</p>
-          <div class="space-y-1.5 pt-2.5 border-t hairline">
-            ${item.highlights.map(h => `
-              <div class="flex items-start gap-2 text-[11px] text-mist-text leading-relaxed">
-                <span class="text-ice font-bold shrink-0">✦</span>
-                <span>${h}</span>
-              </div>
+        <h3 class="font-serif text-lg font-bold text-navy mb-2">${item.title}</h3>
+        <p class="text-xs text-navy-soft leading-relaxed mb-5">${item.desc}</p>
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            ${QUICK_GUIDE_STEPS.map((_, i) => `
+              <span class="h-1.5 rounded-full ${i === idx ? 'w-5 bg-navy' : 'w-1.5 bg-mist-dark'}"></span>
             `).join('')}
           </div>
-        </div>
-
-        <!-- 立即體驗該功能快捷按鈕 -->
-        <button
-          type="button"
-          onclick="${item.actionCode}"
-          class="w-full mb-3 py-2.5 px-3 rounded-xl bg-ice-pale/80 border border-ice-light text-ice-dark text-xs font-bold"
-        >
-          ${item.actionLabel}
-        </button>
-
-        <!-- 上一步 / 下一步導覽控制 -->
-        <div class="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onclick="${idx > 0 ? `openQuickGuideModal(${idx - 1})` : 'closeQuickGuideModal()'}"
-            class="py-2.5 rounded-xl border hairline bg-snow text-xs font-semibold text-mist-text"
-          >
-            ${idx > 0 ? '← 上一步' : '略過導覽'}
-          </button>
-          <button
-            type="button"
-            onclick="${isLast ? 'closeQuickGuideModal()' : `openQuickGuideModal(${idx + 1})`}"
-            class="py-2.5 rounded-xl bg-navy text-white text-xs font-bold"
-          >
-            ${isLast ? '完成並開始使用 ✓' : '下一步 →'}
-          </button>
+          <div class="flex items-center gap-2">
+            ${idx > 0 ? `<button type="button" onclick="openQuickGuideModal(${idx - 1})" class="px-3 py-2 rounded-xl border hairline bg-snow text-xs font-semibold text-navy">上一步</button>` : ''}
+            <button type="button" onclick="${isLast ? 'closeQuickGuideModal()' : `openQuickGuideModal(${idx + 1})`}" class="px-4 py-2 rounded-xl bg-navy text-white text-xs font-bold">
+              ${isLast ? '開始使用 ✓' : '下一步 →'}
+            </button>
+          </div>
         </div>
       `;
     }
 
+    /* ==========================================================================
+       14. 底部導覽列與全站主渲染引擎
+       ========================================================================== */
+    function renderBottomNav() {
+      const navGrid = document.getElementById('bottom-nav-grid');
+      if (!navGrid) return;
+      const tabs = [
+        { id: 'home', icon: '❄', label: '首頁' },
+        { id: 'checklist', icon: '✓', label: '清單' },
+        { id: 'itinerary', icon: '🗺', label: '行程' },
+        { id: 'ledger', icon: '¥', label: '記帳' },
+        { id: 'guide', icon: '📖', label: '手冊' }
+      ];
+      navGrid.innerHTML = tabs.map(t => {
+        const active = state.activeTab === t.id;
+        return `
+          <button
+            onclick="navigateTo('${t.id}')"
+            class="flex flex-col items-center justify-center py-1 rounded-xl ${active ? 'text-navy font-bold' : 'text-mist-text'}"
+          >
+            <span class="w-7 h-7 rounded-xl flex items-center justify-center text-sm mb-0.5 ${active ? 'bg-navy text-white' : ''}">${t.icon}</span>
+            <span class="text-[10px]">${t.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderApp() {
+      updateHeaderLockUI();
+      renderBottomNav();
+      const mainEl = document.getElementById('app-main');
+      if (!mainEl) return;
+
+      if (state.activeTab === 'home') {
+        mainEl.innerHTML = renderHomeView();
+      } else if (state.activeTab === 'checklist') {
+        mainEl.innerHTML = renderChecklistView();
+      } else if (state.activeTab === 'itinerary') {
+        mainEl.innerHTML = renderItineraryView();
+      } else if (state.activeTab === 'ledger') {
+        mainEl.innerHTML = renderLedgerView();
+      } else if (state.activeTab === 'guide') {
+        mainEl.innerHTML = renderGuideView();
+      }
+      updateUndoBannerUI();
+    }
+
+    /* 啟動初始化與背景省電監聽 */
     initStorageData();
     renderApp();
-    // 預載 iOS Safari 語音引擎清單，確保第一次點擊日文發聲即流暢播報
-    if ('speechSynthesis' in window) {
-      try {
-        window.speechSynthesis.getVoices();
-        window.speechSynthesis.onvoiceschanged = () => {
-          try { window.speechSynthesis.getVoices(); } catch (e) {}
-        };
-      } catch (e) {}
-    }
-    syncLiveExchangeRate(false);
     syncHokkaidoLiveWeather();
-    setInterval(checkGatheringAlarmsTick, 5000);
+    syncLiveExchangeRate(false);
+    setInterval(checkGatheringAlarmsTick, 10000);
 
-    // 手機切至背景或鎖定螢幕時暫停動畫迴圈，節省電力並防止返回時畫面掉幀
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && !firstSnowVideoState.isRecording) {
+      if (document.hidden) {
         stopFirstSnowVideoLoop();
+      } else if (
+        postcardState.mode === 'video' &&
+        !document.getElementById('postcard-studio-modal')?.classList.contains('hidden')
+      ) {
+        previewFirstSnowAnimation();
       }
     });
   </script>
