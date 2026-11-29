@@ -100,6 +100,8 @@
     input[type="time"] {
       -webkit-appearance: none;
       appearance: none;
+      box-sizing: border-box;
+      overflow: hidden;
       min-width: 0;
       width: 100%;
       max-width: 100%;
@@ -4367,34 +4369,62 @@
             `).join('')}
           </div>
         ` : `
-          <!-- 注意與退稅指南 -->
+          <!-- 注意與退稅指南（完整收錄搭機行李、海關紅線申報、日本免稅、電壓消費與泡湯禮儀） -->
           <div class="space-y-3">
+            <!-- 1. 搭機手提與託運行李規定 -->
+            <section class="bg-white rounded-3xl p-4 shadow-card border hairline">
+              <div class="text-[10px] font-semibold tracking-[0.18em] text-ice uppercase mb-1">FLIGHT LUGGAGE RULES · 長榮航空行李規範</div>
+              <h2 class="font-serif text-base font-bold text-navy mb-2">搭機手提與託運行李規定</h2>
+              <ul class="space-y-2 text-xs text-navy-soft leading-relaxed">
+                <li>• <strong>託運行李額度</strong>：經濟艙每人<strong>免費託運 1 件（上限 23 公斤）</strong>；手提隨身行李每人 1 件（限重 7 公斤，尺寸 56×36×23cm 內）＋個人隨身小包 1 件。</li>
+                <li>• <strong>🔋 必須隨身手提（嚴禁託運）</strong>：行動電源、相機／手機備用鋰電池、無線離子夾（不可拆卸電池款禁止攜帶）、傳統打火機（每人限 1 支非防風藍焰型）。</li>
+                <li>• <strong>🧴 必須放入託運行李（手提限 100ml）</strong>：化妝水、乳液、髮蠟、噴霧、清酒、果凍／布丁／起司抹醬／膏狀味噌等液體與膠狀物，單瓶超過 100ml 務必託運（手提液體須裝入 1 公升透明夾鏈袋）。</li>
+                <li>• <strong>✂️ 尖銳與雪地用品</strong>：修眉刀、指甲剪、折疊小剪刀、簡易冰爪請一律放進託運行李，避免安檢被沒收。</li>
+              </ul>
+            </section>
+
+            <!-- 2. 回台海關檢疫與紅線申報規定 -->
+            <section class="bg-white rounded-3xl p-4 shadow-card border hairline">
+              <div class="text-[10px] font-semibold tracking-[0.18em] text-rose-600 uppercase mb-1">CUSTOMS & QUARANTINE · 回台海關與申報紅線</div>
+              <h2 class="font-serif text-base font-bold text-navy mb-2">海關紅線申報與嚴禁攜帶入境物品</h2>
+              <ul class="space-y-2 text-xs text-navy-soft leading-relaxed">
+                <li>• <strong>🚨 紅線檯申報門檻</strong>：入境旅客攜帶<strong>自用及家用行李物品總值逾新台幣 2 萬元</strong>（含免稅店購買之精品、藥妝、伴手禮合併計算）須主動走紅線檯向海關申報；超額煙酒（免稅限捲菸 200 支、酒類 1 公升）及超額現鈔（台幣 10 萬、日幣等值 1 萬美元以上）亦須申報。</li>
+                <li>• <strong>🚫 肉類製品（最高罰 NT$100 萬）</strong>：肉乾、香腸、火腿、肉鬆蛋捲、含肉塊調理包、含肉乾燥泡麵、溫泉蛋／半熟蛋均嚴禁帶回台灣。</li>
+                <li>• <strong>🚫 新鮮蔬果與生乳甜點</strong>：北海道哈密瓜切片、草莓、蘋果、鮮奶生乳捲、半熟起司歐姆蕾（需冷藏生乳類）請在日本當地享用完畢。</li>
+              </ul>
+            </section>
+
+            <!-- 3. 日本退稅與打包密封規定 -->
             <section class="bg-white rounded-3xl p-4 shadow-card border hairline">
               <div class="text-[10px] font-semibold tracking-[0.18em] text-ice uppercase mb-1">TAX-FREE SHOPPING · 日本免稅規定</div>
-              <h2 class="font-serif text-base font-bold text-navy mb-2">免稅門檻與打包密封須知</h2>
+              <h2 class="font-serif text-base font-bold text-navy mb-2">免稅門檻與消耗品密封須知</h2>
               <ul class="space-y-2 text-xs text-navy-soft leading-relaxed">
-                <li>• <strong>免稅門檻</strong>：同一天同一間免稅店消費滿 <strong>¥5,000（未稅）</strong> 即可辦理免稅，結帳時務必出示<strong>護照正本</strong>（不接受影本或照片）。</li>
-                <li>• <strong>消耗品特殊密封袋</strong>：藥妝、零食、保養品、酒類等消耗品會封入透明防拆免稅袋，<strong>離開日本海關前絕對不可拆封使用</strong>，否則海關抽查會被追補 10% 消費稅。</li>
-                <li>• <strong>液體類免稅品</strong>：化妝水、清酒、布丁果凍等超過 100ml 之免稅品，回程辦理登機前必須放入<strong>託運行李</strong>，不可手提過安檢。</li>
+                <li>• <strong>免稅門檻</strong>：同一天同一間免稅店消費滿 <strong>¥5,000（未稅）</strong> 即可辦理免稅，結帳時務必出示<strong>護照正本</strong>（不接受影本或手機照片）。</li>
+                <li>• <strong>消耗品防拆密封袋</strong>：藥妝、零食、保養品、酒類等消耗品會封入透明防拆免稅袋，<strong>離開日本海關前絕對不可拆封使用</strong>，否則海關抽查會被追補 10% 消費稅。</li>
+                <li>• <strong>一般物品（服飾/精品/電器）</strong>：若與消耗品分開結帳未封袋，雖可於日本期間穿戴使用，但<strong>離境時仍須隨身或託運帶出日本</strong>，不可留給當地親友。</li>
               </ul>
             </section>
 
+            <!-- 4. 日本電壓、消費與飲食禮儀 -->
             <section class="bg-white rounded-3xl p-4 shadow-card border hairline">
-              <div class="text-[10px] font-semibold tracking-[0.18em] text-rose-600 uppercase mb-1">CUSTOMS & QUARANTINE · 回台海關紅線</div>
-              <h2 class="font-serif text-base font-bold text-navy mb-2">嚴禁攜帶入境台灣物品（違者重罰）</h2>
+              <div class="text-[10px] font-semibold tracking-[0.18em] text-ice uppercase mb-1">VOLTAGE & ETIQUETTE · 電壓與消費須知</div>
+              <h2 class="font-serif text-base font-bold text-navy mb-2">日本電壓插座與當地消費禮儀</h2>
               <ul class="space-y-2 text-xs text-navy-soft leading-relaxed">
-                <li>• <strong>🚫 肉類製品（最高罰 NT$100 萬）</strong>：肉乾、香腸、火腿、含肉塊調理包、含肉乾燥泡麵、溫泉蛋／半熟蛋均嚴禁帶回台灣。</li>
-                <li>• <strong>🚫 新鮮蔬果與生乳甜點</strong>：北海道哈密瓜切片、草莓、蘋果、鮮奶生乳捲、半熟起司歐姆蕾（需冷藏生乳類）請在日本當地享用完畢。</li>
-                <li>• <strong>🔋 行動電源與鋰電池</strong>：行動電源、相機備用電池、暖手寶、打火機（每人限1支傳統打火機）<strong>嚴禁託運</strong>，必須放在隨身手提包包上飛機。</li>
+                <li>• <strong>🔌 電壓與插座</strong>：日本電壓為 <strong>100V</strong>（台灣為 110V），插頭同為雙平腳插座，手機與相機充電器皆可直接通用無需變壓器；和室房型牆面插座較少，建議攜帶多孔 USB 快充頭。</li>
+                <li>• <strong>💴 無小費文化與結帳禮儀</strong>：日本餐廳、飯店與計程車皆不收小費（帳單已含服務費）；結帳時請將現金或信用卡放在櫃檯「<strong>零錢小托盤</strong>」上，勿直接遞到店員手中。</li>
+                <li>• <strong>🛍️ 購物袋與邊走邊吃</strong>：日本超商、藥妝與百貨塑膠袋皆需額外付費（約 ¥3～¥10），建議隨身攜帶折疊環保袋；日本街頭忌諱邊走邊吃，買完小吃請在店家旁定點吃完再走。</li>
               </ul>
             </section>
 
+            <!-- 5. 日本溫泉大浴場泡湯禮儀 -->
             <section class="bg-white rounded-3xl p-4 shadow-card border hairline">
-              <div class="text-[10px] font-semibold tracking-[0.18em] text-ice uppercase mb-1">WINTER ONSEN ETIQUETTE</div>
-              <h2 class="font-serif text-base font-bold text-navy mb-2">日本溫泉大浴場泡湯禮儀</h2>
+              <div class="text-[10px] font-semibold tracking-[0.18em] text-ice uppercase mb-1">WINTER ONSEN ETIQUETTE · 泡湯須知</div>
+              <h2 class="font-serif text-base font-bold text-navy mb-2">日本溫泉大浴場泡湯與浴衣穿法</h2>
               <ul class="space-y-2 text-xs text-navy-soft leading-relaxed">
-                <li>• <strong>全裸入浴・長髮盤起</strong>：進入浴池前需先於淋浴區坐著將身體洗淨，長髮務必用髮圈或鯊魚夾盤起，毛巾不可浸入溫泉池中。</li>
-                <li>• <strong>硫磺泉摘除銀飾</strong>：Day 4 登別溫泉含天然硫磺，下水前請將純銀戒指、項鍊、耳環取下收納，避免瞬間氧化變黑。</li>
+                <li>• <strong>全裸入浴・先洗後泡</strong>：不可穿泳衣或圍大浴巾下水；進入浴池前需先於淋浴區<strong>坐著</strong>將身體與頭髮洗淨沖掉泡沫，長髮務必用髮圈或鯊魚夾盤起。</li>
+                <li>• <strong>小毛巾勿入水</strong>：隨身小毛巾可頂在頭上或放在池邊石頭上，<strong>絕對不可浸入溫泉池水中</strong>；回更衣室前請先用小毛巾擦乾身體再踩上地墊。</li>
+                <li>• <strong>👘 浴衣穿法「左上右下」</strong>：穿日式浴衣時務必<strong>左側衣襟壓在右側上方</strong>（右上左下為喪禮穿法），腰帶繫於腰部位置（女性繫腰間、男性偏髖部）。</li>
+                <li>• <strong>💍 硫磺泉摘除銀飾</strong>：Day 4 登別溫泉含天然硫磺成分，下水前請務必取下純銀戒指、項鍊與耳環，避免瞬間氧化變黑；泡湯前後記得多補充溫水。</li>
               </ul>
             </section>
           </div>
@@ -4993,19 +5023,33 @@
 
       const durationMs = 5000;
       const startTime = performance.now();
+      let safetyTimeoutId = null;
+
+      const finishRecordingSafely = () => {
+        if (safetyTimeoutId) {
+          clearTimeout(safetyTimeoutId);
+          safetyTimeoutId = null;
+        }
+        try {
+          if (recorder && recorder.state === 'recording') recorder.stop();
+        } catch (err) {}
+      };
+
+      safetyTimeoutId = setTimeout(finishRecordingSafely, durationMs + 1500);
       recorder.start();
 
       const recordFrame = now => {
+        if (!firstSnowVideoState.isRecording) return;
         const elapsed = now - startTime;
         const p = Math.min(1, elapsed / durationMs);
         drawFirstSnowFrameAtProgress(p);
         if (badge) {
-          badge.textContent = `● 錄製中 ${(elapsed / 1000).toFixed(1)}s / 5.0s`;
+          badge.textContent = `● 錄製中 ${(Math.min(5, elapsed / 1000)).toFixed(1)}s / 5.0s`;
         }
         if (elapsed < durationMs) {
           firstSnowVideoState.animReqId = requestAnimationFrame(recordFrame);
         } else {
-          if (recorder.state === 'recording') recorder.stop();
+          finishRecordingSafely();
         }
       };
       firstSnowVideoState.animReqId = requestAnimationFrame(recordFrame);
@@ -5385,6 +5429,13 @@
     syncLiveExchangeRate(false);
     syncHokkaidoLiveWeather();
     setInterval(checkGatheringAlarmsTick, 5000);
+
+    // 手機切至背景或鎖定螢幕時暫停動畫迴圈，節省電力並防止返回時畫面掉幀
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && !firstSnowVideoState.isRecording) {
+        stopFirstSnowVideoLoop();
+      }
+    });
   </script>
 </body>
 </html>
