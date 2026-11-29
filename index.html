@@ -525,10 +525,10 @@
         </button>
       </div>
 
-      <!-- 模式 B：第一場雪 / 夜雪 5 秒多圖飄雪小短片面板 -->
+      <!-- 模式 B：第一場雪 / 夜雪 5 秒單圖飄雪小短片面板 -->
       <div id="pc-video-panel" class="hidden space-y-2.5">
         <div class="rounded-2xl bg-ice-pale/55 border border-ice-light p-2.5 text-[11px] text-navy-soft leading-relaxed">
-          🎞️ <strong>35mm 電影底片動態明信片</strong>：選取 <strong>2～5 張</strong>照片，搭配柔和淡入淡出轉場與飄雪特效，本機零流量生成 <strong>5 秒小短片</strong>！
+          🎞️ <strong>35mm 電影底片動態明信片</strong>：上傳 <strong>1 張</strong>喜愛的照片，搭配「第一場雪」或「夜雪」底片與飄雪特效，本機零流量生成 <strong>5 秒動態小短片</strong>！
         </div>
 
         <!-- 短片底片背景選擇（第一場雪 / 夜雪）與 飄雪特效選擇（飄白雪 / 飄雪花） -->
@@ -567,15 +567,13 @@
 
         <div class="flex items-center justify-between gap-2">
           <label class="flex-1 py-2.5 px-3 rounded-xl bg-ice text-white text-xs font-bold text-center cursor-pointer shadow-card">
-            <span>📸 多選 2～5 張照片（目前 <span id="fs-photo-count">0</span> 張）</span>
-            <input id="first-snow-photos-input" type="file" accept="image/*" multiple onchange="handleFirstSnowMultiPhotos(event)" class="hidden" />
+            <span id="fs-upload-label">📸 從相簿選擇 1 張照片</span>
+            <input id="first-snow-photos-input" type="file" accept="image/*" onchange="handleFirstSnowSinglePhoto(event)" class="hidden" />
           </label>
-          <button type="button" onclick="previewFirstSnowAnimation()" class="px-3 py-2.5 rounded-xl border hairline bg-snow text-xs font-bold text-navy shrink-0">
-            ▶ 預覽動畫
+          <button type="button" onclick="resetFirstSnowVideoPhoto()" class="px-3 py-2.5 rounded-xl border hairline bg-snow text-xs font-bold text-navy shrink-0">
+            重置照片
           </button>
         </div>
-
-        <div id="fs-thumbs-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-h-[20px]"></div>
 
         <button
           type="button"
@@ -4497,7 +4495,7 @@
       effectType: 'snowball', // 'snowball' (飄白雪) | 'snowflake' (飄雪花)
       frameImg: null,
       frameCache: {},
-      photos: [],
+      photo: null,
       snowflakes: [],
       animReqId: null,
       lastFrameTime: 0,
@@ -4789,8 +4787,38 @@
     }
 
     /* ==========================================================================
-       11.6 第一場雪 / 夜雪 5 秒多圖飄雪小短片引擎（離屏快取＋30fps節流零卡頓）
+       11.6 第一場雪 / 夜雪 5 秒單圖飄雪小短片引擎（預載快取＋即時切換零延遲）
        ========================================================================== */
+    function redrawFirstSnowNow() {
+      const canvas = document.getElementById('first-snow-video-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      renderFirstSnowVideoFrame(ctx, canvas.width, canvas.height);
+    }
+
+    function preloadAllFirstSnowBgImages() {
+      Object.keys(FIRST_SNOW_VIDEO_FRAMES).forEach(id => {
+        if (firstSnowVideoState.frameCache[id]) return;
+        const cfg = FIRST_SNOW_VIDEO_FRAMES[id];
+        const img = new Image();
+        img.onload = () => {
+          firstSnowVideoState.frameCache[id] = img;
+          if (firstSnowVideoState.bgId === id) {
+            firstSnowVideoState.frameImg = img;
+            redrawFirstSnowNow();
+          }
+        };
+        img.onerror = () => {
+          if (firstSnowVideoState.bgId === id) {
+            firstSnowVideoState.frameImg = null;
+            redrawFirstSnowNow();
+          }
+        };
+        img.src = cfg.file;
+      });
+    }
+
     function selectFirstSnowVideoBg(bgId) {
       firstSnowVideoState.bgId = bgId;
       ['first_snow', 'night_snow'].forEach(id => {
@@ -4800,7 +4828,14 @@
           ? 'py-1.5 rounded-lg bg-navy text-white text-[11px] font-bold'
           : 'py-1.5 rounded-lg bg-white border hairline text-navy text-[11px] font-bold';
       });
-      loadFirstSnowBgImage();
+      if (firstSnowVideoState.frameCache[bgId]) {
+        firstSnowVideoState.frameImg = firstSnowVideoState.frameCache[bgId];
+        redrawFirstSnowNow();
+      } else {
+        firstSnowVideoState.frameImg = null;
+        redrawFirstSnowNow();
+        preloadAllFirstSnowBgImages();
+      }
     }
 
     function selectFirstSnowEffect(fx) {
@@ -4812,6 +4847,7 @@
           ? 'py-1.5 rounded-lg bg-navy text-white text-[11px] font-bold'
           : 'py-1.5 rounded-lg bg-white border hairline text-navy text-[11px] font-bold';
       });
+      redrawFirstSnowNow();
     }
 
     function initSnowParticles(W, H) {
@@ -4827,24 +4863,6 @@
       }));
     }
 
-    function loadFirstSnowBgImage() {
-      const cfg = FIRST_SNOW_VIDEO_FRAMES[firstSnowVideoState.bgId] || FIRST_SNOW_VIDEO_FRAMES.first_snow;
-      if (firstSnowVideoState.frameCache[firstSnowVideoState.bgId]) {
-        firstSnowVideoState.frameImg = firstSnowVideoState.frameCache[firstSnowVideoState.bgId];
-        return;
-      }
-      const img = new Image();
-      img.onload = () => {
-        firstSnowVideoState.frameCache[firstSnowVideoState.bgId] = img;
-        firstSnowVideoState.frameImg = img;
-      };
-      img.onerror = () => {
-        firstSnowVideoState.frameImg = null;
-        showToast(`找不到底片圖檔「${cfg.file}」，將以純色底片預覽`);
-      };
-      img.src = cfg.file;
-    }
-
     function initFirstSnowVideoCanvas() {
       const canvas = document.getElementById('first-snow-video-canvas');
       if (!canvas) return;
@@ -4853,86 +4871,69 @@
       if (firstSnowVideoState.snowflakes.length === 0) {
         initSnowParticles(720, 1280);
       }
-      loadFirstSnowBgImage();
+      if (firstSnowVideoState.frameCache[firstSnowVideoState.bgId]) {
+        firstSnowVideoState.frameImg = firstSnowVideoState.frameCache[firstSnowVideoState.bgId];
+      }
+      preloadAllFirstSnowBgImages();
+      redrawFirstSnowNow();
       previewFirstSnowAnimation();
     }
 
-    function handleFirstSnowMultiPhotos(e) {
-      const files = Array.from(e.target.files || []).slice(0, 5);
-      if (files.length === 0) return;
+    function handleFirstSnowSinglePhoto(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
 
-      const loaded = new Array(files.length);
-      let doneCount = 0;
-      files.forEach((file, idx) => {
-        const objUrl = URL.createObjectURL(file);
-        const rawImg = new Image();
-        rawImg.onload = () => {
-          URL.revokeObjectURL(objUrl);
-          // 預先在離屏畫布縮放至 760px 等級，避免動畫迴圈重複壓縮超大原圖造成卡頓
-          const maxSide = 760;
-          let tw = rawImg.naturalWidth || 720;
-          let th = rawImg.naturalHeight || 960;
-          if (tw > maxSide || th > maxSide) {
-            if (tw >= th) {
-              th = Math.round((th * maxSide) / tw);
-              tw = maxSide;
-            } else {
-              tw = Math.round((tw * maxSide) / th);
-              th = maxSide;
-            }
+      const objUrl = URL.createObjectURL(file);
+      const rawImg = new Image();
+      rawImg.onload = () => {
+        URL.revokeObjectURL(objUrl);
+        const maxSide = 760;
+        let tw = rawImg.naturalWidth || 720;
+        let th = rawImg.naturalHeight || 960;
+        if (tw > maxSide || th > maxSide) {
+          if (tw >= th) {
+            th = Math.round((th * maxSide) / tw);
+            tw = maxSide;
+          } else {
+            tw = Math.round((tw * maxSide) / th);
+            th = maxSide;
           }
-          const offCanvas = document.createElement('canvas');
-          offCanvas.width = tw;
-          offCanvas.height = th;
-          const offCtx = offCanvas.getContext('2d');
-          if (offCtx) {
-            offCtx.drawImage(rawImg, 0, 0, tw, th);
-            loaded[idx] = {
-              source: offCanvas,
-              w: tw,
-              h: th,
-              thumbUrl: offCanvas.toDataURL('image/jpeg', 0.65)
-            };
-          }
-          doneCount += 1;
-          if (doneCount === files.length) {
-            firstSnowVideoState.photos = loaded.filter(Boolean);
-            e.target.value = '';
-            updateFirstSnowThumbsUI();
-            previewFirstSnowAnimation();
-            showToast(`已載入 ${firstSnowVideoState.photos.length} 張照片，點下方可輸出 5 秒短片`);
-          }
-        };
-        rawImg.onerror = () => {
-          URL.revokeObjectURL(objUrl);
-          doneCount += 1;
-          if (doneCount === files.length) {
-            firstSnowVideoState.photos = loaded.filter(Boolean);
-            e.target.value = '';
-            updateFirstSnowThumbsUI();
-          }
-        };
-        rawImg.src = objUrl;
-      });
+        }
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = tw;
+        offCanvas.height = th;
+        const offCtx = offCanvas.getContext('2d');
+        if (offCtx) {
+          offCtx.drawImage(rawImg, 0, 0, tw, th);
+          firstSnowVideoState.photo = {
+            source: offCanvas,
+            w: tw,
+            h: th
+          };
+          const lbl = document.getElementById('fs-upload-label');
+          if (lbl) lbl.textContent = '🔄 更換其他照片';
+          redrawFirstSnowNow();
+          previewFirstSnowAnimation();
+          showToast('已載入照片，點下方可輸出 5 秒飄雪短片');
+        }
+        e.target.value = '';
+      };
+      rawImg.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        e.target.value = '';
+        showToast('照片讀取失敗，請選擇其他圖片');
+      };
+      rawImg.src = objUrl;
     }
 
-    function updateFirstSnowThumbsUI() {
-      const countEl = document.getElementById('fs-photo-count');
-      const stripEl = document.getElementById('fs-thumbs-strip');
-      if (countEl) countEl.textContent = String(firstSnowVideoState.photos.length);
-      if (!stripEl) return;
-
-      if (firstSnowVideoState.photos.length === 0) {
-        stripEl.innerHTML = '';
-        return;
-      }
-
-      stripEl.innerHTML = firstSnowVideoState.photos.map((item, idx) => `
-        <div class="relative w-11 h-14 rounded-lg overflow-hidden border hairline shrink-0 bg-snow">
-          <img src="${item.thumbUrl}" alt="照片${idx + 1}" class="w-full h-full object-cover" />
-          <span class="absolute bottom-0.5 right-0.5 px-1 rounded bg-navy/80 text-white text-[9px] font-bold">${idx + 1}</span>
-        </div>
-      `).join('');
+    function resetFirstSnowVideoPhoto() {
+      firstSnowVideoState.photo = null;
+      const inp = document.getElementById('first-snow-photos-input');
+      const lbl = document.getElementById('fs-upload-label');
+      if (inp) inp.value = '';
+      if (lbl) lbl.textContent = '📸 從相簿選擇 1 張照片';
+      redrawFirstSnowNow();
+      showToast('已重置短片照片');
     }
 
     function drawHexSnowflake(ctx, x, y, radius, rot, alpha) {
@@ -4956,7 +4957,7 @@
       ctx.restore();
     }
 
-    function renderFirstSnowVideoFrame(ctx, W, H, elapsedMs, durationMs) {
+    function renderFirstSnowVideoFrame(ctx, W, H) {
       const cfg = FIRST_SNOW_VIDEO_FRAMES[firstSnowVideoState.bgId] || FIRST_SNOW_VIDEO_FRAMES.first_snow;
       ctx.clearRect(0, 0, W, H);
 
@@ -4968,15 +4969,15 @@
         ctx.fillRect(0, 0, W, H);
       }
 
-      // 2. 計算照片視窗並以穩定置中（無左右移動推拉）＋柔和淡入淡出轉場繪製照片
+      // 2. 計算照片視窗並以穩定置中（無淡入淡出轉場）繪製單張照片
       const sx = W * cfg.slot.x;
       const sy = H * cfg.slot.y;
       const sw = W * cfg.slot.w;
       const sh = H * cfg.slot.h;
 
-      const drawCoverCentered = (pItem, alpha) => {
+      const pItem = firstSnowVideoState.photo;
+      if (pItem) {
         ctx.save();
-        ctx.globalAlpha = alpha;
         ctx.beginPath();
         ctx.rect(sx, sy, sw, sh);
         ctx.clip();
@@ -4995,21 +4996,6 @@
         const dy = sy + (sh - dh) / 2;
         ctx.drawImage(pItem.source, dx, dy, dw, dh);
         ctx.restore();
-      };
-
-      const photos = firstSnowVideoState.photos;
-      if (photos.length > 0) {
-        const count = photos.length;
-        const segDur = durationMs / count;
-        const curIdx = Math.min(count - 1, Math.floor(elapsedMs / segDur));
-        const segProgress = (elapsedMs - curIdx * segDur) / segDur;
-        drawCoverCentered(photos[curIdx], 1);
-
-        if (count > 1 && segProgress > 0.72) {
-          const nextIdx = (curIdx + 1) % count;
-          const fadeAlpha = Math.min(1, (segProgress - 0.72) / 0.28);
-          drawCoverCentered(photos[nextIdx], fadeAlpha);
-        }
       } else {
         ctx.save();
         ctx.fillStyle = firstSnowVideoState.bgId === 'night_snow' ? '#1E293B' : '#E2E8F0';
@@ -5017,7 +5003,7 @@
         ctx.fillStyle = firstSnowVideoState.bgId === 'night_snow' ? '#BAE6FD' : '#475569';
         ctx.font = 'bold 26px "Noto Sans TC", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('請點下方多選 2～5 張照片', sx + sw / 2, sy + sh / 2 - 12);
+        ctx.fillText('請點下方選擇 1 張雪景照片', sx + sw / 2, sy + sh / 2 - 12);
         ctx.font = '20px "Noto Sans TC", sans-serif';
         ctx.fillText(`目前樣式：${cfg.label} × ${firstSnowVideoState.effectType === 'snowflake' ? '飄雪花' : '飄白雪'}`, sx + sw / 2, sy + sh / 2 + 26);
         ctx.restore();
@@ -5070,15 +5056,12 @@
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      const startTime = performance.now();
       firstSnowVideoState.lastFrameTime = 0;
       const loop = (now) => {
         if (firstSnowVideoState.isRecording) return;
-        // 節流至 ~30fps，避免高刷新率螢幕過度重繪造成切換遲鈍
         if (now - firstSnowVideoState.lastFrameTime >= 32) {
           firstSnowVideoState.lastFrameTime = now;
-          const elapsed = (now - startTime) % 5000;
-          renderFirstSnowVideoFrame(ctx, canvas.width, canvas.height, elapsed, 5000);
+          renderFirstSnowVideoFrame(ctx, canvas.width, canvas.height);
         }
         firstSnowVideoState.animReqId = requestAnimationFrame(loop);
       };
@@ -5086,8 +5069,8 @@
     }
 
     function exportFirstSnowVideo() {
-      if (firstSnowVideoState.photos.length < 2) {
-        showToast('請先多選 2～5 張照片再生成 5 秒小短片');
+      if (!firstSnowVideoState.photo) {
+        showToast('請先從相簿選擇 1 張照片再生成 5 秒小短片');
         return;
       }
       if (firstSnowVideoState.isRecording) return;
@@ -5170,7 +5153,6 @@
       const startTime = performance.now();
       recorder.start(250);
 
-      // 硬性超時保險（6.5秒），確保任何手機裝置都不會卡在錄製狀態
       const safetyTimeout = setTimeout(() => {
         if (recorder && recorder.state === 'recording') {
           try { recorder.stop(); } catch (e) { finishCleanup(); }
@@ -5183,7 +5165,7 @@
           return;
         }
         const elapsed = now - startTime;
-        renderFirstSnowVideoFrame(ctx, canvas.width, canvas.height, Math.min(elapsed, durationMs), durationMs);
+        renderFirstSnowVideoFrame(ctx, canvas.width, canvas.height);
         if (badge) {
           badge.textContent = `● 錄製中 ${(Math.min(5, elapsed / 1000)).toFixed(1)}s / 5.0s`;
         }
