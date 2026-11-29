@@ -318,55 +318,59 @@
             <input id="timer-gather-time" type="time" oninput="refreshAlarmCommandPreview()" class="w-full min-w-0 rounded-xl border border-ice-light bg-white px-3 py-2 text-sm font-bold text-navy" />
           </div>
 
-          <!-- 提前響鈴偏移 -->
-          <div class="pt-0.5">
-            <label class="block text-xs font-bold text-ice-dark mb-1">鬧鐘響鈴時機（自動扣除提前分鐘數）</label>
+          <div>
+            <label class="block text-xs font-bold text-ice-dark mb-1">提前幾分鐘響鈴提醒</label>
             <div class="grid grid-cols-4 gap-1.5">
               <button type="button" data-lead="0" onclick="selectTimerLeadMins(0)" class="timer-lead-btn py-1.5 rounded-lg border border-navy bg-navy text-white text-[11px] font-bold">準點響鈴</button>
-              <button type="button" data-lead="5" onclick="selectTimerLeadMins(5)" class="timer-lead-btn py-1.5 rounded-lg border hairline bg-white text-navy text-[11px] font-bold">提前5分</button>
-              <button type="button" data-lead="10" onclick="selectTimerLeadMins(10)" class="timer-lead-btn py-1.5 rounded-lg border hairline bg-white text-navy text-[11px] font-bold">提前10分</button>
-              <button type="button" data-lead="15" onclick="selectTimerLeadMins(15)" class="timer-lead-btn py-1.5 rounded-lg border hairline bg-white text-navy text-[11px] font-bold">提前15分</button>
+              <button type="button" data-lead="5" onclick="selectTimerLeadMins(5)" class="timer-lead-btn py-1.5 rounded-lg border hairline bg-white text-navy text-[11px] font-bold">提前 5 分</button>
+              <button type="button" data-lead="10" onclick="selectTimerLeadMins(10)" class="timer-lead-btn py-1.5 rounded-lg border hairline bg-white text-navy text-[11px] font-bold">提前 10 分</button>
+              <button type="button" data-lead="15" onclick="selectTimerLeadMins(15)" class="timer-lead-btn py-1.5 rounded-lg border hairline bg-white text-navy text-[11px] font-bold">提前 15 分</button>
             </div>
           </div>
 
-          <label class="flex items-center justify-between gap-2 pt-1.5 border-t border-ice-light/80 cursor-pointer">
-            <span class="text-xs font-bold text-navy">🔔 網頁前景連續震動 5 次＋重複鈴聲</span>
-            <input id="timer-alarm-enabled" type="checkbox" checked class="w-4 h-4 accent-sky-600" />
-          </label>
+          <div class="flex items-center justify-between pt-1">
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-navy cursor-pointer">
+              <input id="timer-alarm-enabled" type="checkbox" checked class="w-4 h-4 accent-sky-600" />
+              <span>啟用網頁前景震動＋鈴聲提醒</span>
+            </label>
+            <button type="button" onclick="playGatheringAlarmChime(true)" class="px-2.5 py-1 rounded-lg bg-white border border-ice-light text-[11px] font-bold text-ice-dark">
+              🔔 測試鈴聲
+            </button>
+          </div>
         </div>
 
-        <!-- 3. iPhone 捷徑 / Siri 語音指令預覽 -->
+        <!-- 3. 喚醒手機原生系統鬧鐘（iPhone 捷徑 / 複製 Siri 與 Google 助理語音指令） -->
         <div class="rounded-2xl bg-snow border hairline p-3 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-bold text-navy">📱 同步手機系統鬧鐘指令</span>
-            <button type="button" onclick="toggleShortcutGuide()" class="text-[10px] font-bold text-ice-dark underline">iPhone 捷徑設定教學 ▾</button>
-          </div>
-          <div id="alarm-voice-preview" class="rounded-xl bg-white border hairline px-3 py-2 text-xs font-bold text-navy">
-            幫我設定 08:15 的鬧鐘，標籤：集合發車
-          </div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" onclick="launchIphoneShortcutAlarm()" class="py-2 rounded-xl bg-navy text-white text-[11px] font-bold">
-              ⚡ iPhone 捷徑設鬧鐘
+            <span class="text-xs font-bold text-navy">3. 同步設定手機系統鬧鐘（鎖屏也會響）</span>
+            <button type="button" onclick="toggleShortcutGuide()" class="text-[11px] font-bold text-ice underline">
+              iPhone 捷徑教學
             </button>
-            <button type="button" onclick="copyAlarmVoiceCommand()" class="py-2 rounded-xl bg-white border hairline text-navy text-[11px] font-bold">
+          </div>
+
+          <div id="shortcut-setup-guide" class="hidden rounded-xl bg-white border hairline p-2.5 text-[11px] text-navy-soft space-y-1">
+            <div>首次使用請在 iPhone「捷徑」App 新增一個捷徑，名稱取為 <strong class="text-navy">北海道集合鬧鐘</strong>（<button type="button" onclick="copyShortcutNameOnly()" class="text-ice underline font-bold">點此複製名稱</button>），加入動作「設定鬧鐘」並將時間設為「捷徑輸入」即可一鍵設定！</div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="launchIphoneShortcutAlarm()" class="py-2 px-2.5 rounded-xl bg-navy text-white text-[11px] font-bold">
+              📱 iPhone 捷徑設鬧鐘
+            </button>
+            <button type="button" onclick="copyAlarmVoiceCommand()" class="py-2 px-2.5 rounded-xl bg-white border hairline text-navy text-[11px] font-bold">
               📋 複製 Siri / 助理指令
             </button>
           </div>
-          <div id="shortcut-setup-guide" class="hidden pt-2 border-t hairline text-[11px] text-mist-text space-y-1">
-            <div>1. 開啟 iPhone「捷徑」App → 新增捷徑命名為 <button type="button" onclick="copyShortcutNameOnly()" class="underline font-bold text-ice-dark">北海道集合鬧鐘</button></div>
-            <div>2. 加入動作「製作鬧鐘」→ 時間選「捷徑輸入」，即可從網頁一鍵直接建立原生鬧鐘。</div>
+          <div id="alarm-voice-preview" class="text-[10px] text-mist-text bg-white rounded-lg px-2.5 py-1.5 border hairline truncate">
+            幫我設定 08:15 的鬧鐘，標籤：集合發車
           </div>
         </div>
 
         <div class="grid grid-cols-3 gap-2 pt-1">
-          <button type="button" onclick="playGatheringAlarmChime(true)" class="py-2.5 rounded-xl border hairline bg-snow text-xs font-bold text-navy">
-            🔔 測試鈴聲
-          </button>
-          <button type="button" onclick="clearSpotTimer()" class="py-2.5 rounded-xl border border-rose-200 bg-rose-50 text-xs font-bold text-rose-600">
+          <button type="button" onclick="clearSpotTimer()" class="py-2.5 rounded-xl border hairline bg-snow text-xs font-semibold text-rose-600">
             清除鬧鐘
           </button>
-          <button type="button" onclick="saveSpotTimerFromModal()" class="py-2.5 rounded-xl bg-ice text-white text-xs font-bold">
-            ✓ 儲存提醒
+          <button type="button" onclick="saveSpotTimerFromModal()" class="col-span-2 py-2.5 rounded-xl bg-ice text-white text-xs font-bold shadow-card">
+            ✓ 儲存並啟用集合提醒
           </button>
         </div>
       </div>
@@ -407,7 +411,7 @@
     </div>
   </div>
 
-  <!-- 5日紀念明信片拍貼合成器彈窗（支援 7 款單張相框＋第一場雪 5 秒多圖飄雪小短片） -->
+  <!-- 5日紀念明信片拍貼合成器彈窗（支援 6 款單張相框＋第一場雪/夜雪 5 秒多圖飄雪小短片） -->
   <div id="postcard-studio-modal" class="fixed inset-0 z-50 bg-navy/90 hidden items-end sm:items-center justify-center p-2.5 sm:p-4" onclick="closePostcardStudio()">
     <div class="bg-white w-full max-w-lg rounded-3xl p-4 sm:p-5 border hairline shadow-card max-h-[94vh] overflow-y-auto ios-modal-scroll" onclick="event.stopPropagation()">
       <div class="flex items-start justify-between gap-2 pb-3 border-b hairline mb-3">
@@ -418,7 +422,7 @@
         <button onclick="closePostcardStudio()" class="w-8 h-8 rounded-full bg-snow border hairline text-mist-text text-sm flex items-center justify-center shrink-0">✕</button>
       </div>
 
-      <!-- 模式切換：單張靜態明信片 ⇄ 5秒多圖動態短片（第一場雪） -->
+      <!-- 模式切換：單張靜態明信片 ⇄ 5秒多圖動態短片 -->
       <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-snow border hairline mb-3">
         <button
           type="button"
@@ -426,7 +430,7 @@
           onclick="switchPostcardStudioMode('single')"
           class="py-2 rounded-xl bg-navy text-white text-xs font-bold"
         >
-          🖼️ 單張紀念明信片 (7款)
+          🖼️ 單張紀念明信片 (6款)
         </button>
         <button
           type="button"
@@ -434,14 +438,14 @@
           onclick="switchPostcardStudioMode('video')"
           class="py-2 rounded-xl text-mist-text text-xs font-bold"
         >
-          🎬 5秒飄雪短片 (第一場雪)
+          🎬 5秒飄雪小短片
         </button>
       </div>
 
       <!-- 模式 A：單張明信片面板 -->
       <div id="pc-single-panel">
-        <!-- 選擇 D1 ~ D5 + 北海道車票 + 北海道雪 共 7 款相框 -->
-        <div class="grid grid-cols-4 gap-1.5 mb-1.5">
+        <!-- 選擇 D1 ~ D5 + 北海道車票 共 6 款相框 -->
+        <div class="grid grid-cols-3 gap-1.5 mb-1.5">
           <button type="button" data-pc-id="d1" onclick="selectPostcardFrame('d1')" class="pc-day-btn py-1.5 rounded-xl border border-navy bg-navy text-white text-center">
             <div class="text-[10px] font-bold">DAY 01</div>
             <div class="text-[10px]">札幌</div>
@@ -454,12 +458,12 @@
             <div class="text-[10px] font-bold">DAY 03</div>
             <div class="text-[10px]">洞爺湖</div>
           </button>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 mb-3">
           <button type="button" data-pc-id="d4" onclick="selectPostcardFrame('d4')" class="pc-day-btn py-1.5 rounded-xl border hairline bg-snow text-mist-text text-center">
             <div class="text-[10px] font-bold">DAY 04</div>
             <div class="text-[10px]">小樽</div>
           </button>
-        </div>
-        <div class="grid grid-cols-3 gap-1.5 mb-3">
           <button type="button" data-pc-id="d5" onclick="selectPostcardFrame('d5')" class="pc-day-btn py-1.5 rounded-xl border hairline bg-snow text-mist-text text-center">
             <div class="text-[10px] font-bold">DAY 05</div>
             <div class="text-[10px]">新千歲</div>
@@ -468,15 +472,11 @@
             <div class="text-[10px] font-bold">🎫 復古手帳</div>
             <div class="text-[10px]">北海道車票</div>
           </button>
-          <button type="button" data-pc-id="snow" onclick="selectPostcardFrame('snow')" class="pc-day-btn py-1.5 rounded-xl border hairline bg-snow text-mist-text text-center">
-            <div class="text-[10px] font-bold">❄️ 純愛電影</div>
-            <div class="text-[10px]">北海道雪</div>
-          </button>
         </div>
 
         <!-- 畫布即時預覽區（支援手指上下左右拖曳調整照片構圖） -->
         <div class="relative rounded-2xl overflow-hidden border hairline bg-snow mb-3 select-none flex items-center justify-center">
-          <canvas id="postcard-preview-canvas" class="max-h-[48vh] w-auto max-w-full h-auto block touch-none cursor-grab mx-auto"></canvas>
+          <canvas id="postcard-preview-canvas" class="max-h-[46vh] w-auto max-w-full h-auto block touch-none cursor-grab mx-auto"></canvas>
           <div id="postcard-empty-hint" class="absolute inset-0 flex flex-col items-center justify-center p-3 text-center pointer-events-none">
             <div class="px-3.5 py-2.5 rounded-2xl bg-navy/85 text-white shadow-card">
               <div class="text-sm mb-0.5">📷</div>
@@ -487,41 +487,79 @@
         </div>
 
         <!-- 選擇照片按鈕 & 縮放/位置微調控制列 -->
-        <div class="space-y-2.5">
-          <div class="flex items-center gap-2">
-            <label class="flex-1 py-2.5 px-3 rounded-xl bg-ice text-white text-xs font-bold text-center cursor-pointer shadow-card">
-              <span>🖼️ 從相簿選擇照片（自動滿版適配）</span>
-              <input id="postcard-photo-input" type="file" accept="image/*" onchange="handlePostcardPhotoUpload(event)" class="hidden" />
-            </label>
-            <button type="button" onclick="resetPostcardPhotoTransform()" class="px-3 py-2.5 rounded-xl border hairline bg-snow text-xs font-semibold text-navy shrink-0">
-              置中重置
-            </button>
-          </div>
-
-          <div class="rounded-2xl bg-snow border hairline px-3 py-2 flex items-center gap-3">
-            <span class="text-[11px] font-bold text-navy shrink-0">🔍 縮放</span>
-            <input id="postcard-zoom-slider" type="range" min="1" max="2.6" step="0.02" value="1" oninput="updatePostcardZoom(this.value)" class="flex-1 accent-sky-600" />
-            <span id="postcard-zoom-val" class="text-[11px] font-bold text-ice-dark w-10 text-right">1.0x</span>
-          </div>
-
-          <p class="text-[10px] text-mist-text text-center">
-            💡 提示：長方形照片會自動等比例填滿相框不變形，可直接在預覽圖上用手指拖曳調整人物位置。
-          </p>
-
-          <button type="button" onclick="exportPostcardImage()" class="w-full py-3 rounded-2xl bg-navy text-white text-xs font-bold shadow-card">
-            ⬇️ 合成並儲存紀念明信片
+        <div class="flex items-center gap-2 mb-2.5">
+          <label class="flex-1 py-2.5 px-3 rounded-xl bg-ice text-white text-xs font-bold text-center cursor-pointer shadow-card">
+            <span>🖼️ 從相簿選擇照片（自動滿版適配）</span>
+            <input type="file" accept="image/*" onchange="handlePostcardPhotoUpload(event)" class="hidden" />
+          </label>
+          <button type="button" onclick="resetPostcardPhotoTransform()" class="px-3 py-2.5 rounded-xl border hairline bg-snow text-xs font-semibold text-navy shrink-0">
+            置中重置
           </button>
         </div>
+
+        <div class="rounded-2xl bg-snow border hairline px-3.5 py-2 mb-3 flex items-center gap-3">
+          <span class="text-[11px] font-semibold text-navy shrink-0">🔍 縮放</span>
+          <input
+            id="postcard-zoom-slider"
+            type="range"
+            min="1"
+            max="2.5"
+            step="0.05"
+            value="1"
+            oninput="updatePostcardZoom(this.value)"
+            class="flex-1 accent-sky-600"
+          />
+          <span id="postcard-zoom-val" class="text-[11px] font-bold text-ice-dark w-9 text-right">1.0x</span>
+        </div>
+
+        <div class="text-[10px] text-mist-text text-center mb-3">
+          💡 提示：長方形照片會自動等比例填滿相框不變形，可直接在預覽圖上用手指拖曳調整人物位置。
+        </div>
+
+        <button
+          type="button"
+          onclick="exportPostcardImage()"
+          class="w-full py-3 rounded-2xl bg-navy text-white text-xs font-bold shadow-card"
+        >
+          ⬇️ 合成並儲存紀念明信片
+        </button>
       </div>
 
-      <!-- 模式 B：第一場雪 5 秒多圖微推拉＋飄雪小短片面板 -->
-      <div id="pc-video-panel" class="hidden space-y-3">
-        <div class="rounded-2xl bg-ice-pale/55 border border-ice-light p-3 text-[11px] text-navy-soft leading-relaxed">
-          🎞️ <strong>《第一場雪》35mm 電影底片動態明信片</strong>：一次選取 <strong>2～5 張</strong>旅遊照片，自動套用 Ken Burns 電影緩慢推拉鏡頭＋柔和轉場＋白雪飄落特效，本機零流量生成 <strong>5 秒小短片</strong>！
+      <!-- 模式 B：第一場雪 / 夜雪 5 秒多圖飄雪小短片面板 -->
+      <div id="pc-video-panel" class="hidden space-y-2.5">
+        <div class="rounded-2xl bg-ice-pale/55 border border-ice-light p-2.5 text-[11px] text-navy-soft leading-relaxed">
+          🎞️ <strong>35mm 電影底片動態明信片</strong>：選取 <strong>2～5 張</strong>照片，搭配柔和淡入淡出轉場與飄雪特效，本機零流量生成 <strong>5 秒小短片</strong>！
+        </div>
+
+        <!-- 短片底片背景選擇（第一場雪 / 夜雪）與 飄雪特效選擇（飄白雪 / 飄雪花） -->
+        <div class="grid grid-cols-2 gap-2">
+          <div class="rounded-2xl bg-snow border hairline p-2">
+            <div class="text-[10px] font-bold text-mist-text mb-1">1. 底片背景款式</div>
+            <div class="grid grid-cols-2 gap-1">
+              <button type="button" id="fs-bg-first_snow" onclick="selectFirstSnowVideoBg('first_snow')" class="py-1.5 rounded-lg bg-navy text-white text-[11px] font-bold">
+                🤍 第一場雪
+              </button>
+              <button type="button" id="fs-bg-night_snow" onclick="selectFirstSnowVideoBg('night_snow')" class="py-1.5 rounded-lg bg-white border hairline text-navy text-[11px] font-bold">
+                🌌 夜雪
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-snow border hairline p-2">
+            <div class="text-[10px] font-bold text-mist-text mb-1">2. 飄雪粒子特效</div>
+            <div class="grid grid-cols-2 gap-1">
+              <button type="button" id="fs-fx-snowball" onclick="selectFirstSnowEffect('snowball')" class="py-1.5 rounded-lg bg-navy text-white text-[11px] font-bold">
+                ⚪ 飄白雪
+              </button>
+              <button type="button" id="fs-fx-snowflake" onclick="selectFirstSnowEffect('snowflake')" class="py-1.5 rounded-lg bg-white border hairline text-navy text-[11px] font-bold">
+                ❄️ 飄雪花
+              </button>
+            </div>
+          </div>
         </div>
 
         <div class="relative rounded-2xl overflow-hidden border hairline bg-snow flex items-center justify-center">
-          <canvas id="first-snow-video-canvas" class="max-h-[44vh] w-auto max-w-full h-auto block mx-auto"></canvas>
+          <canvas id="first-snow-video-canvas" class="max-h-[42vh] w-auto max-w-full h-auto block mx-auto"></canvas>
           <div id="first-snow-video-badge" class="hidden absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-rose-600 text-white text-[10px] font-bold shadow-card">
             ● 錄製中 0.0s / 5.0s
           </div>
@@ -1314,13 +1352,22 @@
       { id: 'd3', day: 3, title: 'DAY 03 · 洞爺湖列車', file: '雪國旅誌：洞爺湖冬日列車.png', slot: { x: 0.036, y: 0.045, w: 0.618, h: 0.905, angleDeg: 0 } },
       { id: 'd4', day: 4, title: 'DAY 04 · 小樽運河', file: '小樽 OTARU.jpg', slot: { x: 0.036, y: 0.045, w: 0.618, h: 0.905, angleDeg: 0 } },
       { id: 'd5', day: 5, title: 'DAY 05 · 新千歲歸途', file: '新千歲 NEW CHITOSE.jpg', slot: { x: 0.036, y: 0.045, w: 0.618, h: 0.905, angleDeg: 0 } },
-      { id: 'ticket', day: 0, title: '北海道車票・復古牛皮紙手帳', file: '北海道車票.jpg', slot: { x: 0.058, y: 0.122, w: 0.382, h: 0.728, angleDeg: -5.2 } },
-      { id: 'snow', day: 0, title: '北海道雪・純愛電影留白', file: '北海道雪.jpg', slot: { x: 0.156, y: 0.214, w: 0.688, h: 0.514, angleDeg: 0 } }
+      { id: 'ticket', day: 0, title: '北海道車票・復古牛皮紙手帳', file: '北海道車票.jpg', slot: { x: 0.075, y: 0.152, w: 0.354, h: 0.662, angleDeg: -8.8 } }
     ];
 
-    const FIRST_SNOW_VIDEO_FRAME = {
-      file: '第一場雪.jpg',
-      slot: { x: 0.144, y: 0.184, w: 0.712, h: 0.586 }
+    const FIRST_SNOW_VIDEO_FRAMES = {
+      first_snow: {
+        id: 'first_snow',
+        label: '第一場雪',
+        file: '第一場雪.jpg',
+        slot: { x: 0.144, y: 0.184, w: 0.712, h: 0.586 }
+      },
+      night_snow: {
+        id: 'night_snow',
+        label: '夜雪',
+        file: '夜雪.jpg',
+        slot: { x: 0.144, y: 0.184, w: 0.712, h: 0.586 }
+      }
     };
 
     /* 北海道西南部互動小地圖圖釘資料（含真實經緯度供兩點距離計算） */
@@ -4292,28 +4339,28 @@
                 <div class="text-[10px] font-bold tracking-[0.2em] text-ice-mid uppercase">YUKI POSTCARD & VIDEO STUDIO</div>
                 <h2 class="font-serif text-base font-bold mt-0.5">雪國紀念明信片 ＆ 5秒飄雪短片</h2>
                 <p class="text-[11px] text-slate-300 leading-relaxed mt-1">
-                  內建 D1–D5 雪藍插畫框、復古北海道車票手帳框、北海道雪留白框，以及《第一場雪》多圖 5 秒微推拉短片（零流量本機合成）。
-                </p>
-              </div>
-              <span class="text-2xl shrink-0">📮</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2 mt-3">
-              <button
-                type="button"
-                onclick="openPostcardStudio('d1')"
-                class="py-2.5 px-3 rounded-xl bg-white text-navy text-xs font-bold shadow-card"
-              >
-                🖼️ 製作單張明信片
-              </button>
-              <button
-                type="button"
-                onclick="openPostcardStudio('d1'); switchPostcardStudioMode('video');"
-                class="py-2.5 px-3 rounded-xl bg-ice text-white text-xs font-bold shadow-card"
-              >
-                🎬 5秒飄雪小短片
-              </button>
-            </div>
-          </section>
+              內建 D1–D5 雪藍插畫框、復古北海道車票手帳框，以及《第一場雪 / 夜雪》多圖 5 秒飄雪短片（零流量本機合成）。
+            </p>
+          </div>
+          <span class="text-2xl shrink-0">📮</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 mt-3">
+          <button
+            type="button"
+            onclick="openPostcardStudio('d1')"
+            class="py-2.5 px-3 rounded-xl bg-white text-navy text-xs font-bold shadow-card"
+          >
+            🖼️ 製作單張明信片 (6款)
+          </button>
+          <button
+            type="button"
+            onclick="openPostcardStudio('d1'); switchPostcardStudioMode('video');"
+            class="py-2.5 px-3 rounded-xl bg-ice text-white text-xs font-bold shadow-card"
+          >
+            🎬 5秒飄雪小短片
+          </button>
+        </div>
+      </section>
 
           <!-- 皮克敏北海道明信片與花苗圖鑑 -->
           <section class="bg-white rounded-3xl p-4 shadow-card border hairline mb-3">
@@ -4450,6 +4497,8 @@
     };
 
     const firstSnowVideoState = {
+      bgId: 'first_snow',
+      effectType: 'snowball', // 'snowball' (飄白雪) | 'snowflake' (飄雪花)
       frameImg: null,
       photos: [],
       snowflakes: [],
@@ -4744,8 +4793,71 @@
     }
 
     /* ==========================================================================
-       11.6 第一場雪 5 秒多圖微推拉＋飄雪小短片引擎 (Canvas + MediaRecorder)
+       11.6 第一場雪 / 夜雪 5 秒多圖飄雪小短片引擎 (無左右推拉＋可選飄白雪/飄雪花)
        ========================================================================== */
+    function selectFirstSnowVideoBg(bgId) {
+      if (!FIRST_SNOW_VIDEO_FRAMES[bgId]) return;
+      firstSnowVideoState.bgId = bgId;
+      firstSnowVideoState.frameImg = null;
+
+      const btnFirst = document.getElementById('fs-bg-first_snow');
+      const btnNight = document.getElementById('fs-bg-night_snow');
+      if (btnFirst) {
+        btnFirst.className = bgId === 'first_snow'
+          ? 'py-1.5 rounded-lg bg-navy text-white text-[11px] font-bold'
+          : 'py-1.5 rounded-lg bg-white border hairline text-navy text-[11px] font-bold';
+      }
+      if (btnNight) {
+        btnNight.className = bgId === 'night_snow'
+          ? 'py-1.5 rounded-lg bg-navy text-white text-[11px] font-bold'
+          : 'py-1.5 rounded-lg bg-white border hairline text-navy text-[11px] font-bold';
+      }
+      initFirstSnowVideoCanvas();
+    }
+
+    function selectFirstSnowEffect(effectType) {
+      firstSnowVideoState.effectType = effectType;
+      const btnBall = document.getElementById('fs-fx-snowball');
+      const btnFlake = document.getElementById('fs-fx-snowflake');
+      if (btnBall) {
+        btnBall.className = effectType === 'snowball'
+          ? 'py-1.5 rounded-lg bg-navy text-white text-[11px] font-bold'
+          : 'py-1.5 rounded-lg bg-white border hairline text-navy text-[11px] font-bold';
+      }
+      if (btnFlake) {
+        btnFlake.className = effectType === 'snowflake'
+          ? 'py-1.5 rounded-lg bg-navy text-white text-[11px] font-bold'
+          : 'py-1.5 rounded-lg bg-white border hairline text-navy text-[11px] font-bold';
+      }
+      if (!firstSnowVideoState.animReqId && !firstSnowVideoState.isRecording) {
+        drawFirstSnowFrameAtProgress(0);
+      }
+    }
+
+    function drawSingleSnowCrystal(ctx, x, y, radius, alpha, rotAngle) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rotAngle);
+      ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+      ctx.lineWidth = Math.max(1.2, radius * 0.22);
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 6; i++) {
+        ctx.rotate(Math.PI / 3);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -radius);
+        // 雪花分枝
+        const branchPos = -radius * 0.58;
+        const branchLen = radius * 0.34;
+        ctx.moveTo(0, branchPos);
+        ctx.lineTo(-branchLen * 0.7, branchPos - branchLen * 0.7);
+        ctx.moveTo(0, branchPos);
+        ctx.lineTo(branchLen * 0.7, branchPos - branchLen * 0.7);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     function initFirstSnowVideoCanvas() {
       const canvas = document.getElementById('first-snow-video-canvas');
       if (!canvas) return;
@@ -4753,16 +4865,19 @@
       canvas.height = 1280;
 
       if (firstSnowVideoState.snowflakes.length === 0) {
-        firstSnowVideoState.snowflakes = Array.from({ length: 42 }, () => ({
+        firstSnowVideoState.snowflakes = Array.from({ length: 40 }, () => ({
           x: Math.random() * 720,
           y: Math.random() * 1280,
-          r: 2 + Math.random() * 4.5,
-          speedY: 1.2 + Math.random() * 2.2,
-          driftX: (Math.random() - 0.5) * 1.1,
-          alpha: 0.45 + Math.random() * 0.5
+          r: 2.5 + Math.random() * 4.5,
+          speedY: 1.3 + Math.random() * 2.1,
+          driftX: (Math.random() - 0.5) * 0.9,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.04,
+          alpha: 0.55 + Math.random() * 0.42
         }));
       }
 
+      const frameCfg = FIRST_SNOW_VIDEO_FRAMES[firstSnowVideoState.bgId] || FIRST_SNOW_VIDEO_FRAMES.first_snow;
       if (!firstSnowVideoState.frameImg) {
         const img = new Image();
         img.onload = () => {
@@ -4771,9 +4886,9 @@
         };
         img.onerror = () => {
           drawFirstSnowFrameAtProgress(0);
-          showToast(`找不到底片圖檔：${FIRST_SNOW_VIDEO_FRAME.file}`);
+          showToast(`找不到底片圖檔：${frameCfg.file}`);
         };
-        img.src = FIRST_SNOW_VIDEO_FRAME.file;
+        img.src = frameCfg.file;
       } else {
         drawFirstSnowFrameAtProgress(0);
       }
@@ -4849,16 +4964,18 @@
       const H = canvas.height;
       ctx.clearRect(0, 0, W, H);
 
-      // 1. 繪製「第一場雪.jpg」底片相框
+      const frameCfg = FIRST_SNOW_VIDEO_FRAMES[firstSnowVideoState.bgId] || FIRST_SNOW_VIDEO_FRAMES.first_snow;
+
+      // 1. 繪製底片相框（第一場雪.jpg 或 夜雪.jpg）
       if (firstSnowVideoState.frameImg) {
         ctx.drawImage(firstSnowVideoState.frameImg, 0, 0, W, H);
       } else {
-        ctx.fillStyle = '#F8FAFC';
+        ctx.fillStyle = firstSnowVideoState.bgId === 'night_snow' ? '#0F172A' : '#F8FAFC';
         ctx.fillRect(0, 0, W, H);
       }
 
-      // 2. 計算中間底片框區域並繪製 Ken Burns 微推拉＋柔和淡入淡出轉場
-      const slot = FIRST_SNOW_VIDEO_FRAME.slot;
+      // 2. 計算中間底片框區域並繪製固定置中照片（已取消左右移動與縮放推拉，僅保留柔和淡入淡出轉場）
+      const slot = frameCfg.slot;
       const sx = W * slot.x;
       const sy = H * slot.y;
       const sw = W * slot.w;
@@ -4877,52 +4994,56 @@
         const localT = scaledPos - curIdx; // 0 -> 1
         const nextIdx = (curIdx + 1) % total;
 
-        const drawPhotoWithKenBurns = (img, t, alpha, dirSign) => {
+        const drawPhotoSteady = (img, alpha) => {
           if (!img) return;
           ctx.save();
           ctx.globalAlpha = alpha;
-          const baseScale = Math.max(sw / img.naturalWidth, sh / img.naturalHeight);
-          const zoomScale = baseScale * (1.02 + t * 0.10);
-          const dw = img.naturalWidth * zoomScale;
-          const dh = img.naturalHeight * zoomScale;
-          const panX = dirSign * (t - 0.5) * (dw - sw) * 0.35;
-          const dx = sx + (sw - dw) / 2 + panX;
+          const coverScale = Math.max(sw / img.naturalWidth, sh / img.naturalHeight);
+          const dw = img.naturalWidth * coverScale;
+          const dh = img.naturalHeight * coverScale;
+          const dx = sx + (sw - dw) / 2;
           const dy = sy + (sh - dh) / 2;
           ctx.drawImage(img, dx, dy, dw, dh);
           ctx.restore();
         };
 
-        drawPhotoWithKenBurns(photos[curIdx], localT, 1, curIdx % 2 === 0 ? 1 : -1);
+        drawPhotoSteady(photos[curIdx], 1);
 
         // 最後 25% 時間柔和淡入下一張照片
         if (total > 1 && localT > 0.75 && curIdx < total - 1) {
           const fadeAlpha = (localT - 0.75) / 0.25;
-          drawPhotoWithKenBurns(photos[nextIdx], 0, fadeAlpha, nextIdx % 2 === 0 ? 1 : -1);
+          drawPhotoSteady(photos[nextIdx], fadeAlpha);
         }
       } else {
-        ctx.fillStyle = '#E2E8F0';
+        ctx.fillStyle = firstSnowVideoState.bgId === 'night_snow' ? '#1E293B' : '#E2E8F0';
         ctx.fillRect(sx, sy, sw, sh);
-        ctx.fillStyle = '#0F172A';
+        ctx.fillStyle = firstSnowVideoState.bgId === 'night_snow' ? '#F8FAFC' : '#0F172A';
         ctx.font = 'bold 26px "Noto Sans TC", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('請點下方多選 2～5 張雪景照片', sx + sw / 2, sy + sh / 2);
       }
 
-      // 3. 飄雪粒子特效（疊加在照片與底片框上方）
+      // 3. 飄雪粒子特效（可切換「飄白雪」或「飄雪花」）
+      const isCrystal = firstSnowVideoState.effectType === 'snowflake';
       firstSnowVideoState.snowflakes.forEach(flake => {
         flake.y += flake.speedY;
-        flake.x += flake.driftX + Math.sin(flake.y * 0.02) * 0.6;
-        if (flake.y > sy + sh) {
-          flake.y = sy - 6;
+        flake.x += flake.driftX + Math.sin(flake.y * 0.02) * 0.55;
+        flake.rot += flake.rotSpeed;
+        if (flake.y > sy + sh + 10) {
+          flake.y = sy - 10;
           flake.x = sx + Math.random() * sw;
         }
         if (flake.x < sx) flake.x = sx + sw;
         if (flake.x > sx + sw) flake.x = sx;
 
-        ctx.beginPath();
-        ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${flake.alpha})`;
-        ctx.fill();
+        if (isCrystal) {
+          drawSingleSnowCrystal(ctx, flake.x, flake.y, flake.r * 2.1, flake.alpha, flake.rot);
+        } else {
+          ctx.beginPath();
+          ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${flake.alpha})`;
+          ctx.fill();
+        }
       });
 
       ctx.restore();
