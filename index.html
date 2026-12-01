@@ -1776,10 +1776,11 @@
       const imgEl = document.getElementById('proxy-photo-img');
       const modal = document.getElementById('proxy-photo-modal');
       if (!titleEl || !imgEl || !modal) return;
-      titleEl.textContent = 'MITSUI OUTLET PARK 外國旅客最高 10% OFF 兌換券（請向 1F 旅客服務中心出示掃碼）';
+      titleEl.textContent = 'MITSUI OUTLET PARK 10% OFF QR Code（請向 1F 旅客服務中心出示掃碼）';
       imgEl.onerror = () => {
         showToast('找不到「日本優惠券.png」，請確認已上傳至同資料夾');
       };
+      imgEl.className = 'w-full h-auto max-h-[75vh] object-contain';
       imgEl.src = '日本優惠券.png';
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -1812,39 +1813,42 @@
           </div>
 
           ${isMin ? '' : `
-            <div class="rounded-2xl bg-snow border hairline p-2.5 mb-3 flex items-center gap-3">
-              <button
-                type="button"
-                onclick="openMitsuiCouponImageModal()"
-                class="w-24 h-20 rounded-xl overflow-hidden border border-rose-200 bg-white shrink-0 relative shadow-card active:scale-95"
-                title="點擊全螢幕放大給櫃檯掃碼"
-              >
-                <img
-                  src="日本優惠券.png"
-                  onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
-                  alt="日本優惠券 QR Code"
-                  class="w-full h-full object-cover object-left"
-                />
-                <div class="hidden w-full h-full bg-rose-600 text-white flex flex-col items-center justify-center p-1 text-center">
-                  <span class="text-xs font-extrabold">10% OFF</span>
-                  <span class="text-[9px]">點我放大</span>
-                </div>
-                <span class="absolute bottom-0 inset-x-0 bg-navy/85 text-white text-[9px] font-bold text-center py-0.5">🔍 點擊放大</span>
-              </button>
-
-              <div class="min-w-0 flex-1">
-                <div class="text-xs font-bold text-rose-700">外國旅客專屬優惠券手冊（3%～10% OFF）</div>
-                <p class="text-[11px] text-navy-soft leading-relaxed mt-0.5">
-                  效期至 2028/03/31，可再獲得精美好禮！點左側圖片放大給服務台掃 QR Code。
-                </p>
+            <div class="rounded-2xl bg-snow border hairline p-3 mb-3 space-y-2.5">
+              <div class="flex items-center gap-3">
                 <button
                   type="button"
                   onclick="openMitsuiCouponImageModal()"
-                  class="mt-1.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold shadow-card"
+                  class="w-28 h-28 rounded-2xl overflow-hidden border-2 border-rose-300 bg-white shrink-0 relative shadow-card active:scale-95"
+                  title="點擊全螢幕放大給櫃檯掃碼"
                 >
-                  <span>📱 出示日本優惠券大圖（給櫃檯掃碼）</span>
+                  <img
+                    src="日本優惠券.png"
+                    onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                    alt="日本優惠券 QR Code"
+                    class="w-full h-full object-cover object-[24%_18%] scale-[2.25] origin-top-left"
+                  />
+                  <div class="hidden w-full h-full bg-rose-600 text-white flex flex-col items-center justify-center p-1 text-center">
+                    <span class="text-xs font-extrabold">10% OFF</span>
+                    <span class="text-[9px]">點我放大</span>
+                  </div>
+                  <span class="absolute bottom-0 inset-x-0 bg-navy/85 text-white text-[9px] font-bold text-center py-0.5">🔍 點擊放大</span>
                 </button>
+
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-bold text-rose-700">外國旅客專屬優惠券手冊（3%～10% OFF）</div>
+                  <p class="text-[11px] text-navy-soft leading-relaxed mt-0.5">
+                    左側已放大聚焦 QR Code，效期至 2028/03/31 並享精美好禮。現場掃碼不順可點下方全螢幕放大。
+                  </p>
+                </div>
               </div>
+
+              <button
+                type="button"
+                onclick="openMitsuiCouponImageModal()"
+                class="w-full py-2 px-3 rounded-xl bg-rose-600 text-white text-xs font-bold shadow-card flex items-center justify-center gap-1.5 active:scale-[0.99]"
+              >
+                <span>📱 全螢幕放大出示 QR Code（給櫃檯掃碼）</span>
+              </button>
             </div>
 
             <div class="rounded-2xl bg-ice-pale/55 border border-ice-light p-3 mb-3 space-y-1.5 text-[11px] text-navy-soft">
