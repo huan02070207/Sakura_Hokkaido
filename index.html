@@ -190,7 +190,7 @@
           <div class="text-[10px] font-semibold tracking-[0.2em] text-ice uppercase">EMERGENCY & TOUR LEADER</div>
           <h3 class="font-serif text-base font-bold text-navy mt-0.5">緊急與領隊聯絡專線</h3>
         </div>
-        <button onclick="closeContactModal()" class="w-8 h-8 rounded-full bg-snow border hairline text-mist-text text-sm flex items-center justify-center shrink-0">✕</button>
+        <button onclick="closeContactModal()" class="w-9 h-9 rounded-full bg-navy text-white text-sm font-bold flex items-center justify-center shrink-0">✕</button>
       </div>
       <div id="contact-modal-body" class="space-y-3"></div>
     </div>
@@ -201,7 +201,7 @@
     <div class="bg-white w-full max-w-md rounded-3xl p-5 border hairline" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between pb-3 border-b hairline mb-3">
         <h3 class="font-serif text-base font-bold text-navy">編輯行前清單項目</h3>
-        <button onclick="closeEditPackModal()" class="w-8 h-8 rounded-full bg-snow border hairline text-mist-text text-sm flex items-center justify-center">✕</button>
+        <button onclick="closeEditPackModal()" class="w-9 h-9 rounded-full bg-navy text-white text-sm font-bold flex items-center justify-center shrink-0">✕</button>
       </div>
       <div class="space-y-3">
         <div>
@@ -247,18 +247,18 @@
     </div>
   </div>
 
-  <!-- 景點停留時間與手機原生鬧鐘設定彈窗 -->
-  <div id="spot-timer-modal" class="fixed inset-0 z-50 bg-navy/60 hidden items-end sm:items-center justify-center p-3">
-    <div class="bg-white w-full max-w-md rounded-3xl p-5 border hairline max-h-[90vh] overflow-y-auto ios-modal-scroll">
-      <div class="flex items-start justify-between gap-2 pb-3 border-b hairline">
+  <!-- 景點停留時間與手機原生鬧鐘設定彈窗（頂部標題列固定＋內部捲動） -->
+  <div id="spot-timer-modal" class="fixed inset-0 z-50 bg-navy/60 hidden items-end sm:items-center justify-center p-3" onclick="closeSpotTimerModal()">
+    <div class="bg-white w-full max-w-md rounded-3xl border hairline max-h-[90vh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
+      <div class="flex items-start justify-between gap-2 px-5 pt-4 pb-3 border-b hairline shrink-0 bg-white z-10">
         <div class="min-w-0">
           <div class="text-[10px] font-semibold tracking-[0.2em] text-ice uppercase">STAY DURATION & DUAL ALARM</div>
           <h3 id="timer-modal-spot-title" class="font-serif text-base font-bold text-navy mt-0.5 truncate">設定景點停留與集合鬧鐘</h3>
         </div>
-        <button onclick="closeSpotTimerModal()" class="w-8 h-8 rounded-full bg-snow border hairline text-mist-text text-sm flex items-center justify-center shrink-0">✕</button>
+        <button onclick="closeSpotTimerModal()" class="w-9 h-9 rounded-full bg-navy text-white text-sm font-bold flex items-center justify-center shrink-0">✕</button>
       </div>
 
-      <div class="pt-3.5 space-y-3.5">
+      <div class="p-5 overflow-y-auto ios-modal-scroll flex-1 space-y-3.5">
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <label class="text-xs font-bold text-navy">1. 快速設定停留時間（依目前時間自動推算）</label>
@@ -401,13 +401,18 @@
     </div>
   </div>
 
-  <!-- 代購參考商品照片＆明信片長按儲存預覽彈窗 -->
+  <!-- 代購參考商品照片＆優惠券＆明信片長按儲存預覽彈窗 -->
   <div id="proxy-photo-modal" class="fixed inset-0 z-50 bg-navy/90 hidden items-center justify-center p-4" onclick="closeProxyPhotoModal()">
     <div class="bg-white w-full max-w-md rounded-3xl p-4 border hairline shadow-card text-center" onclick="event.stopPropagation()">
-      <div class="text-[10px] font-bold tracking-[0.2em] text-ice uppercase mb-1">IMAGE PREVIEW · 長按圖片可存入相簿</div>
-      <h3 id="proxy-photo-title" class="font-serif text-base font-bold text-navy mb-3 truncate">商品名稱</h3>
-      <div class="rounded-2xl overflow-hidden bg-snow border hairline mb-3 max-h-[65vh] flex items-center justify-center">
-        <img id="proxy-photo-img" src="" alt="預覽圖" class="w-full h-auto max-h-[62vh] object-contain" />
+      <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b hairline">
+        <div class="text-left min-w-0 flex-1">
+          <div class="text-[10px] font-bold tracking-[0.18em] text-ice uppercase">IMAGE PREVIEW · 長按圖片可存入相簿</div>
+          <h3 id="proxy-photo-title" class="font-serif text-sm font-bold text-navy truncate mt-0.5">圖片預覽</h3>
+        </div>
+        <button type="button" onclick="closeProxyPhotoModal()" class="w-9 h-9 rounded-full bg-navy text-white text-sm font-bold flex items-center justify-center shrink-0">✕</button>
+      </div>
+      <div class="rounded-2xl overflow-hidden bg-snow border hairline mb-3 max-h-[68vh] flex items-center justify-center">
+        <img id="proxy-photo-img" src="" alt="預覽圖" class="w-full h-auto max-h-[66vh] object-contain" />
       </div>
       <button type="button" onclick="closeProxyPhotoModal()" class="w-full py-3 rounded-2xl bg-navy text-white text-xs font-bold">
         關閉圖片
@@ -415,10 +420,9 @@
     </div>
   </div>
 
-  <!-- 雪國紀念明信片 ＆ 5秒飄雪小短片合成器彈窗（頂部標題＋✕固定不隨捲動消失，iOS 隨時可跳出） -->
+  <!-- 雪國紀念明信片 ＆ 5秒飄雪小短片合成器彈窗 -->
   <div id="postcard-studio-modal" class="fixed inset-0 z-50 bg-navy/90 hidden items-end sm:items-center justify-center p-2.5 sm:p-4" onclick="closePostcardStudio()">
     <div class="bg-white w-full max-w-lg rounded-3xl border hairline shadow-card max-h-[92vh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
-      <!-- 固定不捲動頂部標題與關閉鈕 -->
       <div class="flex items-center justify-between gap-2 px-4 sm:px-5 pt-4 pb-3 border-b hairline shrink-0 bg-white z-10">
         <div class="min-w-0">
           <div class="text-[10px] font-semibold tracking-[0.2em] text-ice uppercase">YUKI POSTCARD STUDIO · 零流量本機合成</div>
@@ -427,9 +431,7 @@
         <button type="button" onclick="closePostcardStudio()" aria-label="關閉視窗" class="w-9 h-9 rounded-full bg-navy text-white text-sm font-bold flex items-center justify-center shrink-0 shadow-card">✕</button>
       </div>
 
-      <!-- 內部可捲動內容區 -->
       <div class="p-4 sm:p-5 overflow-y-auto ios-modal-scroll flex-1">
-        <!-- 雙模式切換：單張紀念明信片 vs 5秒飄雪小短片 -->
         <div class="grid grid-cols-2 gap-1.5 bg-snow p-1 rounded-2xl border hairline mb-3">
           <button type="button" id="pc-mode-single-btn" onclick="switchPostcardStudioMode('single')" class="py-2 rounded-xl bg-navy text-white text-xs font-bold">
             🖼️ 單張紀念明信片 (6款)
@@ -439,7 +441,6 @@
           </button>
         </div>
 
-        <!-- 模式 A：單張紀念明信片 (6款) -->
         <div id="pc-single-panel">
           <div class="grid grid-cols-3 gap-1.5 mb-3">
             <button type="button" data-pc-day="1" onclick="selectPostcardFrame(1)" class="pc-day-btn py-1.5 rounded-xl border border-navy bg-navy text-white text-center">
@@ -502,7 +503,6 @@
           </div>
         </div>
 
-        <!-- 模式 B：5秒飄雪小短片（單張照片＋第一場雪/夜雪秒切換＋飄白雪/飄雪花） -->
         <div id="pc-video-panel" class="hidden space-y-2.5">
           <div class="rounded-2xl bg-ice-pale/55 border border-ice-light p-3 text-[11px] text-navy-soft leading-relaxed">
             🎞️ <strong>35mm 電影底片動態明信片</strong>：上傳 <strong>1 張</strong>喜愛的照片，搭配「第一場雪」或「夜雪」底片與飄雪特效，本機零流量生成 <strong>5 秒動態小短片</strong>！
@@ -576,8 +576,58 @@
 
   <script>
     /* ==========================================================================
-       1. PWA 動態產生洞爺湖素描深藍 Icon & Service Worker 離線快取註冊
+       1. PWA 動態產生洞爺湖素描深藍 Icon & Service Worker 全站離線圖庫預載
        ========================================================================== */
+    const ASSET_CACHE_VER = '20261202v31';
+    function withAssetVer(fileName) {
+      if (!fileName || fileName.startsWith('http') || fileName.startsWith('data:')) return fileName;
+      return `${fileName}?v=${ASSET_CACHE_VER}`;
+    }
+
+    const ALL_OFFLINE_IMAGE_ASSETS = [
+      '日本優惠券_2.jpg',
+      '札幌冬日雪景旅行明信片.png',
+      '函館冬日雪景旅行手帳.png',
+      '雪國旅誌：洞爺湖冬日列車.png',
+      '小樽 OTARU.jpg',
+      '新千歲 NEW CHITOSE.jpg',
+      '北海道車票_2.jpg',
+      '第一場雪.jpg',
+      '夜雪.jpg',
+      '札幌萬怡酒店.webp',
+      '湯之川 啄木亭溫泉飯店.jpg',
+      '洞爺湖 乃之風溫泉渡假村.jpg',
+      '登別馬可波羅飯店.webp',
+      'https://images.unsplash.com/photo-1548567117-02328f050eaa?auto=format&fit=crop&w=800&q=70',
+      'https://images.unsplash.com/photo-1542931287-023b922fa89b?auto=format&fit=crop&w=800&q=70',
+      'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=600&q=70',
+      'https://images.unsplash.com/photo-1578271887552-5ac3a72752bc?auto=format&fit=crop&w=800&q=70',
+      'https://images.unsplash.com/photo-1551986782-d0169b3f8fa7?auto=format&fit=crop&w=600&q=70',
+      'https://images.unsplash.com/photo-1516466723877-e4ec1d736c8a?auto=format&fit=crop&w=800&q=70',
+      'https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=600&q=70',
+      'https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=600&q=70',
+      'https://images.unsplash.com/photo-1483921020237-2ff51e8e4b22?auto=format&fit=crop&w=800&q=70',
+      'https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=600&q=70',
+      'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=70',
+      'https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=600&q=70',
+      'https://images.unsplash.com/photo-1519567241046-7f570eee3ce6?auto=format&fit=crop&w=600&q=70'
+    ];
+
+    function preloadAllOfflineImagesInBackground() {
+      let idx = 0;
+      const loadNext = () => {
+        if (idx >= ALL_OFFLINE_IMAGE_ASSETS.length) return;
+        const raw = ALL_OFFLINE_IMAGE_ASSETS[idx++];
+        const url = raw.startsWith('http') ? raw : withAssetVer(raw);
+        const img = new Image();
+        img.onload = img.onerror = () => {
+          setTimeout(loadNext, 50);
+        };
+        img.src = url;
+      };
+      setTimeout(loadNext, 350);
+    }
+
     (function setupPwaAssets() {
       try {
         const canvas = document.createElement('canvas');
@@ -587,14 +637,12 @@
         if (ctx) {
           ctx.fillStyle = '#0F172A';
           ctx.fillRect(0, 0, 512, 512);
-
           ctx.fillStyle = '#FFFFFF';
           [[145, 92, 5], [256, 68, 6.5], [368, 96, 5], [198, 118, 3.5], [318, 114, 3.5]].forEach(([x, y, r]) => {
             ctx.beginPath();
             ctx.arc(x, y, r, 0, Math.PI * 2);
             ctx.fill();
           });
-
           ctx.strokeStyle = '#FFFFFF';
           ctx.lineWidth = 7;
           ctx.lineCap = 'round';
@@ -608,7 +656,6 @@
           ctx.lineTo(356, 185);
           ctx.lineTo(448, 240);
           ctx.stroke();
-
           ctx.strokeStyle = '#BAE6FD';
           ctx.lineWidth = 5;
           ctx.beginPath();
@@ -618,7 +665,6 @@
           ctx.lineTo(280, 168);
           ctx.lineTo(307, 152);
           ctx.stroke();
-
           ctx.fillStyle = '#0F172A';
           ctx.strokeStyle = '#FFFFFF';
           ctx.lineWidth = 6.5;
@@ -629,25 +675,21 @@
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
-
           ctx.lineWidth = 5;
           ctx.beginPath();
           ctx.moveTo(96, 282);
           ctx.lineTo(416, 282);
           ctx.stroke();
-
           ctx.strokeStyle = '#BAE6FD';
           ctx.lineWidth = 4.5;
           ctx.beginPath();
           ctx.moveTo(148, 314);
           ctx.lineTo(364, 314);
           ctx.stroke();
-
           ctx.fillStyle = '#FFFFFF';
           ctx.textAlign = 'center';
           ctx.font = 'bold 42px Georgia, serif';
           ctx.fillText('YUKI JOURNAL', 256, 386);
-
           ctx.fillStyle = '#BAE6FD';
           ctx.font = '500 26px "Noto Sans TC", sans-serif';
           ctx.fillText('雪 之 旅 誌', 256, 434);
@@ -677,7 +719,7 @@
 
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         const swCode = `
-          const CACHE_NAME = 'yuki-journal-v28';
+          const CACHE_NAME = 'yuki-journal-v31';
           self.addEventListener('install', e => {
             self.skipWaiting();
             e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./']).catch(() => {})));
@@ -695,7 +737,6 @@
             if (url.includes('open-meteo.com') || url.includes('er-api.com')) return;
             const isImage = e.request.destination === 'image' || url.includes('images.unsplash.com');
             if (isImage) {
-              // 圖片：快取優先，命中即秒開；未命中才連線並存入快取（含跨網域 opaque 回應）
               e.respondWith(
                 caches.match(e.request).then(hit => {
                   if (hit) return hit;
@@ -710,7 +751,6 @@
               );
               return;
             }
-            // 其餘（HTML/JS/CSS）：網路優先，離線才用快取
             e.respondWith(
               fetch(e.request).then(res => {
                 if (res && res.status === 200) {
@@ -772,7 +812,6 @@
       { id: 'c5', category: '保暖穿搭', text: '加絨保暖褲襪／發熱內搭褲 × 2～3 件', checked: false },
       { id: 'c6', category: '保暖穿搭', text: '貼身內衣褲 × 5 套', checked: false },
       { id: 'c7', category: '保暖穿搭', text: '輕便睡衣 × 1 套（D1 住札幌萬怡酒店無溫泉浴衣，D2–D4 飯店有浴衣）', checked: false },
-
       { id: 'c8', category: '禦寒鞋襪配件', text: '防滑防水雪靴 × 1 雙（出發前先噴防水噴霧，預留穿厚襪空間）', checked: false },
       { id: 'c9', category: '禦寒鞋襪配件', text: '羊毛襪／冬季厚襪 × 5 雙（和室與神社需脫鞋，選無破洞好穿脫款）', checked: false },
       { id: 'c10', category: '禦寒鞋襪配件', text: '簡易矽膠鞋底冰爪／止滑鞋套（防黑冰路面打滑）', checked: false },
@@ -780,7 +819,6 @@
       { id: 'c12', category: '禦寒鞋襪配件', text: '厚圍巾或脖圍 × 1 條（防海風灌入領口）', checked: false },
       { id: 'c13', category: '禦寒鞋襪配件', text: '防風防水觸控手套 × 1 雙（戶外滑手機拍照免脫手套）', checked: false },
       { id: 'c14', category: '禦寒鞋襪配件', text: '手握式＆貼式暖暖包 × 10 片（貼後腰或腳底襪外側）', checked: false },
-
       { id: 'c15', category: '保濕與女生個人', text: '高保濕臉部乳霜、護唇膏、護手霜、身體乳（連泡三晚溫泉極乾）', checked: false },
       { id: 'c16', category: '保濕與女生個人', text: '日常彩妝、卸妝洗面乳小瓶裝、隨身護髮油與抗靜電梳', checked: false },
       { id: 'c17', category: '保濕與女生個人', text: '泡湯盤髮鯊魚夾／髮圈 × 2 個（大浴場長髮必須盤起）', checked: false },
@@ -788,21 +826,18 @@
       { id: 'c19', category: '保濕與女生個人', text: '日拋隱形眼鏡＋備用眼鏡＋人工淚液（泡露天溫泉戴眼鏡易起霧）', checked: false },
       { id: 'c20', category: '保濕與女生個人', text: '雪地太陽眼鏡＆防曬乳（雪地反射紫外線強）', checked: false },
       { id: 'c21', category: '保濕與女生個人', text: '迷你飾品收納盒（泡硫磺溫泉前務必摘下銀飾耳環戒指）', checked: false },
-
       { id: 'c22', category: '3C與冬季防護', text: '行動電源（務必放隨身手提行李，不可托運；放內袋保溫防掉電）', checked: false },
       { id: 'c23', category: '3C與冬季防護', text: '手機充電線、多孔快充頭（日本 100V 雙平腳插座，和室插座較少）', checked: false },
       { id: 'c24', category: '3C與冬季防護', text: '手機防滑掛繩／腕帶（雪地與展望台拍照防摔落雪堆）', checked: false },
       { id: 'c25', category: '3C與冬季防護', text: '抗靜電噴霧／防靜電手環（乾燥氣候開車門與脫毛衣防靜電）', checked: false },
       { id: 'c26', category: '3C與冬季防護', text: '輕便摺疊傘（12月初常下濕雪，撐傘比戴帽更防雪水）', checked: false },
       { id: 'c27', category: '3C與冬季防護', text: '保濕口罩／醫療口罩 × 6 片（搭機與遊覽車吹暖氣防喉嚨乾痛）', checked: false },
-
       { id: 'c28', category: '證件與日幣現金', text: '護照正本（確認效期 6 個月以上）＋透明護照套（免稅結帳頻繁拿取）', checked: false },
       { id: 'c29', category: '證件與日幣現金', text: '紙本護照影本＋2 吋大頭照 2 張（分開存放備用）', checked: false },
       { id: 'c30', category: '證件與日幣現金', text: 'Visit Japan Web 事先填寫並截圖入境 QR Code', checked: false },
       { id: 'c31', category: '證件與日幣現金', text: '日幣現金＋分格零錢包（朝市、溫泉街、D5 自理午餐）', checked: false },
       { id: 'c32', category: '證件與日幣現金', text: '海外高回饋信用卡＋手機綁定 Suica／ICOCA 交通卡', checked: false },
       { id: 'c33', category: '證件與日幣現金', text: '領隊司機小費信封（每人每日台幣 300 元 × 5 日 = NT$1,500）', checked: false },
-
       { id: 'c34', category: '隨身藥物與收納', text: '腸胃藥、感冒藥、止痛藥、暈車藥、OK 繃與休足時間貼布', checked: false },
       { id: 'c35', category: '隨身藥物與收納', text: '厚款濕紙巾＆牙線棒（吃函館朝市海鮮、長腳蟹與三大螃蟹超實用）', checked: false },
       { id: 'c36', category: '隨身藥物與收納', text: '可折疊大型購物袋（D4 小樽與 D5 三井 Outlet 採買戰利品）', checked: false },
@@ -1333,7 +1368,6 @@
       { id: 'spot_hakodate_bay', type: 'spot', typeLabel: '景點', region: '道南', day: 'D2 & D3', name: '函館金森紅磚倉庫＆元氣朝市', sub: '幸運小丑漢堡・JR北斗號・海鮮帝王蟹朝市', x: 105, y: 264, lat: 41.7661, lon: 140.7166, mapUrl: 'https://www.google.com/maps/search/?api=1&query=Kanemori+Red+Brick+Warehouse+Hakodate' }
     ];
 
-    /* 血拼免稅＆餐廳常用日文即時發聲八大句庫 */
     const SHOPPING_JP_PHRASES = [
       { id: 'jp1', jp: 'これをください', romaji: 'Kore o kudasai', zh: '我要這個' },
       { id: 'jp2', jp: '試着できますか？', romaji: 'Shichaku dekimasu ka?', zh: '我可以試穿一下嗎？' },
@@ -1498,10 +1532,38 @@
       try { localStorage.setItem(STORAGE_KEYS.SPOT_TIMERS, JSON.stringify(state.spotTimers)); } catch (e) {}
     }
 
-    function navigateTo(tab, subTab = null) {
+    /* 統一關閉所有彈窗並釋放 iOS/Android 捲動鎖定，徹底防止彈窗重疊或頁面卡死 */
+    function releaseAllModalsAndScrollLock() {
       stopFirstSnowPreviewLoop();
       stopAlarmRepeatLoop();
+      const modalIds = [
+        'contact-modal',
+        'edit-pack-modal',
+        'confirm-modal',
+        'alarm-alert-modal',
+        'spot-timer-modal',
+        'map-zoom-modal',
+        'phrase-zoom-modal',
+        'proxy-photo-modal',
+        'postcard-studio-modal',
+        'quick-guide-modal'
+      ];
+      modalIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+      state.mapZoomed = false;
+      state.editingPackId = null;
+      state.editingTimerKey = null;
+      pendingConfirmCallback = null;
       lockBodyScroll(false);
+    }
+
+    function navigateTo(tab, subTab = null) {
+      releaseAllModalsAndScrollLock();
       state.activeTab = tab;
       if (subTab) {
         if (tab === 'checklist') state.checklistSubTab = subTab;
@@ -1540,6 +1602,7 @@
     }
 
     function openConfirmModal(title, desc, onConfirm) {
+      releaseAllModalsAndScrollLock();
       document.getElementById('confirm-modal-title').textContent = title;
       document.getElementById('confirm-modal-desc').textContent = desc;
       pendingConfirmCallback = onConfirm;
@@ -1657,6 +1720,7 @@
         if (triggerTime === nowHHMM && cfg.triggeredDate !== `${todayKey}_${nowHHMM}`) {
           cfg.triggeredDate = `${todayKey}_${nowHHMM}`;
           saveSpotTimers();
+          releaseAllModalsAndScrollLock();
           const titleEl = document.getElementById('alarm-alert-title');
           const descEl = document.getElementById('alarm-alert-desc');
           const modal = document.getElementById('alarm-alert-modal');
@@ -1783,7 +1847,7 @@
     }
 
     /* ==========================================================================
-       三井 Outlet Park 札幌北廣島 優惠券專屬攻略卡（含 日本優惠券.png 大圖出示 + 可縮小收合）
+       三井 Outlet Park 札幌北廣島 優惠券專屬攻略卡（防快取最新版＋放大 QR Code）
        ========================================================================== */
     function toggleMitsuiCouponMinimized() {
       state.mitsuiCouponMinimized = !state.mitsuiCouponMinimized;
@@ -1791,6 +1855,7 @@
     }
 
     function openMitsuiCouponImageModal() {
+      releaseAllModalsAndScrollLock();
       const titleEl = document.getElementById('proxy-photo-title');
       const imgEl = document.getElementById('proxy-photo-img');
       const modal = document.getElementById('proxy-photo-modal');
@@ -1798,7 +1863,10 @@
       titleEl.textContent = 'MITSUI OUTLET PARK 10% OFF QR Code（請向 1F 旅客服務中心出示掃碼）';
       imgEl.className = 'w-full h-auto max-h-[75vh] object-contain';
       const candidates = [
-        '日本優惠券.jpg'
+        withAssetVer('日本優惠券_2.jpg'),
+        withAssetVer(encodeURI('日本優惠券_2.jpg')),
+        withAssetVer('日本優惠券.png'),
+        withAssetVer('日本優惠券.jpg')
       ];
       let idx = 0;
       imgEl.onerror = () => {
@@ -1823,11 +1891,10 @@
       if (!ctx) return;
 
       const candidates = [
-        '日本優惠券_2.jpg',
-        encodeURI('日本優惠券_2.jpg'),
-        '日本優惠券.png',
-        encodeURI('日本優惠券.png'),
-        '日本優惠券.jpg'
+        withAssetVer('日本優惠券_2.jpg'),
+        withAssetVer(encodeURI('日本優惠券_2.jpg')),
+        withAssetVer('日本優惠券.png'),
+        withAssetVer('日本優惠券.jpg')
       ];
       const tryLoad = idx => {
         if (idx >= candidates.length) {
@@ -1839,7 +1906,6 @@
         img.onload = () => {
           const iw = img.naturalWidth || 1000;
           const ih = img.naturalHeight || 500;
-          // 日本優惠券_2.jpg 為全寬紅白橫幅：QR Code 位於右上紅框區塊
           const cropX = Math.round(iw * 0.725);
           const cropY = Math.round(ih * 0.055);
           const cropSize = Math.round(Math.min(iw * 0.245, ih * 0.42));
@@ -1904,7 +1970,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="text-xs font-bold text-rose-700">外國旅客專屬優惠券手冊（3%～10% OFF）</div>
                   <p class="text-[11px] text-navy-soft leading-relaxed mt-0.5">
-                    左側已直接裁切放大「日本優惠券.jpg」的 QR Code，效期至 2028/03/31 並享精美好禮。點下方按鈕可看完整原圖。
+                    左側已直接裁切放大最新「日本優惠券_2.jpg」的 QR Code，效期至 2028/03/31 並享精美好禮。點下方按鈕可看完整原圖。
                   </p>
                 </div>
               </div>
@@ -1948,7 +2014,7 @@
     }
 
     /* ==========================================================================
-       5. 互動式北海道西南小地圖組件（計算兩點距離 + SVG 地圖渲染）
+       5. 互動式北海道西南小地圖組件
        ========================================================================== */
     function calcPinsDistanceKm(pinA, pinB) {
       if (!pinA || !pinB) return 0;
@@ -2321,6 +2387,7 @@
     }
 
     function openHokkaidoMapZoom() {
+      releaseAllModalsAndScrollLock();
       state.mapZoomed = true;
       const modal = document.getElementById('map-zoom-modal');
       if (modal) {
@@ -2371,6 +2438,7 @@
     }
 
     function openContactModal() {
+      releaseAllModalsAndScrollLock();
       const unlocked = isContactsUnlocked();
       const body = document.getElementById('contact-modal-body');
       if (!body) return;
@@ -2432,7 +2500,7 @@
     }
 
     /* ==========================================================================
-       6. 視圖一：主畫面總覽（倒數計時 + 出發前暖心小提醒 + 即時連動天氣圖示 + 8句日文發聲）
+       6. 視圖一：主畫面總覽
        ========================================================================== */
     function getCountdownInfo() {
       const now = new Date();
@@ -2701,7 +2769,7 @@
       updateUndoBannerUI();
       if (commitNow) renderApp();
     }
-    /* 血拼免稅常用日文發聲卡片 */
+
     function renderShoppingPhrasesCard() {
       const curPhrase = SHOPPING_JP_PHRASES.find(p => p.id === state.activePhraseId) || SHOPPING_JP_PHRASES[0];
       return `
@@ -3139,7 +3207,7 @@
     }
 
     /* ==========================================================================
-       7. 視圖二：行前準備清單 ＆ 親友代購清單（完整換行不超出螢幕）
+       7. 視圖二：行前準備清單 ＆ 親友代購清單
        ========================================================================== */
     function renderChecklistView() {
       const packTotal = state.checklist.length;
@@ -3271,7 +3339,6 @@
           </div>
         </form>
 
-        <!-- 自動換行分類膠囊（貼合手機螢幕寬度絕不超出） -->
         <div class="flex items-center gap-1.5 flex-wrap pb-2 mb-2">
           ${['全部', ...PACK_CATEGORIES].map(cat => `
             <button
@@ -3374,6 +3441,7 @@
     function openEditPackModal(id) {
       const item = state.checklist.find(i => i.id === id);
       if (!item) return;
+      releaseAllModalsAndScrollLock();
       state.editingPackId = id;
       const catSel = document.getElementById('edit-pack-cat');
       catSel.innerHTML = PACK_CATEGORIES.map(c => `<option value="${c}" ${c === item.category ? 'selected' : ''}>${c}</option>`).join('');
@@ -3419,7 +3487,6 @@
       renderApp();
     }
 
-    /* 親友代購清單子視圖 */
     function renderProxyShoppingSubView() {
       const buyers = Array.from(new Set(state.proxyItems.map(i => (i.buyer || '自己').trim()).filter(Boolean)));
       const filtered = state.proxyItems.filter(item => {
@@ -3898,6 +3965,7 @@
     function openProxyPhotoModal(id) {
       const item = state.proxyItems.find(i => i.id === id);
       if (!item || !item.photo) return;
+      releaseAllModalsAndScrollLock();
       document.getElementById('proxy-photo-title').textContent = `${item.name}（×${item.qty || 1}）`;
       document.getElementById('proxy-photo-img').src = item.photo;
       const modal = document.getElementById('proxy-photo-modal');
@@ -3914,7 +3982,7 @@
     }
 
     /* ==========================================================================
-       8. 視圖三：每日行程詳情頁 (Itinerary D1–D5 + 醒目建議拍照取景相機徽章)
+       8. 視圖三：每日行程詳情頁
        ========================================================================== */
     function renderItineraryView() {
       const d = ITINERARY_DAYS.find(item => item.day === state.itineraryDay) || ITINERARY_DAYS[0];
@@ -3999,7 +4067,6 @@
                 </div>
                 <p class="text-xs text-mist-text leading-relaxed mb-2.5">${spot.desc}</p>
 
-                <!-- 醒目相機徽章：建議拍照取景 -->
                 <div class="rounded-2xl bg-snow border hairline p-2.5 text-[11px] text-navy-soft flex items-center gap-3 mb-2.5">
                   <div class="w-11 h-11 rounded-xl bg-ice-pale border border-ice-light text-ice-dark flex items-center justify-center shrink-0">
                     <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -4013,7 +4080,6 @@
                   </div>
                 </div>
 
-                <!-- 停留時間標記 & 手機原生鬧鐘快捷列 -->
                 <div class="rounded-2xl border ${tCfg && tCfg.gatherTime ? 'bg-ice-pale/55 border-ice-light' : 'bg-white hairline'} px-3 py-2 flex items-center justify-between gap-2">
                   <div class="min-w-0 flex-1">
                     ${tCfg && (tCfg.gatherTime || tCfg.stayMinutes) ? `
@@ -4116,7 +4182,7 @@
               <img
                 loading="lazy"
                 decoding="async"
-                src="${d.hotel.photo}"
+                src="${withAssetVer(d.hotel.photo)}"
                 onerror="this.onerror=null; this.src='${d.hotel.fallbackPhoto}'"
                 alt="${d.hotel.name}"
                 class="w-full h-full object-cover"
@@ -4171,6 +4237,7 @@
     }
 
     function openSpotTimerModal(timerKey, spotName) {
+      releaseAllModalsAndScrollLock();
       state.editingTimerKey = timerKey;
       const existing = state.spotTimers[timerKey] || {
         spotName,
@@ -4287,7 +4354,7 @@
     }
 
     /* ==========================================================================
-       9. 視圖四：旅費離線記帳（完整儀表板＋雙幣別記帳＋全方位篩選）
+       9. 視圖四：旅費離線記帳
        ========================================================================== */
     function renderLedgerView() {
       const hasUndo = Boolean(state.expenseLastUndo && state.expenseUndoRemaining > 0);
@@ -4826,7 +4893,7 @@
     }
 
     /* ==========================================================================
-       10. 視圖五：手冊專區（住宿設施 / 皮克敏收集＋明信片＆5秒短片 / 注意與退稅）
+       10. 視圖五：手冊專區
        ========================================================================== */
     function renderFacilitySvg(type) {
       const common = 'class="w-5 h-5 text-ice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"';
@@ -4894,7 +4961,7 @@
                 <img
                   loading="lazy"
                   decoding="async"
-                  src="${h.photo}"
+                  src="${withAssetVer(h.photo)}"
                   onerror="this.onerror=null; this.src='${h.fallbackPhoto}'"
                   alt="${h.name}"
                   class="w-full h-full object-cover"
@@ -4944,76 +5011,6 @@
       `;
     }
 
-    function renderPikminParadeSvg() {
-      return `
-        <svg class="w-40 h-11 overflow-visible" viewBox="0 0 180 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <g transform="translate(4, 4)">
-            <path d="M12 15 Q12 7 16 4" stroke="#15803D" stroke-width="1.6" stroke-linecap="round"/>
-            <path d="M16 4 C20 2, 23 5, 19 8 C17 9, 15 7, 16 4 Z" fill="#22C55E"/>
-            <circle cx="12" cy="19" r="5.5" fill="#EF4444"/>
-            <path d="M16.5 18.5 L21 19.5 L16.5 20.8 Z" fill="#DC2626"/>
-            <circle cx="13.5" cy="17.8" r="1.4" fill="#FFFFFF"/>
-            <circle cx="14" cy="17.8" r="0.7" fill="#0F172A"/>
-            <ellipse cx="12" cy="29" rx="4.5" ry="6" fill="#EF4444"/>
-            <path d="M10 34 L8.5 40 M14 34 L16 40" stroke="#DC2626" stroke-width="1.8" stroke-linecap="round"/>
-          </g>
-          <g transform="translate(32, 4)">
-            <path d="M12 15 Q11 7 15 4" stroke="#15803D" stroke-width="1.6" stroke-linecap="round"/>
-            <path d="M15 4 C19 2, 22 5, 18 8 C16 9, 14 7, 15 4 Z" fill="#22C55E"/>
-            <circle cx="12" cy="19" r="5.5" fill="#2563EB"/>
-            <circle cx="13.5" cy="17.8" r="1.4" fill="#FFFFFF"/>
-            <circle cx="14" cy="17.8" r="0.7" fill="#0F172A"/>
-            <ellipse cx="15" cy="21" rx="1.6" ry="1" fill="#1E3A8A"/>
-            <ellipse cx="12" cy="29" rx="4.5" ry="6" fill="#2563EB"/>
-            <path d="M10 34 L11.5 40 M14 34 L12.5 40" stroke="#1D4ED8" stroke-width="1.8" stroke-linecap="round"/>
-          </g>
-          <g transform="translate(60, 4)">
-            <path d="M12 15 Q12 8 15 5" stroke="#15803D" stroke-width="1.6" stroke-linecap="round"/>
-            <ellipse cx="16.5" cy="4.5" rx="2.8" ry="2" transform="rotate(-20 16.5 4.5)" fill="#FDE047" stroke="#EAB308" stroke-width="0.8"/>
-            <path d="M7.5 16 L3 13.5 L7 20 Z" fill="#FACC15"/>
-            <path d="M16.5 16 L21 13.5 L17 20 Z" fill="#FACC15"/>
-            <circle cx="12" cy="19" r="5.5" fill="#FACC15"/>
-            <circle cx="13.5" cy="18" r="1.4" fill="#FFFFFF"/>
-            <circle cx="14" cy="18" r="0.7" fill="#0F172A"/>
-            <ellipse cx="12" cy="29" rx="4.4" ry="6" fill="#FACC15"/>
-            <path d="M10 34 L8.5 40 M14 34 L15.5 40" stroke="#CA8A04" stroke-width="1.8" stroke-linecap="round"/>
-          </g>
-          <g transform="translate(88, 3)">
-            <path d="M13 14 Q13 7 16 4" stroke="#15803D" stroke-width="1.6" stroke-linecap="round"/>
-            <circle cx="16" cy="4" r="3.2" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
-            <circle cx="16" cy="4" r="1.2" fill="#FACC15"/>
-            <path d="M8 14 L5 11 M18 14 L21 11" stroke="#6B21A8" stroke-width="1.3" stroke-linecap="round"/>
-            <circle cx="13" cy="19" r="6.3" fill="#7E22CE"/>
-            <circle cx="14.5" cy="18" r="1.5" fill="#FFFFFF"/>
-            <circle cx="15" cy="18" r="0.7" fill="#0F172A"/>
-            <ellipse cx="13" cy="30" rx="6.2" ry="6.8" fill="#7E22CE"/>
-            <path d="M10.5 36 L9.5 41 M15.5 36 L17 41" stroke="#581C87" stroke-width="2" stroke-linecap="round"/>
-          </g>
-          <g transform="translate(118, 4)">
-            <path d="M13 14 Q13 7 16 4" stroke="#15803D" stroke-width="1.6" stroke-linecap="round"/>
-            <circle cx="16" cy="4" r="3" fill="#E0F2FE" stroke="#38BDF8" stroke-width="0.9"/>
-            <circle cx="16" cy="4" r="1.1" fill="#FDE047"/>
-            <polygon points="7,15 13,12 19,15 18,23 8,23" fill="#7DD3FC" stroke="#0284C7" stroke-width="1"/>
-            <circle cx="14.5" cy="17.8" r="1.4" fill="#FFFFFF"/>
-            <circle cx="15" cy="17.8" r="0.7" fill="#0F172A"/>
-            <polygon points="6,23 20,23 18,35 8,35" fill="#38BDF8" stroke="#0284C7" stroke-width="1"/>
-            <path d="M9 26 L16 26" stroke="#E0F2FE" stroke-width="1.2" stroke-linecap="round"/>
-            <path d="M10.5 35 L9 40 M15.5 35 L17 40" stroke="#0369A1" stroke-width="1.8" stroke-linecap="round"/>
-          </g>
-          <g transform="translate(147, 4)">
-            <path d="M14 14 Q14 7 17 4" stroke="#15803D" stroke-width="1.6" stroke-linecap="round"/>
-            <circle cx="17" cy="4" r="3" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
-            <circle cx="17" cy="4" r="1.1" fill="#FACC15"/>
-            <polygon points="8,15 14,12 20,15 22,25 18,35 9,35 5,25" fill="#334155" stroke="#1E293B" stroke-width="1"/>
-            <polyline points="8,15 14,20 20,15" stroke="#64748B" stroke-width="0.9" fill="none"/>
-            <circle cx="15.5" cy="19.5" r="1.5" fill="#FFFFFF"/>
-            <circle cx="16" cy="19.5" r="0.7" fill="#0F172A"/>
-            <path d="M11 35 L9.5 40 M16.5 35 L18.5 40" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round"/>
-          </g>
-        </svg>
-      `;
-    }
-
     function renderPikminSubView() {
       const total = state.pikminSpots.length;
       const done = state.pikminSpots.filter(s => s.collected).length;
@@ -5029,7 +5026,6 @@
       }
 
       return `
-        <!-- 深藍漸層雪國紀念明信片與 5 秒飄雪短片合成器入口卡 -->
         <section class="rounded-3xl bg-gradient-to-br from-navy via-navy-soft to-sky-900 text-white p-4 shadow-card mb-4">
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0 flex-1">
@@ -5059,7 +5055,6 @@
           </div>
         </section>
 
-        <!-- 北海道明信片與花苗圖鑑標題與篩選列 -->
         <section class="bg-white rounded-3xl p-4 shadow-card border hairline mb-3">
           <div class="flex items-center justify-between gap-2 mb-2.5">
             <div>
@@ -5087,7 +5082,6 @@
           </div>
         </section>
 
-        <!-- 點位卡片列表（左側萌芽圓框＋右側點擊打卡膠囊） -->
         <section class="space-y-2.5">
           ${filtered.map(pm => `
             <button
@@ -5134,7 +5128,6 @@
     function renderNoticesSubView() {
       return `
         <div class="space-y-3">
-          <!-- 1. 搭機手提與託運行李規定 -->
           <section class="bg-white rounded-3xl p-4 shadow-card border hairline">
             <div class="text-[10px] font-semibold tracking-[0.18em] text-ice uppercase mb-1">FLIGHT LUGGAGE RULES · 長榮航空行李規範</div>
             <h2 class="font-serif text-base font-bold text-navy mb-2.5">搭機手提與託運行李規定</h2>
@@ -5146,7 +5139,6 @@
             </ul>
           </section>
 
-          <!-- 2. 回台海關檢疫與紅線申報規定 -->
           <section class="bg-white rounded-3xl p-4 shadow-card border hairline">
             <div class="text-[10px] font-semibold tracking-[0.18em] text-rose-600 uppercase mb-1">CUSTOMS & QUARANTINE · 回台海關與申報紅線</div>
             <h2 class="font-serif text-base font-bold text-navy mb-2.5">海關紅線申報與嚴禁攜帶入境物品</h2>
@@ -5157,7 +5149,6 @@
             </ul>
           </section>
 
-          <!-- 3. 日本退稅與打包密封規定 -->
           <section class="bg-white rounded-3xl p-4 shadow-card border hairline">
             <div class="text-[10px] font-semibold tracking-[0.18em] text-ice uppercase mb-1">TAX-FREE SHOPPING · 日本免稅規定</div>
             <h2 class="font-serif text-base font-bold text-navy mb-2.5">免稅門檻與消耗品密封須知</h2>
@@ -5168,7 +5159,6 @@
             </ul>
           </section>
 
-          <!-- 4. 日本電壓、消費與飲食禮儀 -->
           <section class="bg-white rounded-3xl p-4 shadow-card border hairline">
             <div class="text-[10px] font-semibold tracking-[0.18em] text-ice uppercase mb-1">VOLTAGE & ETIQUETTE · 電壓與消費須知</div>
             <h2 class="font-serif text-base font-bold text-navy mb-2.5">日本電壓插座與當地消費禮儀</h2>
@@ -5179,7 +5169,6 @@
             </ul>
           </section>
 
-          <!-- 5. 日本溫泉大浴場泡湯禮儀 -->
           <section class="bg-white rounded-3xl p-4 shadow-card border hairline">
             <div class="text-[10px] font-semibold tracking-[0.18em] text-ice uppercase mb-1">WINTER ONSEN ETIQUETTE · 泡湯須知</div>
             <h2 class="font-serif text-base font-bold text-navy mb-2.5">日本溫泉大浴場泡湯與浴衣穿法</h2>
@@ -5192,11 +5181,6 @@
           </section>
         </div>
       `;
-    }
-
-    function toggleGuideSection(id) {
-      state.openGuideSections[id] = !state.openGuideSections[id];
-      renderApp();
     }
 
     function speakJapanesePhrase(phraseId) {
@@ -5229,6 +5213,7 @@
     }
 
     function openPhraseZoomModal(phraseId) {
+      releaseAllModalsAndScrollLock();
       const phrase = SHOPPING_JP_PHRASES.find(p => p.id === phraseId) || SHOPPING_JP_PHRASES[0];
       state.activePhraseId = phrase.id;
       const modal = document.getElementById('phrase-zoom-modal');
@@ -5256,7 +5241,7 @@
     }
 
     /* ==========================================================================
-       10.5 五日紀念明信片拍貼合成器（6款含北海道車票_2.jpg）＋ 5秒飄雪小短片
+       10.5 五日紀念明信片拍貼合成器 ＋ 5秒飄雪小短片
        ========================================================================== */
     const postcardState = {
       mode: 'single',
@@ -5283,9 +5268,9 @@
     };
 
     function openPostcardStudio(day = 1) {
+      releaseAllModalsAndScrollLock();
       const modal = document.getElementById('postcard-studio-modal');
       if (!modal) return;
-      stopFirstSnowPreviewLoop();
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       lockBodyScroll(true);
@@ -5363,7 +5348,9 @@
       };
 
       const encodedSrc = encodeURI(cfg.file);
-      const candidates = encodedSrc !== cfg.file ? [cfg.file, encodedSrc] : [cfg.file];
+      const candidates = encodedSrc !== cfg.file
+        ? [withAssetVer(cfg.file), withAssetVer(encodedSrc)]
+        : [withAssetVer(cfg.file)];
       tryLoadFrameSrc(candidates, 0);
     }
 
@@ -5503,7 +5490,6 @@
       if (postcardState.frameImg) {
         ctx.drawImage(postcardState.frameImg, 0, 0, W, H);
       } else {
-        // 內建優雅雪國明信片底框備援，確保不會是一片空白
         const grad = ctx.createLinearGradient(0, 0, W, H);
         grad.addColorStop(0, '#E0F2FE');
         grad.addColorStop(1, '#BAE6FD');
@@ -5576,9 +5562,9 @@
         const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         const labelTitle = postcardState.day === 6 ? '北海道車票紀念明信片' : `DAY 0${postcardState.day} 紀念明信片`;
         if (isIOS) {
+          releaseAllModalsAndScrollLock();
           document.getElementById('proxy-photo-title').textContent = `${labelTitle}（長按圖片即可儲存到相簿）`;
           document.getElementById('proxy-photo-img').src = dataUrl;
-          closePostcardStudio();
           const modal = document.getElementById('proxy-photo-modal');
           modal.classList.remove('hidden');
           modal.classList.add('flex');
@@ -5598,11 +5584,12 @@
       }
     }
 
-    /* 5秒飄雪小短片引擎（單張照片＋第一場雪/夜雪記憶體快取秒切換＋30fps節流） */
     function preloadFirstSnowBgImages() {
       ['第一場雪.jpg', '夜雪.jpg'].forEach(fileName => {
         if (firstSnowVideoState.bgCache[fileName]) return;
-        const candidates = [fileName, encodeURI(fileName)].filter((v, i, arr) => arr.indexOf(v) === i);
+        const candidates = [fileName, encodeURI(fileName)]
+          .filter((v, i, arr) => arr.indexOf(v) === i)
+          .map(f => withAssetVer(f));
         const tryNext = idx => {
           if (idx >= candidates.length) return;
           const img = new Image();
@@ -5771,7 +5758,6 @@
       if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
         ctx.drawImage(bgImg, 0, 0, W, H);
       } else {
-        // 內建 35mm 電影底片備援外框，確保未載入圖檔時也能看到完整版面
         ctx.fillStyle = firstSnowVideoState.bgTheme === 'night_snow' ? '#090F1D' : '#F1F5F9';
         ctx.fillRect(0, 0, W, H);
         ctx.fillStyle = firstSnowVideoState.bgTheme === 'night_snow' ? '#1E293B' : '#0F172A';
@@ -5787,7 +5773,6 @@
         );
       }
 
-      // 35mm 電影底片中央窗口座標
       const sx = Math.round(W * 0.145);
       const sy = Math.round(H * 0.175);
       const sw = Math.round(W * 0.71);
@@ -5814,7 +5799,6 @@
         ctx.fillRect(sx, sy, sw, sh);
       }
 
-      // 繪製飄雪粒子
       const isCrystal = firstSnowVideoState.flakeStyle === 'crystal';
       firstSnowVideoState.flakes.forEach(f => {
         f.y += f.vy;
@@ -6050,6 +6034,7 @@
     ];
 
     function openQuickGuideModal(step = 0) {
+      releaseAllModalsAndScrollLock();
       state.quickGuideStep = Math.max(0, Math.min(QUICK_GUIDE_STEPS.length - 1, step));
       renderQuickGuideModalContent();
       const modal = document.getElementById('quick-guide-modal');
@@ -6082,7 +6067,7 @@
             <div class="text-[10px] font-bold tracking-[0.2em] text-ice uppercase">YUKI JOURNAL QUICK TOUR · ${item.step}</div>
             <h3 class="font-serif text-base font-bold text-navy mt-0.5">30秒新手快速導覽</h3>
           </div>
-          <button type="button" onclick="closeQuickGuideModal()" class="w-8 h-8 rounded-full bg-snow border hairline text-mist-text text-sm flex items-center justify-center shrink-0">✕</button>
+          <button type="button" onclick="closeQuickGuideModal()" class="w-9 h-9 rounded-full bg-navy text-white text-sm font-bold flex items-center justify-center shrink-0">✕</button>
         </div>
 
         <div class="grid grid-cols-5 gap-1.5 mb-4">
@@ -6143,6 +6128,7 @@
 
     initStorageData();
     renderApp();
+    preloadAllOfflineImagesInBackground();
     syncLiveExchangeRate(false);
     syncHokkaidoLiveWeather();
     setInterval(checkGatheringAlarmsTick, 5000);
