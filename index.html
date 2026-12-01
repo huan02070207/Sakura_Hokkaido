@@ -9,6 +9,8 @@
   <meta name="apple-mobile-web-app-title" content="YUKI JOURNAL" />
   <title>YUKI JOURNAL｜雪之旅誌・北海道五日</title>
 
+  <link rel="preconnect" href="https://images.unsplash.com" />
+  <link rel="dns-prefetch" href="https://images.unsplash.com" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
@@ -675,7 +677,7 @@
 
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         const swCode = `
-          const CACHE_NAME = 'yuki-journal-v27';
+          const CACHE_NAME = 'yuki-journal-v28';
           self.addEventListener('install', e => {
             self.skipWaiting();
             e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./']).catch(() => {})));
@@ -691,8 +693,26 @@
             if (e.request.method !== 'GET') return;
             const url = e.request.url;
             if (url.includes('open-meteo.com') || url.includes('er-api.com')) return;
+            const isImage = e.request.destination === 'image' || url.includes('images.unsplash.com');
+            if (isImage) {
+              // 圖片：快取優先，命中即秒開；未命中才連線並存入快取（含跨網域 opaque 回應）
+              e.respondWith(
+                caches.match(e.request).then(hit => {
+                  if (hit) return hit;
+                  return fetch(e.request).then(res => {
+                    if (res && (res.status === 200 || res.type === 'opaque')) {
+                      const clone = res.clone();
+                      caches.open(CACHE_NAME).then(c => c.put(e.request, clone));
+                    }
+                    return res;
+                  });
+                })
+              );
+              return;
+            }
+            // 其餘（HTML/JS/CSS）：網路優先，離線才用快取
             e.respondWith(
-              fetch(e.request, { cache: 'no-store' }).then(res => {
+              fetch(e.request).then(res => {
                 if (res && res.status === 200) {
                   const clone = res.clone();
                   caches.open(CACHE_NAME).then(c => c.put(e.request, clone));
@@ -800,20 +820,20 @@
         title: '北國初雪抵達・札幌薄野與狸小路不夜散策',
         weatherKey: 'sapporo',
         fallbackWeather: '-2°C ~ 2°C・初雪微寒',
-        heroImage: 'https://images.unsplash.com/photo-1542931287-023b922fa89b?auto=format&fit=crop&w=1000&q=75',
+        heroImage: 'https://images.unsplash.com/photo-1542931287-023b922fa89b?auto=format&fit=crop&w=800&q=70',
         spots: [
           {
             name: '桃園國際機場 → 新千歲機場（BR116）',
             desc: '07:00 於桃園機場第二航廈長榮航空 19 號後方團體櫃檯集合，搭乘 09:30 長榮航空 BR116 飛往北海道門戶新千歲機場（14:05 抵達），開啟冬季北國之旅。',
             photoSpot: '新千歲機場國內線聯絡通道大型雪景燈飾與機翼俯瞰北海道銀白海岸線。',
-            image: 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=800&q=75',
+            image: 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=600&q=70',
             mapUrl: 'https://www.google.com/maps/search/?api=1&query=New+Chitose+Airport'
           },
           {
             name: '自由夜訪狸小路商店街・薄野歡樂街・JR札幌站前百貨',
             desc: '札幌市中心最繁華的拱廊商店街「狸小路（1～7丁目）」匯集藥妝、伴手禮與北海道限定美食；鄰近的「薄野（Susukino）」聚集超過 5,000 家拉麵館與居酒屋，入夜霓虹閃爍充滿北國活力。',
             photoSpot: '薄野十字路口經典 NIKKA 威士忌霓虹看板、狸小路拱廊入口燈飾與中島公園雪夜倒影。',
-            image: 'https://images.unsplash.com/photo-1542931287-023b922fa89b?auto=format&fit=crop&w=800&q=75',
+            image: 'https://images.unsplash.com/photo-1542931287-023b922fa89b?auto=format&fit=crop&w=600&q=70',
             mapUrl: 'https://www.google.com/maps/search/?api=1&query=Tanukikoji+Shopping+Street+Sapporo'
           }
         ],
@@ -847,7 +867,7 @@
           name: '札幌萬怡酒店 COURTYARD BY MARRIOTT SAPPORO',
           tel: '+81-11-206-0039（台灣直撥 00281-11-206-0039）',
           photo: '札幌萬怡酒店.webp',
-          fallbackPhoto: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=75',
+          fallbackPhoto: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=700&q=70',
           summary: '2024年新開幕萬豪品牌・中島公園旁清幽地段・附設大浴場與健身房',
           mapUrl: 'https://www.google.com/maps/search/?api=1&query=Courtyard+by+Marriott+Sapporo'
         },
@@ -866,27 +886,27 @@
         title: '北歐城堡企鵝漫步・金森紅磚與五稜星之夢彩燈',
         weatherKey: 'hakodate',
         fallbackWeather: '-1°C ~ 3°C・港灣海風冷冽',
-        heroImage: 'https://images.unsplash.com/photo-1578271887552-5ac3a72752bc?auto=format&fit=crop&w=1000&q=75',
+        heroImage: 'https://images.unsplash.com/photo-1578271887552-5ac3a72752bc?auto=format&fit=crop&w=800&q=70',
         spots: [
           {
             name: '登別尼克斯海洋公園（企鵝遊行・AQUA水中隧道・銀河水槽）',
             desc: '以中世紀丹麥文藝復興城堡為藍圖建造的四層樓水族館，展示約 400 種、20,000 隻海洋生物。最受歡迎的國王企鵝遊行會在雪地步道搖晃散步，還有 8 公尺高廣角銀河水槽與海底隧道。',
             photoSpot: '紅磚尼克斯城堡正面護城河倒影，以及企鵝遊行轉角第一排低角度蹲拍。',
-            image: 'https://images.unsplash.com/photo-1551986782-d0169b3f8fa7?auto=format&fit=crop&w=800&q=75',
+            image: 'https://images.unsplash.com/photo-1551986782-d0169b3f8fa7?auto=format&fit=crop&w=600&q=70',
             mapUrl: 'https://www.google.com/maps/search/?api=1&query=Noboribetsu+Marine+Park+Nixe'
           },
           {
             name: '函館金森紅磚倉庫群',
             desc: '安政 6 年開港的函館港灣象徵，明治時期紅磚營業倉庫群保留昔日海運繁榮時期的面貌，冬季白雪覆蓋紅磚屋頂與港邊聖誕燈飾，極具異國浪漫情調。',
             photoSpot: '七財橋上拍攝紅磚倉庫與函館港水面倒影，搭配傍晚藍調時刻最夢幻。',
-            image: 'https://images.unsplash.com/photo-1578271887552-5ac3a72752bc?auto=format&fit=crop&w=800&q=75',
+            image: 'https://images.unsplash.com/photo-1578271887552-5ac3a72752bc?auto=format&fit=crop&w=600&q=70',
             mapUrl: 'https://www.google.com/maps/search/?api=1&query=Kanemori+Red+Brick+Warehouse+Hakodate'
           },
           {
             name: '五稜星之夢彩燈（上五稜郭塔展望台）',
             desc: '12 月初至 2 月底冬季限定盛典！每天日落至 19:00（展望台營業至 18:00），超過 2,000 盞燈泡沿著五稜郭星形護城河點亮，從展望台俯瞰宛如一顆鑲嵌在雪地上的巨大發光星星。',
             photoSpot: '五稜郭塔展望台西南側玻璃窗（貼近玻璃減少反光，可完整收入整顆五芒星）。',
-            image: 'https://images.unsplash.com/photo-1516466723877-e4ec1d736c8a?auto=format&fit=crop&w=800&q=75',
+            image: 'https://images.unsplash.com/photo-1516466723877-e4ec1d736c8a?auto=format&fit=crop&w=600&q=70',
             mapUrl: 'https://www.google.com/maps/search/?api=1&query=Goryokaku+Tower+Hakodate'
           }
         ],
@@ -932,7 +952,7 @@
           name: '湯之川 啄木亭溫泉飯店 TAKUBOKUTEI',
           tel: '+81-138-59-5355（台灣直撥 00281-138-59-5355）',
           photo: '湯之川 啄木亭溫泉飯店.jpg',
-          fallbackPhoto: 'https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=900&q=75',
+          fallbackPhoto: 'https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=700&q=70',
           summary: '頂樓空中大浴場「雲海」俯瞰函館市區雪景・百年松樹日式庭園・和室榻榻米',
           mapUrl: 'https://www.google.com/maps/search/?api=1&query=Yunokawa+Onsen+Takubokutei+Hakodate'
         },
@@ -951,34 +971,34 @@
         title: '函館朝市海味・JR北斗號鐵道與洞爺湖四十萬星光隧道',
         weatherKey: 'toyako',
         fallbackWeather: '-3°C ~ 1°C・湖畔雪景夢幻',
-        heroImage: 'https://images.unsplash.com/photo-1548567117-02328f050eaa?auto=format&fit=crop&w=1000&q=75',
+        heroImage: 'https://images.unsplash.com/photo-1548567117-02328f050eaa?auto=format&fit=crop&w=800&q=70',
         spots: [
           {
             name: '函館元氣朝市',
             desc: '北海道最具代表性的海鮮市場，肥美帝王蟹、海膽、鮭魚卵與現釣花枝一字排開，朝氣十足的叫賣聲展現港都清晨活力。',
             photoSpot: '朝市入口招牌與成排鮮紅帝王蟹水槽、現烤干貝攤位。',
-            image: 'https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=800&q=75',
+            image: 'https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=600&q=70',
             mapUrl: 'https://www.google.com/maps/search/?api=1&query=Hakodate+Morning+Market'
           },
           {
             name: 'JR 北斗號特急列車（函館 → 大沼公園）',
             desc: '搭乘連結道南與札幌的鋼鐵動脈「JR 北斗號」，車窗外掠過噴火灣海岸與駒岳火山雪原，體驗經典北國冬季鐵道旅情。',
             photoSpot: 'JR 函館站月台與北斗號車頭合影，以及車窗遠眺駒岳火山雪景。',
-            image: 'https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=800&q=75',
+            image: 'https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=600&q=70',
             mapUrl: 'https://www.google.com/maps/search/?api=1&query=JR+Hakodate+Station'
           },
           {
             name: '大、小沼國立公園（贈送：大沼糰子小份每人一份）',
             desc: '由 126 個大小島嶼與 32 個湖灣構成的火山湖泊群，冬季湖面結冰覆雪，後方雄偉的駒岳火山清晰可見，並品嚐百年老店「沼之家」軟糯大沼糰子。',
             photoSpot: '湖月橋上以駒岳火山為背景拍攝冰封湖面與白樺樹林。',
-            image: 'https://images.unsplash.com/photo-1483921020237-2ff51e8e4b22?auto=format&fit=crop&w=800&q=75',
+            image: 'https://images.unsplash.com/photo-1483921020237-2ff51e8e4b22?auto=format&fit=crop&w=600&q=70',
             mapUrl: 'https://www.google.com/maps/search/?api=1&query=Onuma+Quasi-National+Park'
           },
           {
             name: '洞爺湖冬季彩燈節（40萬顆燈泡光之隧道）',
             desc: '2026/11/1～2027/4/25 每晚 18:00–22:00 點燈，溫泉街廣場由約 400,000 顆彩燈構築成璀璨光之隧道與 TOYA 燈飾地標，就位於乃之風渡假村步行範圍內。',
             photoSpot: '光之隧道正中央與白色立體「TOYA」字母燈飾前。',
-            image: 'https://images.unsplash.com/photo-1548567117-02328f050eaa?auto=format&fit=crop&w=800&q=75',
+            image: 'https://images.unsplash.com/photo-1548567117-02328f050eaa?auto=format&fit=crop&w=600&q=70',
             mapUrl: 'https://www.google.com/maps/search/?api=1&query=Toyako+Onsen+Illumination+Tunnel'
           }
         ],
@@ -1006,7 +1026,7 @@
           name: '洞爺湖 乃之風溫泉渡假村 NONOKAZE RESORT（湖景房）',
           tel: '+81-142-75-2600（台灣直撥 00281-142-75-2600）',
           photo: '洞爺湖 乃之風溫泉渡假村.jpg',
-          fallbackPhoto: 'https://images.unsplash.com/photo-1548567117-02328f050eaa?auto=format&fit=crop&w=900&q=75',
+          fallbackPhoto: 'https://images.unsplash.com/photo-1548567117-02328f050eaa?auto=format&fit=crop&w=700&q=70',
           summary: '全室面湖景觀・頂樓無邊際天空露天風呂「TENQOO」直面洞爺湖雪景',
           mapUrl: 'https://www.google.com/maps/search/?api=1&query=The+Lake+View+Toya+Nonokaze+Resort'
         },
@@ -1025,34 +1045,34 @@
         title: '小樽運河煤氣燈物語・LeTAO雙層乳酪與黑毛和牛午宴',
         weatherKey: 'noboribetsu',
         fallbackWeather: '-3°C ~ 0°C・浪漫飄雪',
-        heroImage: 'https://images.unsplash.com/photo-1516466723877-e4ec1d736c8a?auto=format&fit=crop&w=1000&q=75',
+        heroImage: 'https://images.unsplash.com/photo-1516466723877-e4ec1d736c8a?auto=format&fit=crop&w=800&q=70',
         spots: [
           {
             name: '小樽運河浪漫天堂（淺草橋・北一硝子館・音樂盒博物館・堺町通）',
             desc: '明治至昭和初期紅磚石造倉庫沿運河排列，63 盞煤氣燈點亮冬日雪景。漫步堺町通商店街，參觀 3,000 種夢幻音樂盒博物館與門口每 15 分鐘鳴笛的蒸氣時鐘，以及精緻玻璃工藝北一硝子館。',
             photoSpot: '小樽運河「淺草橋」經典明信片角度、音樂盒堂前蒸氣時鐘。',
-            image: 'https://images.unsplash.com/photo-1516466723877-e4ec1d736c8a?auto=format&fit=crop&w=800&q=75',
+            image: 'https://images.unsplash.com/photo-1516466723877-e4ec1d736c8a?auto=format&fit=crop&w=600&q=70',
             mapUrl: 'https://www.google.com/maps/search/?api=1&query=Otaru+Canal'
           },
           {
             name: 'LeTAO DOUBLE FROMAGE 雙層起司蛋糕（含飲料）',
             desc: '小樽必吃殿堂級甜點，上層鬆軟半熟乳酪與下層濃郁烘焙乳酪交織，口感宛如北海道粉雪般入口即化。',
             photoSpot: 'LeTAO 本店鐘樓前或童話十字路口街景。',
-            image: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=800&q=75',
+            image: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=600&q=70',
             mapUrl: 'https://www.google.com/maps/search/?api=1&query=LeTAO+Main+Store+Otaru'
           },
           {
             name: '札幌黑毛和牛華麗午宴（法式餐或鐵板燒 ¥15,000 規格）',
             desc: '中午安排價值 ¥15,000 規格之頂級黑毛和牛法式套餐或主廚現煎鐵板燒，細膩油花在舌尖綻放。',
             photoSpot: '主廚鐵板燒炙燒瞬間與精緻法式擺盤。',
-            image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=75',
+            image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=70',
             mapUrl: 'https://www.google.com/maps/search/?api=1&query=Sapporo+Wagyu+Teppanyaki'
           },
           {
             name: '免稅商店 ＆ 登別溫泉街散策',
             desc: '於免稅店選購藥妝與親友伴手禮後前往登別溫泉鄉，夜遊極樂通商店街與閻魔王變臉機關鐘。',
             photoSpot: '登別極樂通湯鬼神雕像與夜間霧氣繚繞的溫泉街景。',
-            image: 'https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=800&q=75',
+            image: 'https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=600&q=70',
             mapUrl: 'https://www.google.com/maps/search/?api=1&query=Noboribetsu+Onsen+Street'
           }
         ],
@@ -1086,7 +1106,7 @@
           name: '登別馬可波羅飯店 MAHOROBA HOTEL',
           tel: '+81-143-84-2211（台灣直撥 00281-143-84-2211）',
           photo: '登別馬可波羅飯店.webp',
-          fallbackPhoto: 'https://images.unsplash.com/photo-1578271887552-5ac3a72752bc?auto=format&fit=crop&w=900&q=75',
+          fallbackPhoto: 'https://images.unsplash.com/photo-1578271887552-5ac3a72752bc?auto=format&fit=crop&w=700&q=70',
           summary: '日本最大級露天溫泉風呂・4種泉質31種浴池・豪華海鮮螃蟹百匯',
           mapUrl: 'https://www.google.com/maps/search/?api=1&query=Hotel+Mahoroba+Noboribetsu'
         },
@@ -1105,20 +1125,20 @@
         title: '三井Outlet冬日最後採買・滿載北國回憶歸途',
         weatherKey: 'sapporo',
         fallbackWeather: '-2°C ~ 1°C・晴冷歸途',
-        heroImage: 'https://images.unsplash.com/photo-1483921020237-2ff51e8e4b22?auto=format&fit=crop&w=1000&q=75',
+        heroImage: 'https://images.unsplash.com/photo-1483921020237-2ff51e8e4b22?auto=format&fit=crop&w=800&q=70',
         spots: [
           {
             name: '三井 Outlet Park 札幌北廣島（Mitsui Outlet Park）',
             desc: '北海道最大級全室內型 Outlet，木質溫暖的寬敞空間匯集國內外精品、戶外雪地機能服飾、運動品牌與北海道名產賣場，完全不受風雪影響，是回國前最後補貨的最佳一站。',
             photoSpot: '館內挑高木質中庭與冬季聖誕主題造景。',
-            image: 'https://images.unsplash.com/photo-1519567241046-7f570eee3ce6?auto=format&fit=crop&w=800&q=75',
+            image: 'https://images.unsplash.com/photo-1519567241046-7f570eee3ce6?auto=format&fit=crop&w=600&q=70',
             mapUrl: 'https://www.google.com/maps/search/?api=1&query=Mitsui+Outlet+Park+Sapporo+Kitahiroshima'
           },
           {
             name: '新千歲機場 → 桃園國際機場（BR115）',
             desc: '專車前往新千歲機場辦理登機與行李託運，搭乘 15:20 長榮航空 BR115 返抵桃園國際機場（18:55 抵達），結束難忘的北海道五日雪國之旅。',
             photoSpot: '新千歲機場國際線登機門前雪景停機坪。',
-            image: 'https://images.unsplash.com/photo-1483921020237-2ff51e8e4b22?auto=format&fit=crop&w=800&q=75',
+            image: 'https://images.unsplash.com/photo-1483921020237-2ff51e8e4b22?auto=format&fit=crop&w=600&q=70',
             mapUrl: 'https://www.google.com/maps/search/?api=1&query=New+Chitose+Airport'
           }
         ],
@@ -1168,7 +1188,7 @@
         tel: '00281-11-206-0039',
         rawTel: 'tel:+81112060039',
         photo: '札幌萬怡酒店.webp',
-        fallbackPhoto: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=75',
+        fallbackPhoto: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=700&q=70',
         mapUrl: 'https://www.google.com/maps/search/?api=1&query=Courtyard+by+Marriott+Sapporo',
         desc: '2024 年全新開幕的萬豪國際集團酒店，也是北海道首間萬怡品牌。緊鄰綠意盎然的札幌中島公園，步行約 3 分鐘即達地鐵站，前往薄野與狸小路購物極為便利，客房空間比一般日本商務飯店更寬敞舒適。',
         facilities: [
@@ -1189,7 +1209,7 @@
         tel: '00281-138-59-5355',
         rawTel: 'tel:+81138595355',
         photo: '湯之川 啄木亭溫泉飯店.jpg',
-        fallbackPhoto: 'https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=900&q=75',
+        fallbackPhoto: 'https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=700&q=70',
         mapUrl: 'https://www.google.com/maps/search/?api=1&query=Yunokawa+Onsen+Takubokutei+Hakodate',
         desc: '坐落於北海道三大溫泉鄉之一的函館湯之川溫泉，擁有佔地千坪、種植百年松樹的四季日式庭園。最著名的是位於頂樓 11 樓的空中大浴場「雲海」，可一邊泡湯一邊將函館山與津輕海峽雪景盡收眼底。',
         facilities: [
@@ -1210,7 +1230,7 @@
         tel: '00281-142-75-2600',
         rawTel: 'tel:+81142752600',
         photo: '洞爺湖 乃之風溫泉渡假村.jpg',
-        fallbackPhoto: 'https://images.unsplash.com/photo-1548567117-02328f050eaa?auto=format&fit=crop&w=900&q=75',
+        fallbackPhoto: 'https://images.unsplash.com/photo-1548567117-02328f050eaa?auto=format&fit=crop&w=700&q=70',
         mapUrl: 'https://www.google.com/maps/search/?api=1&query=The+Lake+View+Toya+Nonokaze+Resort',
         desc: '洞爺湖畔極具代表性的五星級奢華溫泉渡假村，全館所有客房皆面朝洞爺湖與羊蹄山絕景。頂樓「TENQOO」天空露天風呂採用無邊際水盤設計，讓溫泉水面與洞爺湖景連成一線，體驗與自然融為一體的極致款待。',
         facilities: [
@@ -1231,7 +1251,7 @@
         tel: '00281-143-84-2211',
         rawTel: 'tel:+81143842211',
         photo: '登別馬可波羅飯店.webp',
-        fallbackPhoto: 'https://images.unsplash.com/photo-1578271887552-5ac3a72752bc?auto=format&fit=crop&w=900&q=75',
+        fallbackPhoto: 'https://images.unsplash.com/photo-1578271887552-5ac3a72752bc?auto=format&fit=crop&w=700&q=70',
         mapUrl: 'https://www.google.com/maps/search/?api=1&query=Hotel+Mahoroba+Noboribetsu',
         desc: '擁有日本最大級露天溫泉設施的登別名門溫泉飯店，館內匯集硫磺泉、食鹽泉、單純泉與酸性鐵泉等 4 種珍貴泉質、共 31 座風格各異的浴池，在白雪紛飛中享受檜木風呂與露天巨石湯池的療癒魅力。',
         facilities: [
@@ -2767,7 +2787,9 @@
         <!-- 主視覺雜誌封面卡片 -->
         <section class="relative rounded-3xl overflow-hidden bg-navy text-white shadow-card mb-4">
           <img
-            src="https://images.unsplash.com/photo-1548567117-02328f050eaa?auto=format&fit=crop&w=1000&q=75"
+            fetchpriority="high"
+            decoding="async"
+            src="https://images.unsplash.com/photo-1548567117-02328f050eaa?auto=format&fit=crop&w=800&q=70"
             onerror="this.style.display='none'"
             alt="北海道雪景"
             class="absolute inset-0 w-full h-full object-cover opacity-35"
@@ -3001,7 +3023,7 @@
           </div>
           <div class="grid grid-cols-3 gap-2">
             <button onclick="openFullDayDetail(2)" class="relative h-24 rounded-2xl overflow-hidden bg-navy border hairline text-left">
-              <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1578271887552-5ac3a72752bc?auto=format&fit=crop&w=500&q=75" onerror="this.style.display='none'" alt="函館金森倉庫" class="w-full h-full object-cover opacity-85" />
+              <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1578271887552-5ac3a72752bc?auto=format&fit=crop&w=400&q=70" onerror="this.style.display='none'" alt="函館金森倉庫" class="w-full h-full object-cover opacity-85" />
               <div class="absolute inset-0 bg-gradient-to-t from-navy/85 via-transparent to-transparent"></div>
               <div class="absolute bottom-2 left-2.5 right-2 text-white">
                 <div class="text-[9px] text-ice-light">D2 · HAKODATE</div>
@@ -3009,7 +3031,7 @@
               </div>
             </button>
             <button onclick="openFullDayDetail(3)" class="relative h-24 rounded-2xl overflow-hidden bg-navy border hairline text-left">
-              <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1548567117-02328f050eaa?auto=format&fit=crop&w=500&q=75" onerror="this.style.display='none'" alt="洞爺湖雪景" class="w-full h-full object-cover opacity-85" />
+              <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1548567117-02328f050eaa?auto=format&fit=crop&w=400&q=70" onerror="this.style.display='none'" alt="洞爺湖雪景" class="w-full h-full object-cover opacity-85" />
               <div class="absolute inset-0 bg-gradient-to-t from-navy/85 via-transparent to-transparent"></div>
               <div class="absolute bottom-2 left-2.5 right-2 text-white">
                 <div class="text-[9px] text-ice-light">D3 · LAKE TOYA</div>
@@ -3017,7 +3039,7 @@
               </div>
             </button>
             <button onclick="openFullDayDetail(4)" class="relative h-24 rounded-2xl overflow-hidden bg-navy border hairline text-left">
-              <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1516466723877-e4ec1d736c8a?auto=format&fit=crop&w=500&q=75" onerror="this.style.display='none'" alt="小樽運河雪景" class="w-full h-full object-cover opacity-85" />
+              <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1516466723877-e4ec1d736c8a?auto=format&fit=crop&w=400&q=70" onerror="this.style.display='none'" alt="小樽運河雪景" class="w-full h-full object-cover opacity-85" />
               <div class="absolute inset-0 bg-gradient-to-t from-navy/85 via-transparent to-transparent"></div>
               <div class="absolute bottom-2 left-2.5 right-2 text-white">
                 <div class="text-[9px] text-ice-light">D4 · OTARU</div>
