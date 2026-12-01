@@ -1777,18 +1777,64 @@
       const modal = document.getElementById('proxy-photo-modal');
       if (!titleEl || !imgEl || !modal) return;
       titleEl.textContent = 'MITSUI OUTLET PARK 10% OFF QR Code（請向 1F 旅客服務中心出示掃碼）';
-      imgEl.onerror = () => {
-        showToast('找不到「日本優惠券.png」，請確認已上傳至同資料夾');
-      };
       imgEl.className = 'w-full h-auto max-h-[75vh] object-contain';
-      imgEl.src = '日本優惠券.png';
+      imgEl.onerror = () => {
+        if (imgEl.src.endsWith('日本優惠券.jpg')) {
+          imgEl.onerror = () => {
+            showToast('找不到「日本優惠券.jpg」，請確認已上傳至同資料夾');
+          };
+          imgEl.src = '日本優惠券.png';
+        } else {
+          showToast('找不到「日本優惠券.jpg」，請確認已上傳至同資料夾');
+        }
+      };
+      imgEl.src = '日本優惠券.jpg';
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       lockBodyScroll(true);
     }
 
+    function drawCroppedMitsuiQrCanvas() {
+      const canvas = document.getElementById('mitsui-qr-crop-canvas');
+      const fallbackEl = document.getElementById('mitsui-qr-crop-fallback');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const tryLoad = (src, fallbackSrc) => {
+        const img = new Image();
+        img.onload = () => {
+          const iw = img.naturalWidth || 1000;
+          const ih = img.naturalHeight || 500;
+          // 精準擷取左上方紅色橫幅右側的黑白 QR Code 正方形區域
+          const cropX = Math.round(iw * 0.305);
+          const cropY = Math.round(ih * 0.055);
+          const cropSize = Math.round(Math.min(iw * 0.165, ih * 0.34));
+          canvas.width = 240;
+          canvas.height = 240;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, 240, 240);
+          ctx.drawImage(img, cropX, cropY, cropSize, cropSize, 12, 12, 216, 216);
+          canvas.classList.remove('hidden');
+          if (fallbackEl) fallbackEl.classList.add('hidden');
+        };
+        img.onerror = () => {
+          if (fallbackSrc) {
+            tryLoad(fallbackSrc, null);
+          } else {
+            canvas.classList.add('hidden');
+            if (fallbackEl) fallbackEl.classList.remove('hidden');
+          }
+        };
+        img.src = src;
+      };
+
+      tryLoad('日本優惠券.jpg', '日本優惠券.png');
+    }
+
     function renderMitsuiOutletCouponCard(compactInItinerary = false) {
       const isMin = !compactInItinerary && state.mitsuiCouponMinimized;
+      setTimeout(drawCroppedMitsuiQrCanvas, 0);
       return `
         <section class="${compactInItinerary ? 'rounded-2xl bg-amber-50/70 border border-amber-200 p-3.5 mt-3' : 'bg-white rounded-3xl p-4 shadow-card border-2 border-amber-300/80 mb-4'}">
           <div class="flex items-start justify-between gap-2 ${isMin ? '' : 'mb-2'}">
@@ -1814,30 +1860,25 @@
 
           ${isMin ? '' : `
             <div class="rounded-2xl bg-snow border hairline p-3 mb-3 space-y-2.5">
-              <div class="flex items-center gap-3">
+              <div class="flex items-center gap-3.5">
                 <button
                   type="button"
                   onclick="openMitsuiCouponImageModal()"
-                  class="w-28 h-28 rounded-2xl overflow-hidden border-2 border-rose-300 bg-white shrink-0 relative shadow-card active:scale-95"
+                  class="w-32 h-32 rounded-2xl overflow-hidden border-2 border-rose-400 bg-white shrink-0 relative shadow-card active:scale-95 flex items-center justify-center"
                   title="點擊全螢幕放大給櫃檯掃碼"
                 >
-                  <img
-                    src="日本優惠券.png"
-                    onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
-                    alt="日本優惠券 QR Code"
-                    class="w-full h-full object-cover object-[24%_18%] scale-[2.25] origin-top-left"
-                  />
-                  <div class="hidden w-full h-full bg-rose-600 text-white flex flex-col items-center justify-center p-1 text-center">
+                  <canvas id="mitsui-qr-crop-canvas" width="240" height="240" class="w-full h-full object-contain"></canvas>
+                  <div id="mitsui-qr-crop-fallback" class="hidden w-full h-full bg-rose-600 text-white flex flex-col items-center justify-center p-1 text-center">
                     <span class="text-xs font-extrabold">10% OFF</span>
                     <span class="text-[9px]">點我放大</span>
                   </div>
-                  <span class="absolute bottom-0 inset-x-0 bg-navy/85 text-white text-[9px] font-bold text-center py-0.5">🔍 點擊放大</span>
+                  <span class="absolute bottom-0 inset-x-0 bg-navy/85 text-white text-[9px] font-bold text-center py-0.5">🔍 QR 已放大・點看全圖</span>
                 </button>
 
                 <div class="min-w-0 flex-1">
                   <div class="text-xs font-bold text-rose-700">外國旅客專屬優惠券手冊（3%～10% OFF）</div>
                   <p class="text-[11px] text-navy-soft leading-relaxed mt-0.5">
-                    左側已放大聚焦 QR Code，效期至 2028/03/31 並享精美好禮。現場掃碼不順可點下方全螢幕放大。
+                    左側已直接裁切放大「日本優惠券.jpg」的 QR Code，效期至 2028/03/31 並享精美好禮。點下方按鈕可看完整原圖。
                   </p>
                 </div>
               </div>
@@ -1847,7 +1888,7 @@
                 onclick="openMitsuiCouponImageModal()"
                 class="w-full py-2 px-3 rounded-xl bg-rose-600 text-white text-xs font-bold shadow-card flex items-center justify-center gap-1.5 active:scale-[0.99]"
               >
-                <span>📱 全螢幕放大出示 QR Code（給櫃檯掃碼）</span>
+                <span>📱 全螢幕放大出示完整優惠券（給櫃檯掃碼）</span>
               </button>
             </div>
 
@@ -5280,17 +5321,34 @@
       });
 
       const cfg = POSTCARD_FRAMES.find(f => f.day === day) || POSTCARD_FRAMES[0];
-      const img = new Image();
-      img.onload = () => {
-        postcardState.frameImg = img;
-        renderPostcardCanvas();
+      postcardState.frameImg = null;
+      renderPostcardCanvas();
+
+      const tryLoadFrameSrc = (srcList, index) => {
+        if (!srcList || index >= srcList.length) {
+          postcardState.frameImg = null;
+          renderPostcardCanvas();
+          showToast(`找不到相框圖檔「${cfg.file}」，已套用內建雪國相框備援`);
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+            postcardState.frameImg = img;
+            renderPostcardCanvas();
+          } else {
+            tryLoadFrameSrc(srcList, index + 1);
+          }
+        };
+        img.onerror = () => {
+          tryLoadFrameSrc(srcList, index + 1);
+        };
+        img.src = srcList[index];
       };
-      img.onerror = () => {
-        postcardState.frameImg = null;
-        renderPostcardCanvas();
-        showToast(`找不到相框圖檔：${cfg.file}，請確認已上傳至同資料夾`);
-      };
-      img.src = cfg.file;
+
+      const encodedSrc = encodeURI(cfg.file);
+      const candidates = encodedSrc !== cfg.file ? [cfg.file, encodedSrc] : [cfg.file];
+      tryLoadFrameSrc(candidates, 0);
     }
 
     function handlePostcardPhotoUpload(e) {
@@ -5429,14 +5487,37 @@
       if (postcardState.frameImg) {
         ctx.drawImage(postcardState.frameImg, 0, 0, W, H);
       } else {
-        ctx.fillStyle = '#E0F2FE';
+        // 內建優雅雪國明信片底框備援，確保不會是一片空白
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, '#E0F2FE');
+        grad.addColorStop(1, '#BAE6FD');
+        ctx.fillStyle = grad;
         ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = '#0F172A';
+        ctx.fillRect(Math.round(W * 0.68), 0, Math.round(W * 0.32), H);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `bold ${Math.round(W * 0.026)}px "Noto Serif TC", serif`;
+        ctx.fillText('YUKI JOURNAL', Math.round(W * 0.71), Math.round(H * 0.14));
+
+        ctx.fillStyle = '#7DD3FC';
+        ctx.font = `bold ${Math.round(W * 0.02)}px "Noto Sans TC", sans-serif`;
+        ctx.fillText(cfg.title, Math.round(W * 0.71), Math.round(H * 0.21));
       }
 
       const sx = Math.round(W * cfg.slot.x);
       const sy = Math.round(H * cfg.slot.y);
       const sw = Math.round(W * cfg.slot.w);
       const sh = Math.round(H * cfg.slot.h);
+
+      if (!postcardState.frameImg) {
+        ctx.fillStyle = '#F8FAFC';
+        ctx.fillRect(sx, sy, sw, sh);
+        ctx.strokeStyle = '#0284C7';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(sx, sy, sw, sh);
+      }
 
       if (postcardState.userImg) {
         const uImg = postcardState.userImg;
@@ -5504,14 +5585,23 @@
     /* 5秒飄雪小短片引擎（單張照片＋第一場雪/夜雪記憶體快取秒切換＋30fps節流） */
     function preloadFirstSnowBgImages() {
       ['第一場雪.jpg', '夜雪.jpg'].forEach(fileName => {
-        if (!firstSnowVideoState.bgCache[fileName]) {
+        if (firstSnowVideoState.bgCache[fileName]) return;
+        const candidates = [fileName, encodeURI(fileName)].filter((v, i, arr) => arr.indexOf(v) === i);
+        const tryNext = idx => {
+          if (idx >= candidates.length) return;
           const img = new Image();
           img.onload = () => {
-            firstSnowVideoState.bgCache[fileName] = img;
-            renderFirstSnowFrame(performance.now());
+            if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+              firstSnowVideoState.bgCache[fileName] = img;
+              renderFirstSnowFrame(performance.now());
+            } else {
+              tryNext(idx + 1);
+            }
           };
-          img.src = fileName;
-        }
+          img.onerror = () => tryNext(idx + 1);
+          img.src = candidates[idx];
+        };
+        tryNext(0);
       });
     }
 
@@ -5665,8 +5755,20 @@
       if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
         ctx.drawImage(bgImg, 0, 0, W, H);
       } else {
-        ctx.fillStyle = firstSnowVideoState.bgTheme === 'night_snow' ? '#090F1D' : '#F8FAFC';
+        // 內建 35mm 電影底片備援外框，確保未載入圖檔時也能看到完整版面
+        ctx.fillStyle = firstSnowVideoState.bgTheme === 'night_snow' ? '#090F1D' : '#F1F5F9';
         ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = firstSnowVideoState.bgTheme === 'night_snow' ? '#1E293B' : '#0F172A';
+        ctx.fillRect(0, 0, W, Math.round(H * 0.14));
+        ctx.fillRect(0, Math.round(H * 0.82), W, Math.round(H * 0.18));
+        ctx.fillStyle = '#BAE6FD';
+        ctx.font = 'bold 22px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(
+          firstSnowVideoState.bgTheme === 'night_snow' ? 'NIGHT SNOW · 35MM FILM' : 'FIRST SNOW · 35MM FILM',
+          W / 2,
+          Math.round(H * 0.09)
+        );
       }
 
       // 35mm 電影底片中央窗口座標
