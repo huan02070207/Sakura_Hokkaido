@@ -572,11 +572,6 @@
     <div id="quick-guide-card" class="bg-white w-full max-w-md rounded-3xl p-5 border hairline shadow-card max-h-[90vh] overflow-y-auto ios-modal-scroll" onclick="event.stopPropagation()"></div>
   </div>
 
-  <!-- 電腦 ⇄ 手機資料備份與同步彈窗 -->
-  <div id="backup-sync-modal" class="fixed inset-0 z-50 bg-navy/85 hidden items-end sm:items-center justify-center p-3" onclick="closeBackupSyncModal()">
-    <div id="backup-sync-card" class="bg-white w-full max-w-md rounded-3xl p-5 border hairline shadow-card max-h-[90vh] overflow-y-auto ios-modal-scroll" onclick="event.stopPropagation()"></div>
-  </div>
-
   <script>
     /* ==========================================================================
        1. PWA 動態產生洞爺湖素描深藍 Icon & Service Worker 離線快取註冊
@@ -1467,7 +1462,11 @@
       try { localStorage.setItem(STORAGE_KEYS.CHECKLIST, JSON.stringify(state.checklist)); } catch (e) {}
     }
     function saveProxyItems() {
-      try { localStorage.setItem(STORAGE_KEYS.PROXY_ITEMS, JSON.stringify(state.proxyItems)); } catch (e) {}
+      try {
+        localStorage.setItem(STORAGE_KEYS.PROXY_ITEMS, JSON.stringify(state.proxyItems));
+      } catch (e) {
+        showToast('手機儲存空間已滿，建議刪除部分舊代購照片');
+      }
     }
     function saveExpenses() {
       try { localStorage.setItem(STORAGE_KEYS.EXPENSES, JSON.stringify(state.expenses)); } catch (e) {}
@@ -1778,17 +1777,23 @@
       if (!titleEl || !imgEl || !modal) return;
       titleEl.textContent = 'MITSUI OUTLET PARK 10% OFF QR Code（請向 1F 旅客服務中心出示掃碼）';
       imgEl.className = 'w-full h-auto max-h-[75vh] object-contain';
+      const candidates = [
+        '日本優惠券_2.jpg',
+        encodeURI('日本優惠券_2.jpg'),
+        '日本優惠券.png',
+        encodeURI('日本優惠券.png'),
+        '日本優惠券.jpg'
+      ];
+      let idx = 0;
       imgEl.onerror = () => {
-        if (imgEl.src.endsWith('日本優惠券.jpg')) {
-          imgEl.onerror = () => {
-            showToast('找不到「日本優惠券.jpg」，請確認已上傳至同資料夾');
-          };
-          imgEl.src = '日本優惠券.png';
+        idx += 1;
+        if (idx < candidates.length) {
+          imgEl.src = candidates[idx];
         } else {
-          showToast('找不到「日本優惠券.jpg」，請確認已上傳至同資料夾');
+          showToast('找不到「日本優惠券_2.jpg」，請確認已上傳至 GitHub 根目錄');
         }
       };
-      imgEl.src = '日本優惠券.jpg';
+      imgEl.src = candidates[0];
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       lockBodyScroll(true);
@@ -1801,15 +1806,27 @@
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      const tryLoad = (src, fallbackSrc) => {
+      const candidates = [
+        '日本優惠券_2.jpg',
+        encodeURI('日本優惠券_2.jpg'),
+        '日本優惠券.png',
+        encodeURI('日本優惠券.png'),
+        '日本優惠券.jpg'
+      ];
+      const tryLoad = idx => {
+        if (idx >= candidates.length) {
+          canvas.classList.add('hidden');
+          if (fallbackEl) fallbackEl.classList.remove('hidden');
+          return;
+        }
         const img = new Image();
         img.onload = () => {
           const iw = img.naturalWidth || 1000;
           const ih = img.naturalHeight || 500;
-          // 精準擷取左上方紅色橫幅右側的黑白 QR Code 正方形區域
-          const cropX = Math.round(iw * 0.305);
+          // 日本優惠券_2.jpg 為全寬紅白橫幅：QR Code 位於右上紅框區塊
+          const cropX = Math.round(iw * 0.725);
           const cropY = Math.round(ih * 0.055);
-          const cropSize = Math.round(Math.min(iw * 0.165, ih * 0.34));
+          const cropSize = Math.round(Math.min(iw * 0.245, ih * 0.42));
           canvas.width = 240;
           canvas.height = 240;
           ctx.fillStyle = '#FFFFFF';
@@ -1818,18 +1835,11 @@
           canvas.classList.remove('hidden');
           if (fallbackEl) fallbackEl.classList.add('hidden');
         };
-        img.onerror = () => {
-          if (fallbackSrc) {
-            tryLoad(fallbackSrc, null);
-          } else {
-            canvas.classList.add('hidden');
-            if (fallbackEl) fallbackEl.classList.remove('hidden');
-          }
-        };
-        img.src = src;
+        img.onerror = () => tryLoad(idx + 1);
+        img.src = candidates[idx];
       };
 
-      tryLoad('日本優惠券.jpg', '日本優惠券.png');
+      tryLoad(0);
     }
 
     function renderMitsuiOutletCouponCard(compactInItinerary = false) {
@@ -3017,7 +3027,7 @@
           </div>
         </section>
 
-        <!-- 六大功能模組入口 + 電腦 ⇄ 手機備份同步卡片 -->
+        <!-- 六大功能模組入口 -->
         <section>
           <div class="text-[10px] font-semibold tracking-[0.18em] text-mist-text uppercase mb-2 px-0.5">JOURNAL DIRECTORY · 六大功能導覽</div>
           <div class="grid grid-cols-3 gap-2.5 mb-3">
@@ -3052,17 +3062,6 @@
               <div class="text-[10px] text-mist-text mt-0.5">海關檢疫規定</div>
             </button>
           </div>
-
-          <button type="button" onclick="openBackupSyncModal()" class="w-full bg-white rounded-2xl p-3.5 shadow-card border hairline flex items-center justify-between gap-3 text-left">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-9 h-9 rounded-xl bg-ice-pale text-ice-dark flex items-center justify-center text-base shrink-0">🔄</div>
-              <div class="min-w-0">
-                <div class="text-xs font-bold text-navy">電腦 ⇄ 手機資料備份與同步</div>
-                <div class="text-[10px] text-mist-text truncate mt-0.5">一鍵匯出／匯入行李清單、代購與記帳紀錄</div>
-              </div>
-            </div>
-            <span class="text-xs font-bold text-ice shrink-0">開啟 →</span>
-          </button>
         </section>
       `;
     }
@@ -5000,7 +4999,6 @@
     function renderPikminSubView() {
       const total = state.pikminSpots.length;
       const done = state.pikminSpots.filter(s => s.collected).length;
-
       const filtered = state.pikminSpots.filter(s => {
         if (state.pikminFilter === 'collected') return s.collected;
         if (state.pikminFilter === 'uncollected') return !s.collected;
@@ -5903,88 +5901,6 @@
         firstSnowVideoState.isRecording = false;
         if (btn) btn.textContent = '🎬 生成並下載 5 秒飄雪小短片';
         showToast('錄製失敗，請重試或使用手機螢幕錄影');
-      }
-    }
-
-    /* ==========================================================================
-       11. 電腦 ⇄ 手機資料備份與同步彈窗
-       ========================================================================== */
-    function openBackupSyncModal() {
-      const card = document.getElementById('backup-sync-card');
-      if (!card) return;
-      card.innerHTML = `
-        <div class="flex items-start justify-between gap-2 pb-3 border-b hairline mb-3">
-          <div>
-            <div class="text-[10px] font-bold tracking-[0.2em] text-ice uppercase">DATA BACKUP & SYNC</div>
-            <h3 class="font-serif text-base font-bold text-navy mt-0.5">電腦 ⇄ 手機資料備份與同步</h3>
-          </div>
-          <button type="button" onclick="closeBackupSyncModal()" class="w-8 h-8 rounded-full bg-snow border hairline text-mist-text text-sm flex items-center justify-center shrink-0">✕</button>
-        </div>
-
-        <p class="text-xs text-navy-soft leading-relaxed mb-3">
-          因為所有行程打勾、親友代購與記帳紀錄都安全儲存在您的裝置本機中（零雲端外洩風險），若您在電腦上先整理好清單，可一鍵複製備份代碼傳到手機 LINE 貼上匯入！
-        </p>
-
-        <div class="space-y-2.5">
-          <button type="button" onclick="copyAllBackupJson()" class="w-full py-3 rounded-2xl bg-navy text-white text-xs font-bold shadow-card">
-            📤 一鍵複製全站備份代碼（傳給手機／備份）
-          </button>
-
-          <div class="rounded-2xl bg-snow border hairline p-3 space-y-2">
-            <label class="block text-xs font-bold text-navy">📥 貼上備份代碼還原資料：</label>
-            <textarea id="backup-import-textarea" rows="3" placeholder="在此貼上從另一台裝置複製的備份代碼..." class="w-full rounded-xl border hairline bg-white p-2.5 text-xs text-navy"></textarea>
-            <button type="button" onclick="importBackupJsonFromTextarea()" class="w-full py-2.5 rounded-xl bg-ice text-white text-xs font-bold">
-              確認匯入並覆蓋目前資料
-            </button>
-          </div>
-        </div>
-      `;
-      const modal = document.getElementById('backup-sync-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      lockBodyScroll(true);
-    }
-
-    function closeBackupSyncModal() {
-      const modal = document.getElementById('backup-sync-modal');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-      lockBodyScroll(false);
-    }
-
-    function copyAllBackupJson() {
-      const payload = {
-        version: 'YUKI_JOURNAL_V26',
-        exportedAt: new Date().toISOString(),
-        checklist: state.checklist,
-        proxyItems: state.proxyItems,
-        expenses: state.expenses,
-        pikminSpots: state.pikminSpots,
-        spotTimers: state.spotTimers
-      };
-      copyTextFallback(JSON.stringify(payload), '📤 已複製完整備份代碼！可直接貼到 LINE 傳給手機');
-    }
-
-    function importBackupJsonFromTextarea() {
-      const raw = document.getElementById('backup-import-textarea')?.value?.trim();
-      if (!raw) {
-        showToast('請先貼上備份代碼');
-        return;
-      }
-      try {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.checklist)) { state.checklist = parsed.checklist; saveChecklist(); }
-        if (Array.isArray(parsed.proxyItems)) { state.proxyItems = parsed.proxyItems; saveProxyItems(); }
-        if (Array.isArray(parsed.expenses)) { state.expenses = parsed.expenses; saveExpenses(); }
-        if (Array.isArray(parsed.pikminSpots)) { state.pikminSpots = parsed.pikminSpots; savePikmin(); }
-        if (parsed.spotTimers && typeof parsed.spotTimers === 'object') { state.spotTimers = parsed.spotTimers; saveSpotTimers(); }
-        closeBackupSyncModal();
-        renderApp();
-        showToast('✅ 已成功匯入備份資料！');
-      } catch (err) {
-        showToast('備份代碼格式不正確，請重新貼上');
       }
     }
 
