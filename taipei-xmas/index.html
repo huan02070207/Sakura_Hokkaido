@@ -11,9 +11,9 @@
   <meta name="apple-mobile-web-app-title" content="雙北聖誕手冊">
   <meta name="theme-color" content="#7F1D1D">
 
-  <!-- 預設 SVG 圖示，載入後 JS 會自動替換成高解析 512x512 聖誕樹 LOGO -->
-  <link id="appleTouchIcon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23991B1B'/%3E%3Ctext x='256' y='330' font-size='240' text-anchor='middle'%3E🎄%3C/text%3E%3C/svg%3E">
-  <link id="faviconIcon" rel="icon" type="image/png" href="">
+  <!-- iOS 相容圖示宣告（避免 SVG 無法顯示問題） -->
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="https://placehold.co/180x180/991B1B/FCD34D.png?text=🎄">
+  <link id="faviconIcon" rel="icon" type="image/png" href="https://placehold.co/180x180/991B1B/FCD34D.png?text=🎄">
 
   <!-- 字體與 Tailwind CSS -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,6 +42,7 @@
       box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
       position: relative;
       overflow: hidden;
+      padding-top: calc(1.5rem + env(safe-area-inset-top));
     }
 
     /* 飄雪光點背景紋理 */
@@ -81,13 +82,21 @@
       -webkit-backdrop-filter: blur(14px);
       border: 1.5px solid rgba(252, 211, 77, 0.45);
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      bottom: calc(1rem + env(safe-area-inset-bottom));
+    }
+
+    /* 防止 iOS Safari 點擊輸入框時畫面自動放大 */
+    @media screen and (max-width: 640px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
     }
   </style>
 </head>
-<body class="pb-28 selection:bg-amber-400 selection:text-red-950">
+<body class="pb-32 selection:bg-amber-400 selection:text-red-950">
 
   <!-- ================= 頂部濃郁聖誕嘉年華頭圖 ================= -->
-  <header class="xmas-hero snow-pattern pt-6 pb-8 px-4 sm:px-6 rounded-b-[2rem]">
+  <header class="xmas-hero snow-pattern pb-8 px-4 sm:px-6 rounded-b-[2rem]">
     <!-- 頂部閃爍彩色聖誕燈串 -->
     <div class="flex justify-between items-center max-w-2xl mx-auto mb-4 px-2">
       <span class="w-2.5 h-2.5 rounded-full bg-red-400 shadow-[0_0_8px_#f87171] bulb-1"></span>
@@ -361,7 +370,7 @@
   </main>
 
   <!-- ================= 底部懸浮毛玻璃導覽列 (Bottom Dock) ================= -->
-  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-md floating-dock rounded-full p-1.5 flex items-center justify-between">
+  <nav class="fixed left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-md floating-dock rounded-full p-1.5 flex items-center justify-between">
     <button onclick="switchMainTab('timeline')" id="nav_timeline" class="nav-btn flex-1 py-2.5 rounded-full text-xs font-black bg-gradient-to-r from-red-600 to-amber-500 text-white shadow">
       📅 行程
     </button>
@@ -653,15 +662,37 @@
       }
     }
 
-    function shareTripUrl() {
+    async function shareTripUrl() {
       const shareUrl = window.location.href;
-      const tempInput = document.createElement('input');
-      tempInput.value = shareUrl;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      document.execCommand('copy');
-      document.body.removeChild(tempInput);
-      showToast('🔗 已複製網址！傳給朋友打開就會自動同步你的修改');
+      // 優先呼叫 iOS 原生分享面板（可直接點 LINE 傳給朋友）
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: '🎄 雙北聖誕全制霸行動手冊 12.12–12.13',
+            text: '這是我們的雙北聖誕最新行程與打卡手冊，打開就會自動同步進度！',
+            url: shareUrl
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      // 備援複製機制
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(shareUrl);
+        } else {
+          const tempInput = document.createElement('input');
+          tempInput.value = shareUrl;
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          document.execCommand('copy');
+          document.body.removeChild(tempInput);
+        }
+        showToast('🔗 已複製網址！傳給朋友打開就會自動同步你的修改');
+      } catch (e) {
+        showToast('請直接複製瀏覽器上方網址傳給朋友即可同步 🎄');
+      }
     }
 
     // 簡易時間檢查：若營業時間有明確寫 HH:MM - HH:MM，檢查抵達時間是否在區間內或接近打烊
