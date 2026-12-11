@@ -3,335 +3,460 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#14362B">
+  <title>雙北聖誕全制霸行動手冊 12.12–12.13</title>
+
+  <!-- iOS Safari 加入主畫面原生全螢幕設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="雙北聖誕手冊">
-  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="">
-  <link id="favIcon" rel="icon" type="image/png" href="">
-  <title>🎄 雙北聖誕行動手冊 · 12/12 - 12/13</title>
+  <meta name="theme-color" content="#7F1D1D">
 
-  <!-- 現代圓潤無襯線字體 -->
+  <!-- 預設 SVG 圖示，載入後 JS 會自動替換成高解析 512x512 聖誕樹 LOGO -->
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23991B1B'/%3E%3Ctext x='256' y='330' font-size='240' text-anchor='middle'%3E🎄%3C/text%3E%3C/svg%3E">
+  <link id="faviconIcon" rel="icon" type="image/png" href="">
+
+  <!-- 字體與 Tailwind CSS -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
   <style>
     body {
-      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
-      /* 整頁濃郁聖誕森林綠 × 聖誕紅酒絲絨漸層背景，徹底告別白底 */
-      background:
-        radial-gradient(circle at 15% 25%, rgba(220, 38, 38, 0.35) 0%, transparent 45%),
-        radial-gradient(circle at 85% 55%, rgba(217, 119, 6, 0.28) 0%, transparent 45%),
-        radial-gradient(circle at 20% 85%, rgba(16, 185, 129, 0.25) 0%, transparent 45%),
-        linear-gradient(180deg, #0D2B20 0%, #163B2C 45%, #2B141A 100%);
-      background-attachment: fixed;
-      color: #1F2937;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', sans-serif;
+      background: radial-gradient(circle at 15% 15%, #3D151E 0%, #143628 45%, #0B2118 100%);
+      color: #FFFBEB;
       min-height: 100vh;
-      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
     }
 
-    .font-num { font-family: 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums; }
+    .font-num {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
 
-    /* 濃郁聖誕紅 × 暖金 × 森林綠漸層頭圖 */
-    .nordic-hero {
-      background:
-        radial-gradient(circle at 15% 20%, rgba(251, 191, 36, 0.55) 0%, transparent 42%),
-        radial-gradient(circle at 88% 20%, rgba(16, 185, 129, 0.45) 0%, transparent 45%),
-        linear-gradient(135deg, #991B1B 0%, #DC2626 38%, #D97706 72%, #065F46 100%);
-      border-bottom: 3px solid #FBBF24;
+    /* 濃郁聖誕紅 × 暖金 × 森林綠 頂部頭圖 */
+    .xmas-hero {
+      background: linear-gradient(135deg, #7F1D1D 0%, #B91C1C 45%, #14532D 100%);
+      border-bottom: 2px solid rgba(252, 211, 77, 0.45);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
       position: relative;
       overflow: hidden;
     }
 
-    /* 彩色聖誕燈串與雪花微光 */
-    .snow-dots {
+    /* 飄雪光點背景紋理 */
+    .snow-pattern {
       background-image:
-        radial-gradient(#FDE047 2.5px, transparent 2.5px),
-        radial-gradient(#6EE7B7 2px, transparent 2px),
-        radial-gradient(#FDA4AF 2px, transparent 2px),
-        radial-gradient(rgba(255, 255, 255, 0.75) 1.5px, transparent 1.5px);
-      background-size: 48px 48px, 56px 56px, 64px 64px, 32px 32px;
-      background-position: 0 0, 18px 24px, 32px 10px, 8px 16px;
+        radial-gradient(rgba(255, 255, 255, 0.25) 1.5px, transparent 1.5px),
+        radial-gradient(rgba(252, 211, 77, 0.22) 1.2px, transparent 1.2px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
     }
 
-    /* 濃郁聖誕緞帶卡片 */
+    /* 奢華聖誕卡片外框與投影 */
     .soft-card {
-      border: 2px solid rgba(251, 191, 36, 0.65);
-      box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.25) inset;
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
-    }
-    .soft-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 16px 34px -6px rgba(251, 191, 36, 0.25);
+      border: 1.5px solid rgba(252, 211, 77, 0.35);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    /* 底部毛玻璃懸浮導覽列 */
-    .glass-dock {
-      background: linear-gradient(90deg, rgba(127, 29, 29, 0.94) 0%, rgba(146, 64, 14, 0.94) 50%, rgba(6, 78, 59, 0.94) 100%);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 2px solid #FBBF24;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    /* 彩色聖誕燈串動畫 */
+    @keyframes bulbGlow {
+      0%, 100% { opacity: 1; transform: scale(1.08); }
+      50% { opacity: 0.45; transform: scale(0.92); }
     }
+    .bulb-1 { animation: bulbGlow 1.8s infinite 0.0s; }
+    .bulb-2 { animation: bulbGlow 1.8s infinite 0.45s; }
+    .bulb-3 { animation: bulbGlow 1.8s infinite 0.9s; }
+    .bulb-4 { animation: bulbGlow 1.8s infinite 1.35s; }
 
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px) rotate(-3deg); }
-      50% { transform: translateY(-4px) rotate(5deg); }
-    }
-    .float-icon { animation: floatSlow 3s ease-in-out infinite; }
-
+    /* 隱藏橫向捲軸 */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* 底部懸浮毛玻璃導覽列 */
+    .floating-dock {
+      background: rgba(20, 42, 33, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(252, 211, 77, 0.45);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
   </style>
 </head>
-<body class="pb-28 selection:bg-rose-200 selection:text-rose-900">
+<body class="pb-28 selection:bg-amber-400 selection:text-red-950">
 
-  <!-- ================= 1. 繽紛聖誕嘉年華頭圖 ================= -->
-  <header class="nordic-hero snow-dots text-white pt-5 pb-16 px-4 sm:px-8 rounded-b-[2.5rem] shadow-xl">
-    <!-- 頂部彩色聖誕燈泡串裝飾 -->
-    <div class="max-w-3xl mx-auto flex justify-between items-center px-2 mb-3 opacity-95">
-      <span class="w-2.5 h-2.5 rounded-full bg-rose-300 shadow-[0_0_8px_#fda4af] animate-pulse"></span>
-      <span class="w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_8px_#fde047] animate-ping"></span>
-      <span class="w-2.5 h-2.5 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7] animate-pulse"></span>
-      <span class="w-2.5 h-2.5 rounded-full bg-sky-300 shadow-[0_0_8px_#7dd3fc] animate-pulse"></span>
-      <span class="w-2.5 h-2.5 rounded-full bg-rose-300 shadow-[0_0_8px_#fda4af] animate-ping"></span>
-      <span class="w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_8px_#fde047] animate-pulse"></span>
-      <span class="w-2.5 h-2.5 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7] animate-pulse"></span>
-      <span class="w-2.5 h-2.5 rounded-full bg-fuchsia-300 shadow-[0_0_8px_#f0abfc] animate-ping"></span>
+  <!-- ================= 頂部濃郁聖誕嘉年華頭圖 ================= -->
+  <header class="xmas-hero snow-pattern pt-6 pb-8 px-4 sm:px-6 rounded-b-[2rem]">
+    <!-- 頂部閃爍彩色聖誕燈串 -->
+    <div class="flex justify-between items-center max-w-2xl mx-auto mb-4 px-2">
+      <span class="w-2.5 h-2.5 rounded-full bg-red-400 shadow-[0_0_8px_#f87171] bulb-1"></span>
+      <span class="w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_8px_#fcd34d] bulb-2"></span>
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] bulb-3"></span>
+      <span class="w-2.5 h-2.5 rounded-full bg-sky-300 shadow-[0_0_8px_#7dd3fc] bulb-4"></span>
+      <span class="w-2.5 h-2.5 rounded-full bg-red-400 shadow-[0_0_8px_#f87171] bulb-1"></span>
+      <span class="w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_8px_#fcd34d] bulb-2"></span>
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] bulb-3"></span>
+      <span class="w-2.5 h-2.5 rounded-full bg-sky-300 shadow-[0_0_8px_#7dd3fc] bulb-4"></span>
+      <span class="w-2.5 h-2.5 rounded-full bg-red-400 shadow-[0_0_8px_#f87171] bulb-1"></span>
+      <span class="w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_8px_#fcd34d] bulb-2"></span>
     </div>
 
-    <div class="max-w-3xl mx-auto space-y-4 relative z-10">
-      
-      <!-- 頂部標籤與快速操作 -->
-      <div class="flex items-center justify-between gap-2">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/20 backdrop-blur-md border border-white/35 text-xs font-bold text-white shadow-xs">
-          <span class="text-sm">🎅</span>
-          <span class="font-num">12.12 – 12.13</span>
-          <span class="opacity-60">•</span>
-          <span>雙北聖誕派對</span>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <button onclick="openGoogleMultiRoute()" class="px-3 py-1.5 rounded-full bg-emerald-500/90 hover:bg-emerald-400 text-white border border-white/40 text-xs font-extrabold shadow-sm transition-all active:scale-95 flex items-center gap-1">
-            <span>🦌</span>
-            <span>全線導航</span>
+    <div class="max-w-2xl mx-auto">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/30 border border-amber-300/40 text-amber-200 text-xs font-extrabold tracking-wide">
+          <span>🎄</span>
+          <span>2026 雙北聖誕全制霸</span>
+        </span>
+        <div class="flex items-center gap-1.5">
+          <button onclick="manualSyncFromCloud()" id="syncBtn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-300/50 text-emerald-200 text-[11px] font-bold active:scale-95 transition-all">
+            <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span id="syncStatusText">雲端已連線</span>
           </button>
-          <button onclick="showIosInstallTip()" class="px-3 py-1.5 rounded-full bg-amber-300 hover:bg-amber-200 text-rose-950 text-xs font-extrabold shadow-sm transition-all active:scale-95 flex items-center gap-1">
+          <button onclick="shareTripUrl()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-amber-300/40 text-amber-100 text-[11px] font-bold active:scale-95 transition-all">
+            <span>🔗</span>
+            <span>分享同步</span>
+          </button>
+          <button onclick="showIosInstallTip()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-400 hover:bg-amber-300 text-red-950 text-[11px] font-black shadow-md active:scale-95 transition-all">
             <span>🎁</span>
-            <span>加到桌面</span>
+            <span>加桌面</span>
           </button>
         </div>
       </div>
 
-      <!-- 主標題與重點備忘 -->
-      <div class="flex items-start justify-between gap-4">
-        <div class="space-y-1">
-          <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white drop-shadow-sm flex items-center gap-2">
-            <span>雙北聖誕行動手冊</span>
-            <span class="text-3xl float-icon inline-block">🎄</span>
+      <div class="flex items-end justify-between gap-3">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight drop-shadow">
+            聖誕巡禮 ＆ 五餐攻略
           </h1>
-          <p class="text-xs sm:text-sm text-amber-50 font-medium leading-relaxed">
-            🏨 <span class="underline decoration-amber-300 decoration-2">松河璞旅</span> ・ 🚉 板橋集合 <span class="font-num font-bold">09:30</span> / 返程 <span class="font-num font-bold">16:00</span>
+          <p class="text-xs sm:text-sm text-amber-100/90 mt-1 font-medium">
+            12/12 (六) 09:30 板橋出發 ➔ 12/13 (日) 16:00 板橋返程
           </p>
+        </div>
+        <div class="text-right flex-shrink-0">
+          <div class="text-[11px] text-amber-200/80 font-bold">總進度</div>
+          <div id="overallProgressText" class="font-num text-xl sm:text-2xl font-black text-amber-300">0%</div>
         </div>
       </div>
 
       <!-- 進度條 -->
-      <div class="bg-white/20 backdrop-blur-md rounded-2xl p-3.5 border border-white/30 space-y-2 shadow-inner">
-        <div class="flex items-center justify-between text-xs font-bold">
-          <span class="text-white flex items-center gap-1.5"><span>✨</span> 聖誕繽紛踩點進度</span>
-          <span id="overallProgressBadge" class="font-num font-extrabold text-amber-200 bg-black/20 px-2.5 py-0.5 rounded-full">0 / 22 站 (0%)</span>
-        </div>
-        <div class="w-full bg-black/20 h-2.5 rounded-full overflow-hidden p-0.5">
-          <div id="overallProgressBar" class="bg-gradient-to-r from-rose-300 via-amber-300 to-emerald-300 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
-        </div>
+      <div class="w-full h-2.5 bg-black/40 rounded-full overflow-hidden mt-3 border border-amber-300/30">
+        <div id="overallProgressBar" class="h-full bg-gradient-to-r from-amber-300 via-yellow-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
       </div>
     </div>
   </header>
 
-  <!-- ================= 2. 懸浮「🎯 下一站前往 (Next Stop)」智慧聚焦卡 ================= -->
-  <div class="max-w-3xl mx-auto px-4 sm:px-8 -mt-10 relative z-20">
-    <div id="nextStopCard" class="soft-card rounded-3xl p-4 sm:p-5 border-2 border-amber-300 bg-gradient-to-r from-red-800 via-amber-700 to-emerald-800 text-white shadow-2xl">
-      <!-- JS 動態渲染下一站 -->
+  <!-- ================= 主內容區 ================= -->
+  <main class="max-w-2xl mx-auto px-4 pt-5 space-y-5">
+
+    <!-- 下一站智慧聚焦卡 (NEXT STOP) -->
+    <section id="nextStopSection" class="soft-card rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-red-900 via-rose-900 to-amber-900 relative overflow-hidden">
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-amber-300">
+          <span>🎯 NEXT STOP 下一站前往</span>
+        </span>
+        <span id="nextStopTimeBadge" class="font-num px-2.5 py-0.5 rounded-lg bg-amber-300 text-red-950 text-xs font-black">--:--</span>
+      </div>
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="min-w-0 flex-1">
+          <h2 id="nextStopTitle" class="text-lg sm:text-xl font-black text-white truncate">載入中...</h2>
+          <p id="nextStopMeta" class="text-xs text-amber-100/90 mt-0.5 truncate">準備出發！</p>
+        </div>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <a id="nextStopMapBtn" href="#" target="_blank" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-amber-300/40 text-amber-100 text-xs font-extrabold transition-all">
+            📍 導航
+          </a>
+          <button id="nextStopDoneBtn" onclick="completeNextStop()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white text-xs font-black shadow-md active:scale-95 transition-all">
+            ✅ 完成打卡
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 分頁 1：行程時間軸 ================= -->
+    <div id="tabViewTimeline" class="space-y-4">
+      <!-- Day 切換 ＋ 篩選列 -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="inline-flex p-1 rounded-2xl bg-black/35 border border-amber-300/30 gap-1">
+          <button id="btnDay0" onclick="switchDay(0)" class="px-4 py-2 rounded-xl text-xs font-black transition-all bg-gradient-to-r from-red-600 to-amber-500 text-white shadow">
+            Day 1 · 12/12 (六)
+          </button>
+          <button id="btnDay1" onclick="switchDay(1)" class="px-4 py-2 rounded-xl text-xs font-black transition-all text-amber-200/80 hover:text-white">
+            Day 2 · 12/13 (日)
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button onclick="setFilter('ALL')" id="flt_ALL" class="flt-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-400 text-red-950">全部</button>
+          <button onclick="setFilter('TODO')" id="flt_TODO" class="flt-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white/10 text-amber-100">還沒去</button>
+          <button onclick="setFilter('MUST')" id="flt_MUST" class="flt-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white/10 text-amber-100">⭐ 必去</button>
+          <button onclick="setFilter('FOOD')" id="flt_FOOD" class="flt-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white/10 text-amber-100">🍽️ 五餐</button>
+          <button onclick="openAddSpotModal()" class="px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-500 hover:bg-emerald-400 text-emerald-950 shadow-sm active:scale-95 transition-all whitespace-nowrap">＋ 新增行程</button>
+        </div>
+      </div>
+
+      <!-- 時間軸卡片容器 -->
+      <div id="timelineContainer" class="pl-2 pt-1"></div>
     </div>
-  </div>
 
-  <!-- ================= 3. 主內容區 ================= -->
-  <main class="max-w-3xl mx-auto px-4 sm:px-8 pt-6 space-y-5">
-
-    <!-- =================================================================== -->
-    <!-- 分頁 1：現代垂直時間軸清單 -->
-    <!-- =================================================================== -->
-    <section id="view_timeline" class="space-y-4">
-      
-      <!-- 天數切換 ＋ 類別快速過濾 -->
-      <div class="flex flex-wrap items-center justify-between gap-2.5">
-        <div class="inline-flex p-1.5 rounded-2xl bg-black/35 backdrop-blur-md border border-amber-400/50 gap-1.5">
-          <button onclick="selectDay(0)" id="dayBtn_0" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-red-600 via-rose-600 to-amber-500 text-white shadow-md transition-all">🎅 Day 1 · 12/12 (六)</button>
-          <button onclick="selectDay(1)" id="dayBtn_1" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-amber-100 hover:bg-white/15 transition-all">⛄ Day 2 · 12/13 (日)</button>
-        </div>
-
-        <div class="inline-flex rounded-xl bg-black/35 backdrop-blur-md p-1 border border-amber-400/40 text-xs font-bold shadow-sm overflow-x-auto no-scrollbar">
-          <button onclick="setFilter('ALL')" id="flt_ALL" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-red-600 to-amber-500 text-white transition-all">全部</button>
-          <button onclick="setFilter('TODO')" id="flt_TODO" class="px-2.5 py-1 rounded-lg text-amber-100 hover:text-white transition-all">還沒去</button>
-          <button onclick="setFilter('MUST')" id="flt_MUST" class="px-2.5 py-1 rounded-lg text-amber-100 hover:text-amber-300 transition-all">⭐ 必去</button>
-          <button onclick="setFilter('FOOD')" id="flt_FOOD" class="px-2.5 py-1 rounded-lg text-amber-100 hover:text-emerald-300 transition-all">🍽️ 五餐</button>
-        </div>
-      </div>
-
-      <!-- 動線小提示橫條 -->
-      <div id="daySummaryBanner" class="px-4 py-3 rounded-2xl bg-gradient-to-r from-red-900/90 via-amber-800/90 to-emerald-900/90 border border-amber-300/70 text-xs font-bold text-amber-100 leading-relaxed shadow-md">
-        <!-- JS 動態顯示當日動線重點 -->
-      </div>
-
-      <!-- 垂直連接線時間軸清單 -->
-      <div id="timelineList" class="relative pl-4 sm:pl-6 space-y-1">
-        <!-- JS 動態生成 -->
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- 分頁 2：限量免費明信片 ＆ 隨身必帶清單 -->
-    <!-- =================================================================== -->
-    <section id="view_loot" class="hidden space-y-5">
-      <div class="soft-card rounded-3xl p-5 sm:p-6 space-y-5 bg-gradient-to-br from-emerald-950/95 via-red-950/90 to-amber-950/95 text-white">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-amber-400/30 pb-4">
+    <!-- ================= 分頁 2：2026 信義區耶誕打卡散步地圖 ================= -->
+    <div id="tabViewXinyiMap" class="hidden space-y-4">
+      <div class="soft-card rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-red-950 via-stone-900 to-emerald-950">
+        <div class="flex items-center justify-between mb-2">
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold text-amber-200">🎁 免費明信片 ＆ 隨身裝備清單</h2>
-            <p class="text-xs text-amber-100/80 mt-0.5">現場限量贈品任務與出發前必帶物品，完成就打勾</p>
+            <span class="text-[11px] font-extrabold text-amber-300">WALKING ROUTE · 市政府站 ➔ 台北 101</span>
+            <h2 class="text-lg font-black text-white">🗺️ 2026 信義區耶誕打卡地圖</h2>
           </div>
-          <div class="flex items-center gap-2 w-full sm:w-auto">
-            <input type="text" id="newCheckInput" placeholder="新增自訂備忘項目..." class="flex-1 sm:w-48 px-3.5 py-2 rounded-xl border border-amber-300/50 text-xs text-stone-900 focus:outline-amber-400 bg-amber-50">
-            <button onclick="addCheckItem()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-red-600 to-amber-500 hover:from-red-500 hover:to-amber-400 text-white text-xs font-extrabold transition-all active:scale-95">＋ 新增</button>
-          </div>
+          <a href="https://www.google.com/maps/dir/捷運市政府站/統一時代百貨台北店/BELLAVITA寶麗廣塲/新光三越台北信義新天地A11/台北101購物中心" target="_blank" class="px-3 py-1.5 rounded-xl bg-amber-400 text-red-950 text-xs font-black shadow">
+            🧭 全程路線
+          </a>
         </div>
+        <p class="text-xs text-amber-100/80 mb-3">點擊地圖上的編號圓點或下方卡片，可雙向高亮並一鍵開啟導航與打卡！</p>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="space-y-2.5">
-            <h3 class="text-xs font-extrabold text-rose-300 uppercase tracking-wider flex items-center gap-1.5">
-              <span>🎄</span> 現場限量明信片 ＆ 打卡贈品
-            </h3>
-            <div id="lootItemsContainer" class="space-y-2"></div>
-          </div>
-          <div class="space-y-2.5">
-            <h3 class="text-xs font-extrabold text-emerald-300 uppercase tracking-wider flex items-center gap-1.5">
-              <span>🧣</span> 出發前隨身必帶物品
-            </h3>
-            <div id="gearItemsContainer" class="space-y-2"></div>
-          </div>
+        <!-- 互動式 SVG 散步動線圖 -->
+        <div class="rounded-2xl overflow-hidden border border-amber-300/40 bg-[#F5EFE6] p-2 shadow-inner">
+          <svg viewBox="0 0 360 430" class="w-full h-auto select-none">
+            <!-- 街區背景與道路網 -->
+            <rect width="360" height="430" fill="#F5EFE6"/>
+            <!-- 公園綠地 -->
+            <rect x="20" y="160" width="90" height="90" rx="10" fill="#D1FAE5" stroke="#A7F3D0"/>
+            <text x="65" y="210" font-size="10" fill="#065F46" text-anchor="middle" font-weight="bold">市府 / 公園綠帶</text>
+            <!-- 主要馬路 -->
+            <path d="M 0 42 L 360 42" stroke="#FFFFFF" stroke-width="14"/>
+            <text x="180" y="45" font-size="9" fill="#64748B" text-anchor="middle" font-weight="bold">忠孝東路五段（捷運市政府站）</text>
+            <path d="M 135 0 L 135 430" stroke="#FFFFFF" stroke-width="12"/>
+            <text x="135" y="290" font-size="9" fill="#64748B" text-anchor="middle" transform="rotate(-90 135 290)">松智路</text>
+            <path d="M 255 0 L 255 430" stroke="#FFFFFF" stroke-width="12"/>
+            <text x="255" y="290" font-size="9" fill="#64748B" text-anchor="middle" transform="rotate(-90 255 290)">松仁路</text>
+            <path d="M 0 140 L 360 140" stroke="#FFFFFF" stroke-width="10"/>
+            <text x="65" y="143" font-size="8" fill="#64748B" text-anchor="middle">松高路</text>
+            <path d="M 0 285 L 360 285" stroke="#FFFFFF" stroke-width="10"/>
+            <text x="65" y="288" font-size="8" fill="#64748B" text-anchor="middle">松壽路</text>
+            <path d="M 0 355 L 360 355" stroke="#FFFFFF" stroke-width="10"/>
+            <text x="305" y="358" font-size="8" fill="#64748B" text-anchor="middle">信義路五段</text>
+
+            <!-- 建築區塊 -->
+            <rect x="45" y="58" width="75" height="68" rx="8" fill="#EDE9FE" stroke="#8B5CF6" stroke-width="1.5"/>
+            <text x="82" y="114" font-size="8.5" fill="#5B21B6" text-anchor="middle" font-weight="bold">統一時代 14m樹</text>
+
+            <rect x="195" y="58" width="50" height="68" rx="8" fill="#FCE7F3" stroke="#EC4899" stroke-width="1.5"/>
+            <text x="220" y="114" font-size="8.5" fill="#9D174D" text-anchor="middle" font-weight="bold">BELLAVITA</text>
+
+            <rect x="150" y="152" width="42" height="120" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+            <text x="171" y="264" font-size="8" fill="#92400E" text-anchor="middle" font-weight="bold">A4/A8/A9</text>
+
+            <rect x="200" y="152" width="45" height="120" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+            <text x="222" y="264" font-size="8" fill="#166534" text-anchor="middle" font-weight="bold">A11 20m樹</text>
+
+            <rect x="45" y="305" width="80" height="95" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+            <text x="85" y="390" font-size="9" fill="#1E40AF" text-anchor="middle" font-weight="bold">台北 101 史努比</text>
+
+            <!-- 紅色建議散步動線 -->
+            <path d="M 165 42 L 82 42 L 82 82 L 220 82 L 220 140 L 185 140 L 185 285 L 135 285 L 135 350 L 95 350"
+                  fill="none" stroke="#DC2626" stroke-width="3.5" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <!-- 地標互動圓點 -->
+            <g class="cursor-pointer" onclick="focusXinyiSpot('x1')">
+              <circle cx="82" cy="82" r="14" fill="#7C3AED" stroke="#FFF" stroke-width="2.5"/>
+              <text x="82" y="86" font-size="11" fill="#FFF" text-anchor="middle" font-weight="bold">1</text>
+            </g>
+            <g class="cursor-pointer" onclick="focusXinyiSpot('x2')">
+              <circle cx="220" cy="82" r="14" fill="#E11D48" stroke="#FFF" stroke-width="2.5"/>
+              <text x="220" y="86" font-size="11" fill="#FFF" text-anchor="middle" font-weight="bold">2</text>
+            </g>
+            <g class="cursor-pointer" onclick="focusXinyiSpot('x3a')">
+              <circle cx="171" cy="166" r="12" fill="#D97706" stroke="#FFF" stroke-width="2"/>
+              <text x="171" y="170" font-size="9.5" fill="#FFF" text-anchor="middle" font-weight="bold">3A</text>
+            </g>
+            <g class="cursor-pointer" onclick="focusXinyiSpot('x3b')">
+              <circle cx="171" cy="202" r="12" fill="#B45309" stroke="#FFF" stroke-width="2"/>
+              <text x="171" y="206" font-size="9.5" fill="#FFF" text-anchor="middle" font-weight="bold">3B</text>
+            </g>
+            <g class="cursor-pointer" onclick="focusXinyiSpot('x3c')">
+              <circle cx="171" cy="238" r="12" fill="#92400E" stroke="#FFF" stroke-width="2"/>
+              <text x="171" y="242" font-size="9.5" fill="#FFF" text-anchor="middle" font-weight="bold">3C</text>
+            </g>
+            <g class="cursor-pointer" onclick="focusXinyiSpot('x3d')">
+              <circle cx="222" cy="185" r="13" fill="#15803D" stroke="#FFF" stroke-width="2"/>
+              <text x="222" y="189" font-size="9.5" fill="#FFF" text-anchor="middle" font-weight="bold">3D</text>
+            </g>
+            <g class="cursor-pointer" onclick="focusXinyiSpot('x3e')">
+              <circle cx="222" cy="228" r="13" fill="#047857" stroke="#FFF" stroke-width="2"/>
+              <text x="222" y="232" font-size="9.5" fill="#FFF" text-anchor="middle" font-weight="bold">3E</text>
+            </g>
+            <g class="cursor-pointer" onclick="focusXinyiSpot('x4')">
+              <circle cx="85" cy="345" r="14" fill="#2563EB" stroke="#FFF" stroke-width="2.5"/>
+              <text x="85" y="349" font-size="11" fill="#FFF" text-anchor="middle" font-weight="bold">4</text>
+            </g>
+          </svg>
         </div>
       </div>
-    </section>
 
-    <!-- =================================================================== -->
-    <!-- 分頁 3：住宿車票資訊 ＆ 個人隨手記帳 -->
-    <!-- =================================================================== -->
-    <section id="view_notes" class="hidden space-y-5">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <!-- 住宿與重要資訊 -->
-        <div class="soft-card rounded-3xl p-5 sm:p-6 space-y-4 bg-gradient-to-br from-red-950/95 via-stone-900/95 to-emerald-950/95 text-white">
-          <h2 class="text-base font-extrabold text-amber-200 border-b border-amber-400/30 pb-3">🏨 住宿 ＆ 行李寄放策略</h2>
-          
-          <div class="p-4 rounded-2xl bg-red-900/60 border border-rose-400/50 space-y-1.5 text-xs">
-            <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-400 text-red-950 font-extrabold text-[11px]">12/12 住宿</span>
-            <div class="font-extrabold text-sm text-white pt-1">松河璞旅 boutech hotel Waterfront</div>
-            <div class="text-rose-100">地址：台北市松山區松河街 112 號（捷運松山站 / 饒河夜市旁）</div>
-            <a href="https://www.google.com/maps/search/?api=1&query=松河璞旅" target="_blank" class="inline-flex items-center gap-1 text-amber-300 font-bold pt-1 hover:underline">
-              <span>📍 開啟 Google Maps 導航</span>
-              <span>↗</span>
-            </a>
-          </div>
+      <!-- 信義區 8 大耶誕裝置打卡清單 -->
+      <div id="xinyiSpotsList" class="grid grid-cols-2 gap-3"></div>
+    </div>
 
-          <div class="p-4 rounded-2xl bg-emerald-900/60 border border-emerald-400/50 space-y-1.5 text-xs">
-            <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-400 text-emerald-950 font-extrabold text-[11px]">零負擔行李動線</span>
-            <div class="text-emerald-50 leading-relaxed pt-1 space-y-1.5">
-              <p>• <strong>Day 1 早上</strong>：直接鎖在「台北車站置物櫃」，不用先跑松山，士林 ➔ 花博玩完再領行李去飯店最順。</p>
-              <p>• <strong>Day 2 早上</strong>：退房後直接搭台鐵到「板橋站置物櫃」寄放，下午 16:00 集合直接拿行李回家！</p>
-            </div>
+    <!-- ================= 分頁 3：免費贈品 ＆ 隨身清單 ================= -->
+    <div id="tabViewGifts" class="hidden space-y-4">
+      <div class="soft-card rounded-3xl p-5 bg-gradient-to-br from-red-950 via-rose-950 to-stone-900">
+        <div class="flex items-center justify-between mb-3 gap-2">
+          <div>
+            <h2 class="text-lg font-black text-amber-200">🎁 免費明信片 ＆ 限量贈品戰利品清單</h2>
+            <p class="text-xs text-amber-100/80">沿途順手幫自己和女友收集限量紀念品，拿到就打勾！</p>
           </div>
+          <span id="giftProgressBadge" class="font-num px-3 py-1 rounded-full bg-amber-400 text-red-950 text-xs font-black flex-shrink-0">0/6</span>
         </div>
 
-        <!-- 個人隨手記帳 -->
-        <div class="soft-card rounded-3xl p-5 sm:p-6 space-y-4 bg-gradient-to-br from-amber-950/95 via-red-950/90 to-emerald-950/95 text-white">
-          <div class="flex items-center justify-between border-b border-amber-400/30 pb-3">
-            <h2 class="text-base font-extrabold text-amber-200">💰 聖誕花費隨手記</h2>
-            <span id="totalCostLabel" class="font-num font-extrabold text-base text-amber-300">NT$ 0</span>
+        <!-- 快速新增贈品目標列 -->
+        <div class="flex gap-2 mb-3">
+          <input type="text" id="newGiftTitle" placeholder="新增贈品名稱（如 限量徽章）" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-amber-50 text-stone-900 text-xs font-bold">
+          <input type="text" id="newGiftWhere" placeholder="領取地點" class="w-28 sm:w-36 px-3 py-2 rounded-xl bg-amber-50 text-stone-900 text-xs font-bold">
+          <button onclick="addNewGift()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 text-xs font-black flex-shrink-0">＋新增</button>
+        </div>
+
+        <div id="giftListContainer" class="space-y-2.5"></div>
+      </div>
+    </div>
+
+    <!-- ================= 分頁 4：住宿資訊 ＆ 隨手記帳 ================= -->
+    <div id="tabViewWallet" class="hidden space-y-4">
+      <!-- 住宿與寄物備忘 -->
+      <div class="soft-card rounded-3xl p-5 bg-gradient-to-br from-emerald-950 via-teal-950 to-stone-900 space-y-3">
+        <h2 class="text-lg font-black text-emerald-300">🏨 住宿 ＆ 行李寄放關鍵備忘</h2>
+        <div class="p-3.5 rounded-2xl bg-black/30 border border-emerald-400/30 space-y-1 text-xs">
+          <div class="font-black text-sm text-white">松河璞旅 boutech hotel Waterfront</div>
+          <div class="text-emerald-200">📍 台北市松山區松河街112號（捷運松山站 / 饒河夜市正對面）</div>
+          <div class="text-amber-200">🕒 15:00 後可 Check-in · 隔日 11:00 前退房</div>
+          <div class="pt-1.5">
+            <a href="https://www.google.com/maps/search/?api=1&query=松河璞旅" target="_blank" class="inline-block px-3 py-1.5 rounded-xl bg-emerald-500 text-emerald-950 font-black">📍 開啟飯店導航</a>
           </div>
-          <div class="flex gap-2">
-            <input type="text" id="costNameInput" placeholder="項目 (如：花火禾茶、熱紅酒)" class="flex-1 px-3.5 py-2 rounded-xl border border-amber-300/50 bg-amber-50 text-stone-900 text-xs focus:outline-amber-400">
-            <input type="number" id="costAmountInput" placeholder="金額" class="w-24 px-3 py-2 rounded-xl border border-amber-300/50 bg-amber-50 text-stone-900 text-xs font-num focus:outline-amber-400">
-            <button onclick="addCostItem()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-red-600 to-amber-500 hover:from-red-500 hover:to-amber-400 text-white text-xs font-extrabold transition-all active:scale-95">記一筆</button>
-          </div>
-          <div id="costListContainer" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-black/30 border border-amber-400/30 space-y-1 text-xs text-amber-100">
+          <div class="font-black text-amber-300">🧳 零負擔行李動線策略：</div>
+          <p>• <b>Day 1 (12/12)</b>：09:45 抵達台北車站先鎖進站內置物櫃，下午逛完花博回北車拿行李再去松山入住，省下 40 分鐘來回車程！</p>
+          <p>• <b>Day 2 (12/13)</b>：10:45 退房後搭台鐵區間車直達板橋站先寄放行李，下午 16:00 準時板橋集合！</p>
         </div>
       </div>
-    </section>
+
+      <!-- 個人隨手記帳 -->
+      <div class="soft-card rounded-3xl p-5 bg-gradient-to-br from-amber-950 via-stone-900 to-red-950 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-black text-amber-300">💰 個人隨身小記帳</h2>
+          <div class="text-right">
+            <span class="text-[11px] text-amber-200/80 block">累計花費</span>
+            <span id="totalExpenseText" class="font-num text-xl font-black text-amber-300">NT$ 0</span>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <input type="text" id="expTitle" placeholder="項目（如 花火禾茶、熱紅酒）" class="flex-1 px-3 py-2 rounded-xl bg-amber-50 text-stone-900 text-xs font-bold">
+          <input type="number" id="expAmount" placeholder="金額" class="w-24 px-3 py-2 rounded-xl bg-amber-50 text-stone-900 text-xs font-num font-bold">
+          <button onclick="addExpense()" class="px-4 py-2 rounded-xl bg-amber-400 text-red-950 text-xs font-black">＋記一筆</button>
+        </div>
+
+        <div id="expenseListContainer" class="space-y-2 max-h-64 overflow-y-auto"></div>
+      </div>
+    </div>
 
   </main>
 
-  <!-- ================= 4. 手機版底部毛玻璃懸浮導覽列 (Bottom Floating Dock) ================= -->
-  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-md">
-    <div class="glass-dock rounded-full p-1.5 flex items-center justify-between gap-1">
-      <button onclick="switchMainTab('timeline')" id="dock_timeline" class="flex-1 py-2 px-3 rounded-full bg-gradient-to-r from-red-600 via-rose-600 to-amber-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-md transition-all">
-        <span>🎄</span>
-        <span>行程時間軸</span>
-      </button>
-      <button onclick="switchMainTab('loot')" id="dock_loot" class="flex-1 py-2 px-3 rounded-full text-amber-100 hover:bg-white/15 text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
-        <span>🎁</span>
-        <span>贈品清單</span>
-      </button>
-      <button onclick="switchMainTab('notes')" id="dock_notes" class="flex-1 py-2 px-3 rounded-full text-amber-100 hover:bg-white/15 text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
-        <span>🎫</span>
-        <span>住宿記帳</span>
-      </button>
-      <button onclick="openAddSpotModal()" title="新增行程或美食" class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-black text-base flex items-center justify-center border border-amber-200 shadow-md transition-all active:scale-90 flex-shrink-0">
-        ＋
-      </button>
-    </div>
+  <!-- ================= 底部懸浮毛玻璃導覽列 (Bottom Dock) ================= -->
+  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-md floating-dock rounded-full p-1.5 flex items-center justify-between">
+    <button onclick="switchMainTab('timeline')" id="nav_timeline" class="nav-btn flex-1 py-2.5 rounded-full text-xs font-black bg-gradient-to-r from-red-600 to-amber-500 text-white shadow">
+      📅 行程
+    </button>
+    <button onclick="switchMainTab('xinyi')" id="nav_xinyi" class="nav-btn flex-1 py-2.5 rounded-full text-xs font-black text-amber-100/80 hover:text-white">
+      🗺️ 信義地圖
+    </button>
+    <button onclick="switchMainTab('gifts')" id="nav_gifts" class="nav-btn flex-1 py-2.5 rounded-full text-xs font-black text-amber-100/80 hover:text-white">
+      🎁 贈品
+    </button>
+    <button onclick="switchMainTab('wallet')" id="nav_wallet" class="nav-btn flex-1 py-2.5 rounded-full text-xs font-black text-amber-100/80 hover:text-white">
+      🏨 住宿記帳
+    </button>
+    <button onclick="openAddSpotModal()" title="新增行程" class="w-10 h-10 ml-1 rounded-full bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-black text-lg flex items-center justify-center shadow-md active:scale-95 transition-all flex-shrink-0">
+      ＋
+    </button>
   </nav>
 
-  <!-- ================= 彈窗：臨時安插行程 / 美食 ================= -->
-  <div id="addSpotModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="soft-card rounded-3xl max-w-md w-full p-6 space-y-4 bg-gradient-to-br from-red-950 via-stone-900 to-emerald-950 text-white">
+  <!-- ================= 彈窗：臨時安插 / 編輯行程 ================= -->
+  <div id="addSpotModal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="soft-card rounded-3xl max-w-md w-full p-6 space-y-3.5 bg-gradient-to-br from-red-950 via-stone-900 to-emerald-950 text-white max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-amber-400/30 pb-3">
-        <h3 class="text-base font-extrabold text-amber-200">🎄 新增聖誕行程 / 美食</h3>
+        <h3 id="spotModalTitle" class="text-base font-extrabold text-amber-200">🎄 新增聖誕行程 / 美食</h3>
         <button onclick="document.getElementById('addSpotModal').classList.add('hidden')" class="w-7 h-7 rounded-full bg-white/15 text-amber-200 font-bold text-xs">✕</button>
       </div>
-      <div class="grid grid-cols-2 gap-2.5 text-xs">
-        <input type="text" id="inTime" placeholder="時間 (如 14:30)" class="px-3.5 py-2.5 rounded-xl border border-amber-300/50 bg-amber-50 text-stone-900 font-num">
-        <select id="inCat" class="px-3 py-2.5 rounded-xl border border-amber-300/50 bg-amber-50 font-bold text-stone-900">
-          <option value="景點活動">🎄 景點活動</option>
-          <option value="早餐">🌅 早餐</option>
-          <option value="午餐">🍱 午餐</option>
-          <option value="下午茶">☕ 下午茶</option>
-          <option value="晚餐">🍽️ 晚餐</option>
-          <option value="宵夜">🌙 宵夜</option>
-          <option value="交通住宿">🏨 交通住宿</option>
+      <div>
+        <label class="block text-[11px] text-amber-200/80 font-bold mb-1">所屬日期</label>
+        <select id="inDaySelect" class="w-full px-3 py-2 rounded-xl border border-amber-300/50 bg-amber-50 font-bold text-stone-900 text-xs">
+          <option value="0">Day 1 · 12/12 (六)</option>
+          <option value="1">Day 2 · 12/13 (日)</option>
         </select>
       </div>
-      <input type="text" id="inTitle" placeholder="地點或餐廳名稱 *" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300/50 bg-amber-50 text-stone-900 text-xs">
-      <input type="text" id="inTransit" placeholder="交通轉乘方式 (如 捷運紅線 10 分鐘)" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300/50 bg-amber-50 text-stone-900 text-xs">
-      <textarea id="inNote" rows="2" placeholder="備註攻略..." class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300/50 bg-amber-50 text-stone-900 text-xs resize-none"></textarea>
-      <label class="flex items-center gap-2 text-xs font-bold text-amber-200 cursor-pointer">
-        <input type="checkbox" id="inMust" class="w-4 h-4 accent-amber-400 rounded">
-        <span>標記為 ⭐ 必去重點</span>
+      <div class="grid grid-cols-2 gap-2.5 text-xs">
+        <div>
+          <label class="block text-[11px] text-amber-200/80 font-bold mb-1">預計抵達時間</label>
+          <input type="text" id="inTime" placeholder="如 14:30" class="w-full px-3.5 py-2 rounded-xl border border-amber-300/50 bg-amber-50 text-stone-900 font-num">
+        </div>
+        <div>
+          <label class="block text-[11px] text-amber-200/80 font-bold mb-1">預計停留多久</label>
+          <input type="text" id="inDuration" placeholder="如 45 分鐘 / 1.5 小時" class="w-full px-3.5 py-2 rounded-xl border border-amber-300/50 bg-amber-50 text-stone-900">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 text-xs">
+        <div>
+          <label class="block text-[11px] text-amber-200/80 font-bold mb-1">地點分類</label>
+          <select id="inCat" class="w-full px-3 py-2 rounded-xl border border-amber-300/50 bg-amber-50 font-bold text-stone-900">
+            <option value="景點活動">🎄 景點活動</option>
+            <option value="早餐">🌅 早餐</option>
+            <option value="午餐">🍱 午餐</option>
+            <option value="下午茶">☕ 下午茶</option>
+            <option value="晚餐">🍽️ 晚餐</option>
+            <option value="宵夜">🌙 宵夜</option>
+            <option value="交通住宿">🏨 交通住宿</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] text-amber-200/80 font-bold mb-1">經營 / 開放時間</label>
+          <input type="text" id="inHours" placeholder="如 09:30 - 16:00" class="w-full px-3.5 py-2 rounded-xl border border-amber-300/50 bg-amber-50 text-stone-900 font-num">
+        </div>
+      </div>
+      <div>
+        <label class="block text-[11px] text-amber-200/80 font-bold mb-1">地點或餐廳名稱 *</label>
+        <input type="text" id="inTitle" placeholder="地點或餐廳名稱 *" class="w-full px-3.5 py-2 rounded-xl border border-amber-300/50 bg-amber-50 text-stone-900 text-xs">
+      </div>
+      <div>
+        <label class="block text-[11px] text-amber-200/80 font-bold mb-1">前往下一站交通動線</label>
+        <input type="text" id="inTransit" placeholder="如 捷運紅線至士林站 (約 15 分鐘)" class="w-full px-3.5 py-2 rounded-xl border border-amber-300/50 bg-amber-50 text-stone-900 text-xs">
+      </div>
+      <div>
+        <label class="block text-[11px] text-amber-200/80 font-bold mb-1">行程亮點或備註</label>
+        <textarea id="inNote" rows="2" placeholder="輸入必吃美食、免費禮品攻略或集合提醒..." class="w-full px-3.5 py-2 rounded-xl border border-amber-300/50 bg-amber-50 text-stone-900 text-xs resize-none"></textarea>
+      </div>
+      <label class="flex items-center justify-between text-xs font-bold text-amber-200 cursor-pointer pt-1">
+        <span class="flex items-center gap-2">
+          <input type="checkbox" id="inMust" class="w-4 h-4 accent-amber-400 rounded">
+          <span>標記為 ⭐ 必去重點</span>
+        </span>
+        <span class="flex items-center gap-2">
+          <input type="checkbox" id="inAutoSort" checked class="w-4 h-4 accent-emerald-400 rounded">
+          <span class="text-emerald-300">依時間自動排序</span>
+        </span>
       </label>
       <div class="flex justify-end gap-2 pt-1">
         <button onclick="document.getElementById('addSpotModal').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-white/15 text-amber-100 text-xs font-bold">取消</button>
-        <button onclick="saveNewSpot()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-red-600 to-amber-500 text-white text-xs font-extrabold shadow-sm">加入行程</button>
+        <button onclick="saveNewSpot()" id="saveSpotBtn" class="px-5 py-2 rounded-xl bg-gradient-to-r from-red-600 to-amber-500 text-white text-xs font-extrabold shadow-sm">儲存行程</button>
       </div>
     </div>
   </div>
 
-  <!-- 輕量 Toast 提示 -->
-  <div id="toastBox" class="fixed top-5 left-1/2 -translate-x-1/2 bg-stone-900/95 text-amber-200 border border-amber-400/40 px-5 py-2.5 rounded-full text-xs font-semibold shadow-2xl z-50 opacity-0 pointer-events-none transition-all duration-300 text-center max-w-[90vw]"></div>
+  <!-- Toast 提示 -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-amber-300 text-red-950 font-black text-xs shadow-2xl opacity-0 pointer-events-none transition-all duration-300 -translate-y-2">
+    提示訊息
+  </div>
 
   <script>
-    // 自動繪製高解析 512x512 聖誕專屬桌面 App LOGO (純 PNG 格式，完美支援 iOS & Android 主畫面)
+    // 自動繪製 512x512 高解析聖誕樹 App LOGO 並綁定至手機主畫面圖示
     function generateChristmasAppIcon() {
       try {
         const canvas = document.createElement('canvas');
@@ -339,130 +464,62 @@
         canvas.height = 512;
         const ctx = canvas.getContext('2d');
 
-        // 1. 濃郁聖誕紅 ➔ 森林深綠對角線漸層背景
-        const bgGrad = ctx.createLinearGradient(0, 0, 512, 512);
-        bgGrad.addColorStop(0, '#991B1B');
-        bgGrad.addColorStop(0.5, '#B91C1C');
-        bgGrad.addColorStop(1, '#065F46');
-        ctx.fillStyle = bgGrad;
+        const grad = ctx.createLinearGradient(0, 0, 512, 512);
+        grad.addColorStop(0, '#991B1B');
+        grad.addColorStop(0.5, '#7F1D1D');
+        grad.addColorStop(1, '#14532D');
+        ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 512, 512);
 
-        // 2. 暖金光暈背景
-        const glowGrad = ctx.createRadialGradient(256, 240, 20, 256, 240, 240);
-        glowGrad.addColorStop(0, 'rgba(251, 191, 36, 0.45)');
-        glowGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
-        ctx.fillStyle = glowGrad;
-        ctx.fillRect(0, 0, 512, 512);
-
-        // 3. 燙金雙層裝飾邊框
-        ctx.strokeStyle = '#FBBF24';
-        ctx.lineWidth = 14;
+        ctx.strokeStyle = '#FCD34D';
+        ctx.lineWidth = 16;
         ctx.strokeRect(24, 24, 464, 464);
 
-        ctx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
-        ctx.lineWidth = 4;
-        ctx.strokeRect(42, 42, 428, 428);
-
-        // 4. 飄雪與金色星芒光點
-        const dots = [
-          { x: 95, y: 105, r: 6, c: '#FEF08A' },
-          { x: 415, y: 110, r: 7, c: '#6EE7B7' },
-          { x: 110, y: 390, r: 6, c: '#FDA4AF' },
-          { x: 405, y: 380, r: 7, c: '#FEF08A' },
-          { x: 150, y: 170, r: 4, c: '#FFFFFF' },
-          { x: 370, y: 185, r: 4, c: '#FFFFFF' },
-          { x: 85, y: 250, r: 5, c: '#FDE047' },
-          { x: 425, y: 260, r: 5, c: '#FDE047' }
-        ];
-        dots.forEach(d => {
-          ctx.beginPath();
-          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-          ctx.fillStyle = d.c;
-          ctx.fill();
-        });
-
-        // 5. 聖誕樹樹幹
-        ctx.fillStyle = '#78350F';
-        ctx.fillRect(232, 345, 48, 52);
-
-        // 6. 三層立體翡翠綠聖誕樹
-        const drawTreeLayer = (topY, bottomY, halfWidth) => {
-          const grad = ctx.createLinearGradient(256 - halfWidth, topY, 256 + halfWidth, bottomY);
-          grad.addColorStop(0, '#10B981');
-          grad.addColorStop(1, '#047857');
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.moveTo(256, topY);
-          ctx.lineTo(256 - halfWidth, bottomY);
-          ctx.lineTo(256 + halfWidth, bottomY);
-          ctx.closePath();
-          ctx.fill();
-          ctx.lineWidth = 5;
-          ctx.strokeStyle = '#FCD34D';
-          ctx.stroke();
-        };
-
-        drawTreeLayer(210, 350, 135);
-        drawTreeLayer(155, 275, 105);
-        drawTreeLayer(105, 205, 75);
-
-        // 7. 樹上的彩色聖誕球裝飾
-        const ornaments = [
-          { x: 256, y: 175, c: '#F43F5E' },
-          { x: 220, y: 240, c: '#FBBF24' },
-          { x: 290, y: 245, c: '#38BDF8' },
-          { x: 195, y: 315, c: '#F43F5E' },
-          { x: 256, y: 310, c: '#FDE047' },
-          { x: 315, y: 320, c: '#FB7185' }
-        ];
-        ornaments.forEach(o => {
-          ctx.beginPath();
-          ctx.arc(o.x, o.y, 11, 0, Math.PI * 2);
-          ctx.fillStyle = o.c;
-          ctx.fill();
-          ctx.lineWidth = 2.5;
-          ctx.strokeStyle = '#FFFBEB';
-          ctx.stroke();
-        });
-
-        // 8. 樹頂閃耀五角星
-        ctx.fillStyle = '#FDE047';
-        ctx.strokeStyle = '#D97706';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        const cx = 256, cy = 92, spikes = 5, outerR = 30, innerR = 13;
-        for (let i = 0; i < spikes * 2; i++) {
-          const r = i % 2 === 0 ? outerR : innerR;
-          const angle = (i * Math.PI) / spikes - Math.PI / 2;
-          const x = cx + Math.cos(angle) * r;
-          const y = cy + Math.sin(angle) * r;
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // 9. 底部優雅燙金日期字樣
-        ctx.fillStyle = '#FEF3C7';
-        ctx.font = '900 32px "Plus Jakarta Sans", sans-serif';
+        ctx.font = '230px serif';
         ctx.textAlign = 'center';
-        ctx.fillText('12.12 - 12.13', 256, 442);
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🎄', 256, 235);
 
-        const pngDataUrl = canvas.toDataURL('image/png');
-        document.getElementById('appleTouchIcon').href = pngDataUrl;
-        document.getElementById('favIcon').href = pngDataUrl;
-      } catch (e) {
-        console.warn('產生桌面圖示時發生錯誤:', e);
-      }
+        ctx.fillStyle = '#FEF3C7';
+        ctx.font = 'bold 42px sans-serif';
+        ctx.fillText('12.12 - 12.13', 256, 415);
+
+        const pngUrl = canvas.toDataURL('image/png');
+        const appleIcon = document.getElementById('appleTouchIcon');
+        const favIcon = document.getElementById('faviconIcon');
+        if (appleIcon) appleIcon.href = pngUrl;
+        if (favIcon) favIcon.href = pngUrl;
+      } catch (e) {}
     }
 
-    // 注意：已徹底移除 data:application/manifest+json 以確保 iOS Safari「加入主畫面」100% 抓取真實 GitHub 網址、不再出現空白頁！
     function showIosInstallTip() {
-      showToast('📱 iPhone 請點下方「分享 ⬆️」➔「加入主畫面」，即可把聖誕樹 LOGO 存到桌面！');
+      showToast('📱 iPhone 請點下方「分享 ⬆️」➔「加入主畫面」，即可安裝專屬聖誕樹 LOGO App！');
     }
 
-    const STORAGE_KEY = 'taipei_xmas_festive_v3';
+    const STORAGE_KEY = 'taipei_xmas_festive_v6';
+    const GSHEET_API_URL = 'https://script.google.com/macros/s/AKfycbxbgEyGOJi2eGNX9uXEJJwPmGDClXSlrfT3Zfiyidl2s1zTjRkC5MlE3BZd7eT9STeGLg/exec';
+    const TRIP_CLOUD_KEY = 'taipei_xmas_2026';
+    let autoSyncTimer = null;
+
+    const DEFAULT_XINYI_SPOTS = [
+      { id: 'x1', code: '1', mall: '統一時代百貨', title: 'Purple Wish 聖誕樹 (14米高)', desc: '2F 夢廣場｜每晚 18:00-21:00 整點燈光秀、水晶球算塔羅、布拉格免費書籤', color: 'bg-purple-600', done: false },
+      { id: 'x2', code: '2', mall: 'BELLAVITA 寶麗廣塲', title: '3層樓高聖誕老人外套', desc: '1F 中庭｜小熊裁縫工坊・耶誕裁縫狂想曲（展至 2027/1/3）', color: 'bg-rose-600', done: false },
+      { id: 'x3a', code: '3A', mall: '新光三越 A4', title: '星願之境（巨型星芒裝置）', desc: 'A4 戶外廣場｜璀璨巨型八芒星光影裝置（展至 2027/1/3）', color: 'bg-amber-600', done: false },
+      { id: 'x3b', code: '3B', mall: '新光三越 A8', title: 'CHANEL 聖誕小屋滑雪機', desc: 'A8 北大門｜玩一場雪境假期滑雪機，免費拿香奈兒明信片（至 12/27）', color: 'bg-amber-700', done: false },
+      { id: 'x3c', code: '3C', mall: '新光三越 A9', title: '耶誕拍貼機（金色星星攝影棚）', desc: 'A9 B1｜韓國人氣俯拍拍貼，新光會員還能免費拍一次', color: 'bg-amber-800', done: false },
+      { id: 'x3d', code: '3D', mall: '新光三越 A11', title: '20米香檳金聖誕樹飄雪秀', desc: 'A11 北大門｜每日 16:30-22:00 每 15 分鐘一場聲光飄雪秀', color: 'bg-emerald-600', done: false },
+      { id: 'x3e', code: '3E', mall: '新光三越 2F 空橋', title: '空橋星星之海（金色星空隧道）', desc: '串連 A8、A9、A11 的 2F 空橋｜300 多顆星星燈海步道', color: 'bg-teal-600', done: false },
+      { id: 'x4', code: '4', mall: '台北 101', title: '史努比《夢想樂章》', desc: '1F 信義路側、松智路側｜金色夢幻音樂盒史努比裝置（展至 2027/3/2）', color: 'bg-blue-600', done: false }
+    ];
+
+    const DEFAULT_GIFTS = [
+      { id: 'g1', title: '士林官邸菊展「限定套色明信片」', where: '士林官邸公園（每日限量 100 張，建議早上先衝）', done: false },
+      { id: 'g2', title: '天文館《星夜》8 色套印明信片 ＋ 解謎小禮物', where: '臺北天文館 1F 特展室（09:30 - 16:00 免費體驗）', done: false },
+      { id: 'g3', title: '忠信廣場「生命之樹禮盒」＋「生命泡泡」', where: '捷運市政府 3 號出口（拍 AI 影片發 IG 至統一時代 Relove 兌換）', done: false },
+      { id: 'g4', title: '統一時代《愛．Sharing》布拉格紀念書籤', where: '統一時代百貨 2F 夢廣場展區免費製作', done: false },
+      { id: 'g5', title: '香奈兒「聖誕雪境明信片」', where: '新光三越信義 A8 北大門（現場打卡玩滑雪機免費領）', done: false },
+      { id: 'g6', title: '新光三越 A9 B1 韓國人氣俯拍拍貼', where: '新光三越 A9 B1（新光三越會員可免費拍一次）', done: false }
+    ];
 
     const DEFAULT_DATA = {
       days: [
@@ -470,61 +527,59 @@
           dateLabel: '12/12 (六)',
           summary: '動線：09:30 板橋集合 ➔ 北車寄放行李＆花火禾茶 ➔ 士林搶限量明信片 ➔ 花博雙市集 ➔ 松河璞旅 ➔ 信義區免費禮盒＋燈海 ➔ 饒河夜市',
           spots: [
-            { id: 'd1_1', time: '09:30', title: '板橋車站', cat: '交通住宿', transit: '台鐵區間車或捷運板南線 ➔ 台北車站 (約 12 分鐘)', note: '準時於板橋車站集合出發！', isMust: true, done: false },
-            { id: 'd1_2', time: '09:45', title: '台北車站（置物櫃 ＆ 耶誕星願奇蹟之森）', cat: '交通住宿', transit: '站內步行 2 分鐘', note: '先把過夜行李鎖在台北車站置物櫃（省去先跑松山的來回車程），順拍 1F 大廳聖誕樹。', isMust: false, done: false },
-            { id: 'd1_3', time: '09:55', title: '花火禾茶 はなび 台北製茶所', cat: '早餐', transit: '搭乘捷運淡水信義線(紅線) ➔ 士林站 (約 15 分鐘)', note: '指定必喝！買杯職人現萃好茶，順路買個飯糰或可頌當早餐。', isMust: true, done: false },
-            { id: 'd1_4', time: '10:30', title: '2026 士林官邸菊展', cat: '景點活動', transit: '公車或步行前往臺北天文館 (約 15 分鐘)', note: '展期最後兩天！上午先衝去領「限定套色明信片（每日限量 100 張）」。', isMust: true, done: false },
-            { id: 'd1_5', time: '11:45', title: '臺北天文館《星塵之眼》特展', cat: '景點活動', transit: '步行 5 分鐘至美崙街用餐', note: '1F 特展室免費入場！互動《星夜》光粒畫布，親手完成 8 色套印《星夜》明信片＋解謎拿小禮物。', isMust: true, done: false },
-            { id: 'd1_6', time: '13:00', title: '及品鍋貼水餃專賣店', cat: '午餐', transit: '搭乘捷運紅線 ➔ 圓山站 (約 10 分鐘)', note: '天文館旁高人氣冰花煎餃與酸辣湯，出餐快速不耽誤下午逛市集。', isMust: false, done: false },
-            { id: 'd1_7', time: '14:00', title: '圓山花博：台北德國聖誕市集', cat: '下午茶', transit: '同園區步行 1 分鐘', note: '週六最終日！喝暖呼呼德國傳統香料熱紅酒、吃德式香腸堡與肉桂捲。', isMust: true, done: false },
-            { id: 'd1_8', time: '15:15', title: '2026 花博聖誕 POWER 市集', cat: '景點活動', transit: '捷運紅線至北車領行李 ➔ 轉綠線至松山站 (約 25 分鐘)', note: '逛花博長廊聖誕文創市集與音樂演出。', isMust: false, done: false },
-            { id: 'd1_9', time: '17:00', title: '松河璞旅 boutech hotel Waterfront', cat: '交通住宿', transit: '松山站轉乘板南線或公車 ➔ 市政府站 (約 15 分鐘)', note: '回北車領取行李後搭綠線至松山站辦理 Check-in 放行李、稍作休息。', isMust: true, done: false },
-            { id: 'd1_10', time: '18:30', title: '忠信廣場《生命之樹・瑟芬》', cat: '景點活動', transit: '步行 2 分鐘至統一時代百貨', note: '捷運市政府 3 號出口！掃 QR Code 做 AI 影片發 IG 換「免費生命之樹禮盒」，週六追蹤再領「生命泡泡」。', isMust: true, done: false },
-            { id: 'd1_11', time: '19:00', title: '統一時代百貨《2026 愛．Sharing》', cat: '景點活動', transit: '步行 1 分鐘至對面 DREAM PLAZA', note: '現場水晶球幫你算塔羅🔮、走進布拉格城堡免費做紀念書籤。', isMust: true, done: false },
-            { id: 'd1_12', time: '19:30', title: 'DREAM PLAZA', cat: '景點活動', transit: '步行 3 分鐘至 BELLAVITA', note: '松高路大門前！必拍超好玩的「上下顛倒房間」。', isMust: false, done: false },
-            { id: 'd1_13', time: '20:00', title: 'BELLAVITA 寶麗廣塲', cat: '景點活動', transit: '步行 2 分鐘至新光三越信義 A8 / A11', note: '1F 中庭《耶誕裁縫狂想曲》室內夢幻魔法裁縫工坊。', isMust: false, done: false },
-            { id: 'd1_14', time: '20:30', title: '新光三越信義 A8 / A9 / A11', cat: '晚餐', transit: '搭捷運/計程車返回松山站 (約 12 分鐘)', note: 'A8 北大門玩香奈兒滑雪機拿明信片、A11 看 20 米香檳金耶誕樹燈光秀（每15分一場）、走 2F 星空隧道，並於 A11 美食街用晚餐。', isMust: true, done: false },
-            { id: 'd1_15', time: '21:45', title: '饒河街觀光夜市', cat: '宵夜', transit: '過馬路即達飯店休息', note: '就在松河璞旅正對面！買福州世祖胡椒餅、陳董藥燉排骨回飯店配河景當宵夜。', isMust: false, done: false }
+            { id: 'd1_1', time: '09:30', duration: '15 分鐘', hours: '06:00 - 24:00', title: '板橋車站', cat: '交通住宿', transit: '台鐵區間車或捷運板南線 ➔ 台北車站 (約 12 分鐘)', note: '準時於板橋車站集合出發！', isMust: true, done: false },
+            { id: 'd1_2', time: '09:45', duration: '10 分鐘', hours: '置物櫃 24H / 展演區全日', title: '台北車站（置物櫃 ＆ 耶誕星願奇蹟之森）', cat: '交通住宿', transit: '站內步行 2 分鐘', note: '先把過夜行李鎖在台北車站置物櫃（省去先跑松山的來回車程），順拍 1F 大廳聖誕樹。', isMust: false, done: false },
+            { id: 'd1_3', time: '09:55', duration: '20 分鐘', hours: '09:30 - 21:30', title: '花火禾茶 はなび 台北製茶所', cat: '早餐', transit: '搭乘捷運淡水信義線(紅線) ➔ 士林站 (約 15 分鐘)', note: '指定必喝！買杯職人現萃好茶，順路買個飯糰或可頌當早餐。', isMust: true, done: false },
+            { id: 'd1_4', time: '10:30', duration: '60 分鐘', hours: '08:00 - 19:00', title: '2026 士林官邸菊展', cat: '景點活動', transit: '公車或步行前往臺北天文館 (約 15 分鐘)', note: '展期最後兩天！上午先衝去領「限定套色明信片（每日限量 100 張）」。', isMust: true, done: false },
+            { id: 'd1_5', time: '11:45', duration: '70 分鐘', hours: '09:30 - 16:00', title: '臺北天文館《星塵之眼》特展', cat: '景點活動', transit: '步行 5 分鐘至美崙街用餐', note: '1F 特展室免費入場！互動《星夜》光粒畫布，親手完成 8 色套印《星夜》明信片＋解謎拿小禮物。', isMust: true, done: false },
+            { id: 'd1_6', time: '13:00', duration: '45 分鐘', hours: '11:00 - 14:30 / 17:00 - 20:00', title: '及品鍋貼水餃專賣店', cat: '午餐', transit: '搭乘捷運紅線 ➔ 圓山站 (約 10 分鐘)', note: '天文館旁高人氣冰花煎餃與酸辣湯，出餐快速不耽誤下午逛市集（注意 14:30 午休）。', isMust: false, done: false },
+            { id: 'd1_7', time: '14:00', duration: '75 分鐘', hours: '11:00 - 21:00 (12/12 最終日)', title: '圓山花博：台北德國聖誕市集', cat: '下午茶', transit: '同園區步行 1 分鐘', note: '週六最終日！喝暖呼呼德國傳統香料熱紅酒、吃德式香腸堡與肉桂捲。', isMust: true, done: false },
+            { id: 'd1_8', time: '15:15', duration: '75 分鐘', hours: '12:00 - 20:00', title: '2026 花博聖誕 POWER 市集', cat: '景點活動', transit: '捷運紅線至北車領行李 ➔ 轉綠線至松山站 (約 25 分鐘)', note: '逛花博長廊聖誕文創市集與音樂演出。', isMust: false, done: false },
+            { id: 'd1_9', time: '17:00', duration: '60 分鐘', hours: '15:00 後可 Check-in', title: '松河璞旅 boutech hotel Waterfront', cat: '交通住宿', transit: '松山站轉乘板南線或公車 ➔ 市政府站 (約 15 分鐘)', note: '回北車領取行李後搭綠線至松山站辦理 Check-in 放行李、稍作休息。', isMust: true, done: false },
+            { id: 'd1_10', time: '18:30', duration: '25 分鐘', hours: '點燈 17:00 - 22:00 (門市至 21:30)', title: '忠信廣場《生命之樹・瑟芬》', cat: '景點活動', transit: '步行 2 分鐘至統一時代百貨', note: '捷運市政府 3 號出口！掃 QR Code 做 AI 影片發 IG 換「免費生命之樹禮盒」，週六追蹤再領「生命泡泡」。', isMust: true, done: false },
+            { id: 'd1_11', time: '19:00', duration: '50 分鐘', hours: '11:00 - 22:00 (燈光秀 18:00-21:00)', title: '統一時代百貨《2026 愛．Sharing》', cat: '景點活動', transit: '步行 2 分鐘至 BELLAVITA', note: '現場水晶球幫你算塔羅🔮、走進布拉格城堡免費做紀念書籤、拍 14 米 Purple Wish 聖誕樹。', isMust: true, done: false },
+            { id: 'd1_13', time: '20:00', duration: '25 分鐘', hours: '11:00 - 22:00', title: 'BELLAVITA 寶麗廣塲（3層樓高聖誕老人外套）', cat: '景點活動', transit: '步行 2 分鐘至新光三越信義 A4/A8/A9/A11', note: '1F 中庭《小熊裁縫工坊》3 層樓高聖誕老人外套裝置！', isMust: false, done: false },
+            { id: 'd1_14', time: '20:30', duration: '45 分鐘', hours: '百貨至 22:00 (燈光秀 16:30-22:00)', title: '新光三越信義 A4 / A8 / A9 / A11 / 2F空橋', cat: '晚餐', transit: '步行 4 分鐘至台北 101', note: 'A4 星願之境、A8 香奈兒聖誕小屋滑雪機、A9 俯拍拍貼、A11 20米香檳金樹飄雪秀＋2F空橋星星之海！', isMust: true, done: false },
+            { id: 'd1_14b', time: '21:15', duration: '20 分鐘', hours: '戶外裝置點燈至 22:00', title: '台北 101：史努比《夢想樂章》', cat: '景點活動', transit: '搭捷運/計程車返回松山站 (約 12 分鐘)', note: '1F 信義路側、松智路側金色夢幻史努比《夢想樂章》裝置拍照！', isMust: false, done: false },
+            { id: 'd1_15', time: '21:45', duration: '45 分鐘', hours: '17:00 - 23:30', title: '饒河街觀光夜市', cat: '宵夜', transit: '過馬路即達飯店休息', note: '就在松河璞旅正對面！買福州世祖胡椒餅、陳董藥燉排骨回飯店配河景當宵夜。', isMust: false, done: false }
           ]
         },
         {
           dateLabel: '12/13 (日)',
           summary: '動線：松山元氣早餐 ➔ 退房回板橋寄放行李 ➔ 大巨蛋拾光祭午餐 ➔ 大安森林公園嘉年華 ➔ 板橋新北歡樂耶誕城 ➔ 16:00 準時板橋集合',
           spots: [
-            { id: 'd2_1', time: '09:30', title: '真芳碳烤吐司（松山店）', cat: '早餐', transit: '步行 5 分鐘回飯店整理退房', note: '或享用松河璞旅早餐！推薦炭烤豬肉蛋起司吐司＋紅茶牛奶。', isMust: false, done: false },
-            { id: 'd2_2', time: '10:45', title: '板橋車站（寄放行李）', cat: '交通住宿', transit: '搭乘捷運板南線 ➔ 國父紀念館站 (約 20 分鐘)', note: '從松山站搭台鐵區間車直達板橋站，先把行李鎖在置物櫃，下午 16:00 集合零負擔！', isMust: true, done: false },
-            { id: 'd2_3', time: '12:00', title: '大巨蛋《拾光祭音樂市集》', cat: '午餐', transit: '轉乘捷運紅線 ➔ 大安森林公園站 (約 15 分鐘)', note: '松菸大道週末限定音樂市集！邊聽 Live 音樂邊吃市集美食或遠東 Garden City 午餐。', isMust: true, done: false },
-            { id: 'd2_4', time: '13:45', title: '大安森林公園《臺北耶誕國際嘉年華》', cat: '景點活動', transit: '搭乘捷運板南線 ➔ 板橋站 (約 22 分鐘)', note: '逛逛露天異國耶誕市集與音樂舞台演出。', isMust: false, done: false },
-            { id: 'd2_5', time: '15:00', title: '新北市市民廣場《2026 新北歡樂耶誕城》', cat: '景點活動', transit: '步行 3 分鐘至板橋大遠百 / 環球', note: '下午光線好拍主燈裝置，並避開晚上 18:00 巨星耶誕演唱會的擁擠人潮！', isMust: true, done: false },
-            { id: 'd2_6', time: '15:30', title: '板橋大遠百 / Global Mall 環球', cat: '下午茶', transit: '站內步行 2 分鐘至集合點', note: '吹冷氣喝杯下午茶、買小潘鳳凰酥或伴手禮。', isMust: false, done: false },
-            { id: 'd2_7', time: '16:00', title: '板橋車站（準時集合返程）', cat: '交通住宿', transit: '領取置物櫃行李，圓滿賦歸！', note: '16:00 準時於板橋站集合！', isMust: true, done: false }
+            { id: 'd2_1', time: '09:30', duration: '45 分鐘', hours: '06:30 - 13:30', title: '真芳碳烤吐司（松山店）', cat: '早餐', transit: '步行 5 分鐘回飯店整理退房', note: '或享用松河璞旅早餐！推薦炭烤豬肉蛋起司吐司＋紅茶牛奶。', isMust: false, done: false },
+            { id: 'd2_2', time: '10:45', duration: '30 分鐘', hours: '置物櫃 24 小時開放', title: '板橋車站（寄放行李）', cat: '交通住宿', transit: '搭乘捷運板南線 ➔ 國父紀念館站 (約 20 分鐘)', note: '從松山站搭台鐵區間車直達板橋站，先把行李鎖在置物櫃，下午 16:00 集合零負擔！', isMust: true, done: false },
+            { id: 'd2_3', time: '12:00', duration: '90 分鐘', hours: '11:00 - 20:00 (餐廳至 21:30)', title: '大巨蛋《拾光祭音樂市集》', cat: '午餐', transit: '轉乘捷運紅線 ➔ 大安森林公園站 (約 15 分鐘)', note: '松菸大道週末限定音樂市集！邊聽 Live 音樂邊吃市集美食或遠東 Garden City 午餐。', isMust: true, done: false },
+            { id: 'd2_4', time: '13:45', duration: '60 分鐘', hours: '11:00 - 20:00', title: '大安森林公園《臺北耶誕國際嘉年華》', cat: '景點活動', transit: '搭乘捷運板南線 ➔ 板橋站 (約 22 分鐘)', note: '逛逛露天異國耶誕市集與音樂舞台演出。', isMust: false, done: false },
+            { id: 'd2_5', time: '15:00', duration: '30 分鐘', hours: '主燈秀 17:30 - 23:00 (白天可拍裝置)', title: '新北市市民廣場《2026 新北歡樂耶誕城》', cat: '景點活動', transit: '步行 3 分鐘至板橋大遠百 / 環球', note: '下午光線好拍主燈裝置，並避開晚上 18:00 巨星耶誕演唱會的擁擠人潮！', isMust: true, done: false },
+            { id: 'd2_6', time: '15:30', duration: '25 分鐘', hours: '11:00 - 22:00', title: '板橋大遠百 / Global Mall 環球', cat: '下午茶', transit: '站內步行 2 分鐘至集合點', note: '吹冷氣喝杯下午茶、買小潘鳳凰酥或伴手禮。', isMust: false, done: false },
+            { id: 'd2_7', time: '16:00', duration: '準時集合', hours: '06:00 - 24:00', title: '板橋車站（準時集合返程）', cat: '交通住宿', transit: '領取置物櫃行李，圓滿賦歸！', note: '16:00 準時於板橋站集合！', isMust: true, done: false }
           ]
         }
       ],
-      checklist: [
-        { id: 'c1', group: 'loot', text: '士林官邸菊展「限定套色明信片」(每日限量100張)', checked: false },
-        { id: 'c2', group: 'loot', text: '臺北天文館「8色套印《星夜》明信片＋解謎小禮物」', checked: false },
-        { id: 'c3', group: 'loot', text: '忠信廣場「生命之樹免費禮盒」(發IG限動至Relove兌換)', checked: false },
-        { id: 'c4', group: 'loot', text: '新光三越 A8 北大門「香奈兒滑雪機明信片」', checked: false },
-        { id: 'c5', group: 'loot', text: '統一時代《愛．Sharing》「布拉格城堡免費紀念書籤」', checked: false },
-        { id: 'c6', group: 'gear', text: '身分證 / 健保卡 / 悠遊卡 (儲值 $300 以上)', checked: false },
-        { id: 'c7', group: 'gear', text: '行動電源 ＆ 充電線 (拍聖誕樹很耗電！)', checked: false },
-        { id: 'c8', group: 'gear', text: '保暖外套 ＆ 折疊晴雨兩用傘', checked: false },
-        { id: 'c9', group: 'gear', text: '集章/明信片保護夾 (避免免費明信片折到)', checked: false }
-      ],
-      costs: [
-        { id: 'cost_1', name: '花火禾茶 はなび 台北製茶所', amount: 140 }
-      ]
+      xinyiSpots: DEFAULT_XINYI_SPOTS,
+      gifts: DEFAULT_GIFTS,
+      expenses: []
     };
 
     let appState = null;
     let currentDay = 0;
     let currentFilter = 'ALL';
+    let editingSpotId = null;
 
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        appState = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_DATA));
+        if (raw) {
+          appState = JSON.parse(raw);
+          if (!appState.xinyiSpots) appState.xinyiSpots = JSON.parse(JSON.stringify(DEFAULT_XINYI_SPOTS));
+          if (!appState.gifts) appState.gifts = JSON.parse(JSON.stringify(DEFAULT_GIFTS));
+          if (!appState.expenses) appState.expenses = [];
+        } else {
+          appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+          saveData();
+        }
       } catch (e) {
         appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
       }
@@ -534,19 +589,97 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       } catch (e) {}
+      triggerCloudSync();
     }
 
-    function showToast(msg) {
-      const box = document.getElementById('toastBox');
-      if (!box) return;
-      box.textContent = msg;
-      box.classList.remove('opacity-0');
-      box.classList.add('opacity-100');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        box.classList.remove('opacity-100');
-        box.classList.add('opacity-0');
-      }, 2800);
+    // 自動背景推送最新修改至雲端試算表（使用獨立 key 不影響其他旅程）
+    function triggerCloudSync() {
+      clearTimeout(autoSyncTimer);
+      updateSyncBadge('syncing', '同步中...');
+      autoSyncTimer = setTimeout(async () => {
+        try {
+          await fetch(GSHEET_API_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              tripId: TRIP_CLOUD_KEY,
+              taipeiXmasState: appState,
+              updatedAt: new Date().toLocaleString()
+            })
+          });
+          updateSyncBadge('ok', '已雲端同步');
+        } catch (err) {
+          updateSyncBadge('err', '本機已存');
+        }
+      }, 800);
+    }
+
+    // 朋友打開網頁或點擊「雲端已連線」時，自動拉取最新編輯內容
+    async function manualSyncFromCloud(silent = false) {
+      updateSyncBadge('syncing', '讀取最新...');
+      try {
+        const res = await fetch(`${GSHEET_API_URL}?tripId=${TRIP_CLOUD_KEY}&t=${Date.now()}`);
+        const data = await res.json();
+        if (data && data.taipeiXmasState && data.taipeiXmasState.days) {
+          appState = data.taipeiXmasState;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+          updateOverallProgress();
+          renderNextStopCard();
+          renderTimeline();
+          renderXinyiSpots();
+          renderGifts();
+          renderExpenses();
+          updateSyncBadge('ok', '已同步最新');
+          if (!silent) showToast('🔄 已同步你與朋友的最新行程進度！');
+        } else {
+          updateSyncBadge('ok', '雲端已連線');
+          if (!silent) showToast('目前已經是最新進度囉 🎄');
+        }
+      } catch (err) {
+        updateSyncBadge('ok', '雲端已連線');
+        if (!silent) showToast('已完成連線檢查');
+      }
+    }
+
+    function updateSyncBadge(status, text) {
+      const textEl = document.getElementById('syncStatusText');
+      const dotEl = document.getElementById('syncDot');
+      if (textEl) textEl.textContent = text;
+      if (dotEl) {
+        dotEl.className = status === 'syncing'
+          ? 'w-1.5 h-1.5 rounded-full bg-amber-300 animate-ping'
+          : 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+      }
+    }
+
+    function shareTripUrl() {
+      const shareUrl = window.location.href;
+      const tempInput = document.createElement('input');
+      tempInput.value = shareUrl;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('🔗 已複製網址！傳給朋友打開就會自動同步你的修改');
+    }
+
+    // 簡易時間檢查：若營業時間有明確寫 HH:MM - HH:MM，檢查抵達時間是否在區間內或接近打烊
+    function checkHoursWarning(arrivalStr, hoursStr) {
+      if (!arrivalStr || !hoursStr) return '';
+      const arrMatch = arrivalStr.match(/(\d{1,2}):(\d{2})/);
+      const rangeMatch = hoursStr.match(/(\d{1,2}):(\d{2})\s*[-–~]\s*(\d{1,2}):(\d{2})/);
+      if (!arrMatch || !rangeMatch) return '';
+
+      const arrMin = parseInt(arrMatch[1], 10) * 60 + parseInt(arrMatch[2], 10);
+      const openMin = parseInt(rangeMatch[1], 10) * 60 + parseInt(rangeMatch[2], 10);
+      let closeMin = parseInt(rangeMatch[3], 10) * 60 + parseInt(rangeMatch[4], 10);
+      if (closeMin <= openMin) closeMin += 24 * 60;
+
+      if (arrMin < openMin) return '⚠️ 尚未開門';
+      if (arrMin >= closeMin) return '⚠️ 已過營業時間';
+      if (closeMin - arrMin <= 45) return '⏳ 接近打烊';
+      return '';
     }
 
     function updateOverallProgress() {
@@ -558,109 +691,98 @@
           if (s.done) done++;
         });
       });
-      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-      const badge = document.getElementById('overallProgressBadge');
-      const bar = document.getElementById('overallProgressBar');
-      if (badge) badge.textContent = `${done} / ${total} 站 (${pct}%)`;
-      if (bar) bar.style.width = `${pct}%`;
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+      document.getElementById('overallProgressText').textContent = `${pct}%`;
+      document.getElementById('overallProgressBar').style.width = `${pct}%`;
     }
 
     function renderNextStopCard() {
-      const card = document.getElementById('nextStopCard');
-      if (!card) return;
+      let targetSpot = null;
+      let targetDayIdx = 0;
 
-      let nextSpot = null;
-      let nextDayIdx = 0;
-      for (let d = 0; d < appState.days.length; d++) {
-        const found = appState.days[d].spots.find(s => !s.done);
+      for (let dIdx = 0; dIdx < appState.days.length; dIdx++) {
+        const found = appState.days[dIdx].spots.find(s => !s.done);
         if (found) {
-          nextSpot = found;
-          nextDayIdx = d;
+          targetSpot = found;
+          targetDayIdx = dIdx;
           break;
         }
       }
 
-      if (!nextSpot) {
-        card.innerHTML = `
-          <div class="flex items-center justify-between gap-3">
-            <div>
-              <div class="text-[11px] font-extrabold text-amber-200 uppercase tracking-wider">🎉 雙北聖誕全制霸達成！</div>
-              <div class="text-base sm:text-lg font-black text-white mt-0.5">22 個聖誕站點已全數打卡完成！</div>
-            </div>
-            <span class="text-3xl">🏆</span>
-          </div>
-        `;
+      const titleEl = document.getElementById('nextStopTitle');
+      const metaEl = document.getElementById('nextStopMeta');
+      const timeEl = document.getElementById('nextStopTimeBadge');
+      const mapBtn = document.getElementById('nextStopMapBtn');
+      const doneBtn = document.getElementById('nextStopDoneBtn');
+
+      if (!targetSpot) {
+        timeEl.textContent = 'DONE';
+        titleEl.textContent = '🎉 恭喜完成所有雙北聖誕打卡！';
+        metaEl.textContent = '祝你們有一趟充滿甜蜜回憶的聖誕之旅 🎄';
+        mapBtn.href = 'https://www.google.com/maps';
+        doneBtn.classList.add('hidden');
         return;
       }
 
-      const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(nextSpot.title)}`;
-      card.innerHTML = `
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="space-y-1 min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-full bg-amber-300 text-red-950 font-extrabold text-[11px]">🎯 NEXT STOP 下一站</span>
-              <span class="font-num text-xs font-extrabold text-amber-200">Day ${nextDayIdx + 1} · ${nextSpot.time}</span>
-            </div>
-            <div class="text-base sm:text-lg font-black text-white truncate">${nextSpot.title}</div>
-            <div class="text-xs text-amber-100/90 truncate">${nextSpot.note}</div>
-          </div>
-          <div class="flex items-center gap-2 flex-shrink-0 pt-1 sm:pt-0">
-            <a href="${mapUrl}" target="_blank" class="px-3.5 py-2 rounded-xl bg-white text-red-900 hover:bg-amber-100 text-xs font-extrabold shadow-md transition-all active:scale-95 flex items-center gap-1">
-              <span>📍</span>
-              <span>導航</span>
-            </a>
-            <button onclick="toggleSpotDone('${nextSpot.id}', ${nextDayIdx})" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-extrabold shadow-md transition-all active:scale-95 flex items-center gap-1">
-              <span>✅</span>
-              <span>打卡</span>
-            </button>
-          </div>
-        </div>
-      `;
+      doneBtn.classList.remove('hidden');
+      doneBtn.dataset.spotId = targetSpot.id;
+      doneBtn.dataset.dayIdx = targetDayIdx;
+
+      timeEl.textContent = `Day${targetDayIdx + 1} · ${targetSpot.time}`;
+      titleEl.textContent = targetSpot.title;
+      metaEl.textContent = `${targetSpot.duration ? '⏳ 停留 ' + targetSpot.duration + ' ｜ ' : ''}🕒 ${targetSpot.hours || ''}`;
+      mapBtn.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(targetSpot.title)}`;
     }
 
-    function selectDay(dayIdx) {
-      currentDay = dayIdx;
-      [0, 1].forEach(idx => {
-        const btn = document.getElementById(`dayBtn_${idx}`);
-        if (!btn) return;
-        if (idx === dayIdx) {
-          btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-red-600 via-rose-600 to-amber-500 text-white shadow-md transition-all';
-        } else {
-          btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-amber-100 hover:bg-white/15 transition-all';
-        }
-      });
+    function completeNextStop() {
+      const btn = document.getElementById('nextStopDoneBtn');
+      const spotId = btn.dataset.spotId;
+      const dayIdx = parseInt(btn.dataset.dayIdx, 10);
+      if (spotId) toggleSpotDone(spotId, dayIdx);
+    }
 
-      const summaryEl = document.getElementById('daySummaryBanner');
-      if (summaryEl && appState.days[dayIdx]) {
-        summaryEl.textContent = appState.days[dayIdx].summary;
-      }
+    function toggleSpotDone(spotId, dayIdx) {
+      const spot = appState.days[dayIdx].spots.find(s => s.id === spotId);
+      if (!spot) return;
+      spot.done = !spot.done;
+      saveData();
+      updateOverallProgress();
+      renderNextStopCard();
+      renderTimeline();
+      showToast(spot.done ? `✅ 已完成打卡【${spot.title}】！` : `已取消【${spot.title}】打卡`);
+    }
+
+    function switchDay(dayIdx) {
+      currentDay = dayIdx;
+      document.getElementById('btnDay0').className = dayIdx === 0
+        ? 'px-4 py-2 rounded-xl text-xs font-black transition-all bg-gradient-to-r from-red-600 to-amber-500 text-white shadow'
+        : 'px-4 py-2 rounded-xl text-xs font-black transition-all text-amber-200/80 hover:text-white';
+      document.getElementById('btnDay1').className = dayIdx === 1
+        ? 'px-4 py-2 rounded-xl text-xs font-black transition-all bg-gradient-to-r from-red-600 to-amber-500 text-white shadow'
+        : 'px-4 py-2 rounded-xl text-xs font-black transition-all text-amber-200/80 hover:text-white';
       renderTimeline();
     }
 
     function setFilter(flt) {
       currentFilter = flt;
-      ['ALL', 'TODO', 'MUST', 'FOOD'].forEach(f => {
-        const btn = document.getElementById(`flt_${f}`);
-        if (!btn) return;
-        if (f === flt) {
-          btn.className = 'px-2.5 py-1 rounded-lg bg-gradient-to-r from-red-600 to-amber-500 text-white transition-all';
-        } else {
-          btn.className = 'px-2.5 py-1 rounded-lg text-amber-100 hover:text-white transition-all';
-        }
+      document.querySelectorAll('.flt-btn').forEach(b => {
+        b.className = 'flt-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white/10 text-amber-100';
       });
+      const activeBtn = document.getElementById(`flt_${flt}`);
+      if (activeBtn) {
+        activeBtn.className = 'flt-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-400 text-red-950';
+      }
       renderTimeline();
     }
 
     function renderTimeline() {
-      const container = document.getElementById('timelineList');
-      if (!container) return;
+      const dayObj = appState.days[currentDay];
+
+      const container = document.getElementById('timelineContainer');
       container.innerHTML = '';
 
-      const dayData = appState.days[currentDay];
-      if (!dayData) return;
-
       const foodCats = ['早餐', '午餐', '下午茶', '晚餐', '宵夜'];
-      const filteredSpots = dayData.spots.filter(s => {
+      const filteredSpots = dayObj.spots.filter(s => {
         if (currentFilter === 'TODO') return !s.done;
         if (currentFilter === 'MUST') return s.isMust;
         if (currentFilter === 'FOOD') return foodCats.includes(s.cat);
@@ -668,11 +790,7 @@
       });
 
       if (filteredSpots.length === 0) {
-        container.innerHTML = `
-          <div class="soft-card rounded-3xl p-8 text-center bg-black/35 text-amber-100 text-xs font-bold">
-            目前篩選條件下沒有對應的行程站點 🎄
-          </div>
-        `;
+        container.innerHTML = '<div class="soft-card rounded-3xl p-8 text-center text-amber-200/80 text-xs font-bold bg-black/30">目前篩選條件下沒有對應的行程站點 🎄</div>';
         return;
       }
 
@@ -680,6 +798,7 @@
         const isFood = foodCats.includes(spot.cat);
         const isTransit = spot.cat === '交通住宿';
         const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(spot.title)}`;
+        const hoursWarn = checkHoursWarning(spot.time, spot.hours);
 
         let cardGradient = 'bg-gradient-to-br from-red-950/95 via-rose-950/90 to-stone-900/95';
         let badgeColor = 'bg-rose-600 text-white';
@@ -695,16 +814,18 @@
         itemWrap.className = 'relative pb-4';
 
         itemWrap.innerHTML = `
-          <!-- 左側垂直金色虛線連接軸 -->
           ${idx < filteredSpots.length - 1 ? '<div class="absolute left-0 top-6 bottom-0 w-0.5 border-l-2 border-dashed border-amber-400/50"></div>' : ''}
-          <!-- 時間軸圓點 -->
           <div class="absolute -left-[7px] top-5 w-4 h-4 rounded-full border-2 border-amber-300 ${spot.done ? 'bg-emerald-400' : 'bg-red-600'} shadow-md"></div>
 
           <div class="ml-5 soft-card rounded-3xl p-4 sm:p-5 ${cardGradient} text-white ${spot.done ? 'opacity-70' : ''}">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="space-y-1.5 flex-1 min-w-0">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="font-num px-2.5 py-0.5 rounded-lg bg-amber-300 text-red-950 text-xs font-black">${spot.time}</span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button onclick="openEditSpotModal('${spot.id}')" title="點擊修改時間與停留長度" class="font-num px-2.5 py-0.5 rounded-lg bg-amber-300 hover:bg-amber-200 text-red-950 text-xs font-black flex items-center gap-1 transition-all">
+                    <span>${spot.time}</span>
+                    <span class="text-[10px] opacity-75">✏️</span>
+                  </button>
+                  ${spot.duration ? `<span class="px-2 py-0.5 rounded-lg bg-white/15 text-amber-200 border border-amber-300/30 text-[11px] font-bold">⏳ 停留 ${spot.duration}</span>` : ''}
                   <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${badgeColor}">${spot.cat}</span>
                   ${spot.isMust ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-yellow-300/20 text-yellow-300 border border-yellow-300/50">⭐ 必去</span>' : ''}
                 </div>
@@ -713,13 +834,26 @@
                   ${spot.title} ↗
                 </a>
 
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                  <span class="text-emerald-300 flex items-center gap-1">
+                    <span>🕒</span>
+                    <span>經營時間：${spot.hours || '請依現場公告'}</span>
+                  </span>
+                  ${hoursWarn ? `<span class="px-2 py-0.5 rounded-full bg-rose-500/30 text-rose-200 border border-rose-400/60 animate-pulse">${hoursWarn}</span>` : ''}
+                </div>
+
                 <p class="text-xs text-amber-50/90 leading-relaxed">${spot.note}</p>
               </div>
 
-              <div class="flex items-center gap-1.5 self-end sm:self-center">
+              <div class="flex items-center gap-1 self-end sm:self-center">
+                <button onclick="openEditSpotModal('${spot.id}')" title="編輯時間與資訊" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-amber-400/30 text-amber-200 hover:text-white text-xs font-bold transition-all">
+                  ✏️ 編輯
+                </button>
                 <button onclick="toggleSpotDone('${spot.id}', ${currentDay})" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all active:scale-95 ${spot.done ? 'bg-emerald-500 text-white' : 'bg-white/15 hover:bg-emerald-500/80 text-amber-100 hover:text-white border border-amber-300/40'}">
                   ${spot.done ? '✅ 已去' : '打卡'}
                 </button>
+                <button onclick="moveSpot('${spot.id}', -1)" title="上移" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/25 text-amber-200 text-xs transition-all">▲</button>
+                <button onclick="moveSpot('${spot.id}', 1)" title="下移" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/25 text-amber-200 text-xs transition-all">▼</button>
                 <button onclick="deleteSpot('${spot.id}')" title="刪除此站" class="p-1.5 rounded-xl bg-white/10 hover:bg-red-600/80 text-amber-200 hover:text-white text-xs transition-all">✕</button>
               </div>
             </div>
@@ -736,18 +870,6 @@
       });
     }
 
-    function toggleSpotDone(spotId, dayIdx) {
-      const targetDay = typeof dayIdx === 'number' ? dayIdx : currentDay;
-      const spot = appState.days[targetDay]?.spots.find(s => s.id === spotId);
-      if (!spot) return;
-      spot.done = !spot.done;
-      saveData();
-      updateOverallProgress();
-      renderNextStopCard();
-      renderTimeline();
-      showToast(spot.done ? `✅ 已完成打卡【${spot.title}】！` : `已取消【${spot.title}】打卡`);
-    }
-
     function deleteSpot(spotId) {
       appState.days[currentDay].spots = appState.days[currentDay].spots.filter(s => s.id !== spotId);
       saveData();
@@ -757,13 +879,60 @@
       showToast('已移除該行程站點');
     }
 
+    function moveSpot(spotId, dir) {
+      const list = appState.days[currentDay].spots;
+      const idx = list.findIndex(s => s.id === spotId);
+      if (idx === -1) return;
+      const target = idx + dir;
+      if (target < 0 || target >= list.length) return;
+      const temp = list[idx];
+      list[idx] = list[target];
+      list[target] = temp;
+      saveData();
+      renderNextStopCard();
+      renderTimeline();
+      showToast('已調整行程順序');
+    }
+
     function openAddSpotModal() {
+      editingSpotId = null;
+      document.getElementById('spotModalTitle').textContent = '🎄 新增聖誕行程 / 美食';
+      document.getElementById('saveSpotBtn').textContent = '加入行程';
+      document.getElementById('inDaySelect').value = String(currentDay);
       document.getElementById('inTime').value = '';
+      document.getElementById('inDuration').value = '45 分鐘';
+      document.getElementById('inHours').value = '11:00 - 21:30';
       document.getElementById('inTitle').value = '';
       document.getElementById('inTransit').value = '';
       document.getElementById('inNote').value = '';
       document.getElementById('inMust').checked = false;
+      document.getElementById('inAutoSort').checked = true;
       document.getElementById('addSpotModal').classList.remove('hidden');
+    }
+
+    function openEditSpotModal(spotId) {
+      const spot = appState.days[currentDay].spots.find(s => s.id === spotId);
+      if (!spot) return;
+      editingSpotId = spotId;
+      document.getElementById('spotModalTitle').textContent = '✏️ 編輯行程時間 ＆ 資訊';
+      document.getElementById('saveSpotBtn').textContent = '儲存修改';
+      document.getElementById('inDaySelect').value = String(currentDay);
+      document.getElementById('inTime').value = spot.time || '';
+      document.getElementById('inDuration').value = spot.duration || '';
+      document.getElementById('inCat').value = spot.cat || '景點活動';
+      document.getElementById('inHours').value = spot.hours || '';
+      document.getElementById('inTitle').value = spot.title || '';
+      document.getElementById('inTransit').value = spot.transit || '';
+      document.getElementById('inNote').value = spot.note || '';
+      document.getElementById('inMust').checked = !!spot.isMust;
+      document.getElementById('inAutoSort').checked = false;
+      document.getElementById('addSpotModal').classList.remove('hidden');
+    }
+
+    function parseTimeToMinutes(str) {
+      const m = (str || '').match(/(\d{1,2}):(\d{2})/);
+      if (!m) return 99999;
+      return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
     }
 
     function saveNewSpot() {
@@ -772,141 +941,254 @@
         showToast('請輸入地點或餐廳名稱');
         return;
       }
-      const newSpot = {
-        id: 'spot_' + Date.now(),
-        time: document.getElementById('inTime').value.trim() || '彈性時間',
-        title,
-        cat: document.getElementById('inCat').value,
-        transit: document.getElementById('inTransit').value.trim(),
-        note: document.getElementById('inNote').value.trim() || '聖誕臨時加碼站點 🎄',
-        isMust: document.getElementById('inMust').checked,
-        done: false
-      };
-      appState.days[currentDay].spots.push(newSpot);
-      saveData();
-      updateOverallProgress();
-      renderNextStopCard();
-      renderTimeline();
-      document.getElementById('addSpotModal').classList.add('hidden');
-      showToast(`🎄 已將【${title}】加入 Day ${currentDay + 1}！`);
-    }
+      const targetDay = parseInt(document.getElementById('inDaySelect').value, 10) || 0;
+      const time = document.getElementById('inTime').value.trim() || '彈性時間';
+      const duration = document.getElementById('inDuration').value.trim();
+      const cat = document.getElementById('inCat').value;
+      const hours = document.getElementById('inHours').value.trim();
+      const transit = document.getElementById('inTransit').value.trim();
+      const note = document.getElementById('inNote').value.trim() || '聖誕專屬行程 🎄';
+      const isMust = document.getElementById('inMust').checked;
+      const autoSort = document.getElementById('inAutoSort').checked;
 
-    function openGoogleMultiRoute() {
-      const spots = appState.days[currentDay]?.spots || [];
-      if (spots.length === 0) return;
-      const origin = encodeURIComponent(spots[0].title);
-      const destination = encodeURIComponent(spots[spots.length - 1].title);
-      const waypoints = spots.slice(1, -1).slice(0, 8).map(s => encodeURIComponent(s.title)).join('|');
-      const url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&waypoints=${waypoints}&travelmode=transit`;
-      window.open(url, '_blank');
-    }
-
-    function switchMainTab(tabName) {
-      ['timeline', 'loot', 'notes'].forEach(t => {
-        const sec = document.getElementById(`view_${t}`);
-        const dockBtn = document.getElementById(`dock_${t}`);
-        if (sec) sec.classList.toggle('hidden', t !== tabName);
-        if (dockBtn) {
-          if (t === tabName) {
-            dockBtn.className = 'flex-1 py-2 px-3 rounded-full bg-gradient-to-r from-red-600 via-rose-600 to-amber-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-md transition-all';
-          } else {
-            dockBtn.className = 'flex-1 py-2 px-3 rounded-full text-amber-100 hover:bg-white/15 text-xs font-bold flex items-center justify-center gap-1.5 transition-all';
+      if (editingSpotId) {
+        const oldIdx = appState.days[currentDay].spots.findIndex(s => s.id === editingSpotId);
+        if (oldIdx !== -1) {
+          const spot = appState.days[currentDay].spots[oldIdx];
+          spot.time = time;
+          spot.duration = duration;
+          spot.cat = cat;
+          spot.hours = hours;
+          spot.title = title;
+          spot.transit = transit;
+          spot.note = note;
+          spot.isMust = isMust;
+          if (targetDay !== currentDay) {
+            appState.days[currentDay].spots.splice(oldIdx, 1);
+            appState.days[targetDay].spots.push(spot);
           }
         }
-      });
-      if (tabName === 'loot') renderChecklist();
-      if (tabName === 'notes') renderCosts();
-    }
+        showToast(`✅ 已更新【${title}】的時間與資訊！`);
+      } else {
+        appState.days[targetDay].spots.push({
+          id: 'spot_' + Date.now(),
+          time,
+          duration,
+          cat,
+          hours,
+          title,
+          transit,
+          note,
+          isMust,
+          done: false
+        });
+        showToast(`🎄 已將【${title}】加入 Day ${targetDay + 1}！`);
+      }
 
-    function renderChecklist() {
-      const lootBox = document.getElementById('lootItemsContainer');
-      const gearBox = document.getElementById('gearItemsContainer');
-      if (!lootBox || !gearBox) return;
-      lootBox.innerHTML = '';
-      gearBox.innerHTML = '';
+      if (autoSort) {
+        appState.days[targetDay].spots.sort((a, b) => parseTimeToMinutes(a.time) - parseTimeToMinutes(b.time));
+      }
 
-      appState.checklist.forEach((item, idx) => {
-        const row = document.createElement('div');
-        row.className = `p-3 rounded-2xl border flex items-center justify-between gap-2 transition-all ${item.checked ? 'bg-black/30 border-emerald-400/40 text-amber-100/50 line-through' : 'bg-white/10 border-amber-300/35 text-white'}`;
-        row.innerHTML = `
-          <label class="flex items-center gap-2.5 flex-1 cursor-pointer text-xs font-bold">
-            <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleCheckItem(${idx})" class="w-4 h-4 accent-amber-400 rounded">
-            <span>${item.text}</span>
-          </label>
-          <button onclick="deleteCheckItem(${idx})" class="text-xs text-amber-200/60 hover:text-rose-400 px-1">✕</button>
-        `;
-        if (item.group === 'loot') lootBox.appendChild(row);
-        else gearBox.appendChild(row);
-      });
-    }
-
-    function toggleCheckItem(idx) {
-      appState.checklist[idx].checked = !appState.checklist[idx].checked;
+      editingSpotId = null;
       saveData();
-      renderChecklist();
+      if (targetDay !== currentDay) {
+        switchDay(targetDay);
+      } else {
+        renderTimeline();
+      }
+      updateOverallProgress();
+      renderNextStopCard();
+      document.getElementById('addSpotModal').classList.add('hidden');
     }
 
-    function addCheckItem() {
-      const input = document.getElementById('newCheckInput');
-      const val = input.value.trim();
-      if (!val) return;
-      appState.checklist.unshift({ id: 'chk_' + Date.now(), group: 'loot', text: val, checked: false });
-      input.value = '';
-      saveData();
-      renderChecklist();
-      showToast('🎁 已新增至清單');
-    }
+    // ================= 信義區耶誕散步地圖渲染 =================
+    function renderXinyiSpots() {
+      const container = document.getElementById('xinyiSpotsList');
+      container.innerHTML = '';
 
-    function deleteCheckItem(idx) {
-      appState.checklist.splice(idx, 1);
-      saveData();
-      renderChecklist();
-    }
+      appState.xinyiSpots.forEach(item => {
+        const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.mall + ' ' + item.title)}`;
+        const card = document.createElement('div');
+        card.id = `xinyi_card_${item.id}`;
+        card.className = `soft-card rounded-3xl p-3.5 bg-gradient-to-br from-stone-900/95 via-red-950/60 to-emerald-950/60 flex flex-col justify-between gap-2.5 transition-all ${item.done ? 'opacity-65' : ''}`;
 
-    function renderCosts() {
-      const box = document.getElementById('costListContainer');
-      const totalLabel = document.getElementById('totalCostLabel');
-      if (!box || !totalLabel) return;
-      box.innerHTML = '';
-      let sum = 0;
-
-      appState.costs.forEach((c, idx) => {
-        sum += Number(c.amount) || 0;
-        const row = document.createElement('div');
-        row.className = 'p-3 rounded-2xl bg-white/10 border border-amber-300/30 flex items-center justify-between text-xs';
-        row.innerHTML = `
-          <span class="font-bold text-amber-50">${c.name}</span>
-          <div class="flex items-center gap-2.5">
-            <span class="font-num font-extrabold text-amber-300">NT$ ${Number(c.amount).toLocaleString()}</span>
-            <button onclick="deleteCostItem(${idx})" class="text-amber-200/60 hover:text-rose-400">✕</button>
+        card.innerHTML = `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="w-7 h-7 rounded-full ${item.color} text-white font-num font-black text-xs flex items-center justify-center flex-shrink-0 border-2 border-amber-300 shadow">
+                ${item.code}
+              </span>
+              <span class="text-[10px] font-extrabold text-amber-300 bg-black/35 px-2 py-0.5 rounded-full truncate">
+                ${item.mall}
+              </span>
+            </div>
+            <div>
+              <div class="text-xs sm:text-sm font-black text-white leading-snug line-clamp-2">${item.title}</div>
+              <p class="text-[11px] text-amber-100/80 mt-1 leading-relaxed line-clamp-3">${item.desc}</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-amber-400/20">
+            <a href="${mapUrl}" target="_blank" class="py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-amber-200 text-[11px] font-bold text-center">📍 導航</a>
+            <button onclick="toggleXinyiDone('${item.id}')" class="py-1.5 rounded-xl text-[11px] font-extrabold transition-all ${item.done ? 'bg-emerald-500 text-white' : 'bg-amber-400 hover:bg-amber-300 text-red-950'}">
+              ${item.done ? '✅ 已拍' : '打卡'}
+            </button>
           </div>
         `;
-        box.appendChild(row);
+        container.appendChild(card);
       });
-      totalLabel.textContent = `NT$ ${sum.toLocaleString()}`;
     }
 
-    function addCostItem() {
-      const nameEl = document.getElementById('costNameInput');
-      const amtEl = document.getElementById('costAmountInput');
-      const name = nameEl.value.trim();
-      const amount = parseFloat(amtEl.value);
-      if (!name || isNaN(amount)) {
-        showToast('請輸入消費項目與金額');
+    function focusXinyiSpot(id) {
+      const el = document.getElementById(`xinyi_card_${id}`);
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.add('ring-4', 'ring-amber-400');
+      setTimeout(() => el.classList.remove('ring-4', 'ring-amber-400'), 1800);
+    }
+
+    function toggleXinyiDone(id) {
+      const target = appState.xinyiSpots.find(x => x.id === id);
+      if (!target) return;
+      target.done = !target.done;
+      saveData();
+      renderXinyiSpots();
+      showToast(target.done ? `📸 已完成信義打卡【${target.title}】！` : '已取消打卡');
+    }
+
+    // ================= 免費贈品清單 =================
+    function renderGifts() {
+      const container = document.getElementById('giftListContainer');
+      container.innerHTML = '';
+      let doneCount = 0;
+
+      appState.gifts.forEach(g => {
+        if (g.done) doneCount++;
+        const row = document.createElement('div');
+        row.onclick = () => toggleGiftDone(g.id);
+        row.className = `p-3.5 rounded-2xl border cursor-pointer transition-all flex items-center justify-between gap-3 ${
+          g.done ? 'bg-emerald-950/60 border-emerald-400/40 opacity-70' : 'bg-black/35 border-amber-300/30 hover:border-amber-300'
+        }`;
+        row.innerHTML = `
+          <div class="space-y-0.5">
+            <div class="text-sm font-black ${g.done ? 'line-through text-emerald-300' : 'text-white'}">${g.title}</div>
+            <div class="text-xs text-amber-200/80">📍 ${g.where}</div>
+          </div>
+          <span class="px-3 py-1 rounded-xl text-xs font-black flex-shrink-0 ${g.done ? 'bg-emerald-500 text-white' : 'bg-amber-400 text-red-950'}">
+            ${g.done ? '✅ 已領取' : '待領取'}
+          </span>
+        `;
+        container.appendChild(row);
+      });
+
+      document.getElementById('giftProgressBadge').textContent = `${doneCount}/${appState.gifts.length}`;
+    }
+
+    function toggleGiftDone(id) {
+      const g = appState.gifts.find(item => item.id === id);
+      if (!g) return;
+      g.done = !g.done;
+      saveData();
+      renderGifts();
+      showToast(g.done ? `🎁 太棒了！已領取【${g.title}】` : '已重置領取狀態');
+    }
+
+    function addNewGift() {
+      const title = document.getElementById('newGiftTitle').value.trim();
+      const where = document.getElementById('newGiftWhere').value.trim() || '現場活動攤位';
+      if (!title) {
+        showToast('請輸入贈品或明信片名稱');
         return;
       }
-      appState.costs.unshift({ id: 'cost_' + Date.now(), name, amount });
-      nameEl.value = '';
-      amtEl.value = '';
+      appState.gifts.unshift({
+        id: 'g_' + Date.now(),
+        title,
+        where,
+        done: false
+      });
+      document.getElementById('newGiftTitle').value = '';
+      document.getElementById('newGiftWhere').value = '';
       saveData();
-      renderCosts();
-      showToast(`💰 已記錄「${name}」NT$ ${amount}`);
+      renderGifts();
+      showToast(`🎁 已新增戰利品目標【${title}】`);
     }
 
-    function deleteCostItem(idx) {
-      appState.costs.splice(idx, 1);
+    // ================= 隨手記帳 =================
+    function renderExpenses() {
+      const container = document.getElementById('expenseListContainer');
+      container.innerHTML = '';
+      let sum = 0;
+
+      appState.expenses.forEach((exp, idx) => {
+        sum += Number(exp.amount || 0);
+        const row = document.createElement('div');
+        row.className = 'p-3 rounded-2xl bg-black/35 border border-amber-300/20 flex items-center justify-between text-xs';
+        row.innerHTML = `
+          <span class="font-bold text-white">${exp.title}</span>
+          <div class="flex items-center gap-2">
+            <span class="font-num font-black text-amber-300">NT$ ${Number(exp.amount).toLocaleString()}</span>
+            <button onclick="deleteExpense(${idx})" class="text-amber-200/60 hover:text-red-400">✕</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      document.getElementById('totalExpenseText').textContent = `NT$ ${sum.toLocaleString()}`;
+    }
+
+    function addExpense() {
+      const title = document.getElementById('expTitle').value.trim();
+      const amount = parseFloat(document.getElementById('expAmount').value);
+      if (!title || isNaN(amount)) {
+        showToast('請輸入項目與金額');
+        return;
+      }
+      appState.expenses.unshift({ title, amount });
+      document.getElementById('expTitle').value = '';
+      document.getElementById('expAmount').value = '';
       saveData();
-      renderCosts();
+      renderExpenses();
+      showToast(`💰 已記錄【${title}】NT$ ${amount}`);
+    }
+
+    function deleteExpense(idx) {
+      appState.expenses.splice(idx, 1);
+      saveData();
+      renderExpenses();
+    }
+
+    // ================= 主分頁切換 =================
+    function switchMainTab(tabName) {
+      const tabs = ['timeline', 'xinyi', 'gifts', 'wallet'];
+      const views = {
+        timeline: 'tabViewTimeline',
+        xinyi: 'tabViewXinyiMap',
+        gifts: 'tabViewGifts',
+        wallet: 'tabViewWallet'
+      };
+
+      tabs.forEach(t => {
+        document.getElementById(views[t]).classList.toggle('hidden', t !== tabName);
+        const btn = document.getElementById(`nav_${t}`);
+        if (btn) {
+          btn.className = t === tabName
+            ? 'nav-btn flex-1 py-2.5 rounded-full text-xs font-black bg-gradient-to-r from-red-600 to-amber-500 text-white shadow'
+            : 'nav-btn flex-1 py-2.5 rounded-full text-xs font-black text-amber-100/80 hover:text-white';
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', '-translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100', 'translate-y-0');
+        el.classList.add('opacity-0', '-translate-y-2');
+      }, 2600);
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -914,7 +1196,11 @@
       loadData();
       updateOverallProgress();
       renderNextStopCard();
-      selectDay(0);
+      renderTimeline();
+      renderXinyiSpots();
+      renderGifts();
+      renderExpenses();
+      manualSyncFromCloud(true);
     });
   </script>
 </body>
